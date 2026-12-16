@@ -1,17 +1,16 @@
 """Gradio web interface for Lightweight Virtual Try-On V3.
 
-Features (Section 12):
-- Person image & Garment image inputs (plus curated VITON-HD example gallery)
-- Segmentation method selector (Mini U-Net ONNX, INT8, Otsu, HSV, GrabCut, Alpha)
-- Raw Predicted Mask & Post-Morphology Mask inspection
-- Garment & Target Body Landmarks + Occlusion Mask visualization
-- Interactive Manual Landmark Adjustment (sliders + direct click-on-image override)
-- Geometric Warping method selector (TPS, Piecewise Affine, Perspective, Affine)
-- Color correction, Occlusion protection, Blending mode (Alpha / Poisson) controls
-- Warped Garment preview, Final Try-On output, Before/After comparison
-- Per-stage CPU processing time table & downloadable result PNG
-
-Zero PyTorch dependency at runtime (uses ONNX Runtime CPU by default).
+Features:
+- Person & Garment image inputs using `type="filepath"` so RGBA and palette PNG
+  transparency channels are preserved untouched into `load_image_with_alpha`
+- Auto mode (prioritizes informative PNG alpha, falls through to Mini U-Net ONNX
+  for all-opaque/JPEG inputs, raises actionable error for all-zero transparent PNGs)
+- Full support for Mini U-Net ONNX FP32/INT8, Otsu, HSV, GrabCut, Alpha
+- Optional Guided Filter (before threshold & Morphology) + Morphology toggle
+- All 4 geometric warping methods (TPS, Piecewise Affine, Perspective, Affine)
+- Manual landmark adjustment (sliders + click-on-canvas direct override)
+- Actionable Vietnamese error handling via `gr.Error` on invalid/corrupt inputs
+- Zero PyTorch dependency at runtime (ONNX Runtime CPUExecutionProvider)
 """
 
 from __future__ import annotations
@@ -25,6 +24,7 @@ import gradio as gr
 import numpy as np
 
 from config import (
+    DEFAULT_PROCESSING_CONFIG,
     MorphologyConfig,
     OUTPUT_DIR,
     ProcessingConfig,
@@ -33,13 +33,23 @@ from config import (
 )
 from processing.landmark_matching import LANDMARK_ORDER, ManualAdjustments
 from processing.pipeline import VirtualTryOnPipeline
+from processing.preprocessing import InputValidationError
 
 
 def _collect_examples() -> Tuple[List[str], List[str]]:
     persons_dir = SAMPLES_DIR / "persons"
     garments_dir = SAMPLES_DIR / "garments"
-    persons = sorted(str(p) for p in persons_dir.glob("*.*"))[:6] if persons_dir.exists() else []
-    garments = sorted(str(p) for p in garments_dir.glob("*.*"))[:6] if garments_dir.exists() else []
+    # Prefer strictly unseen demo samples (00006_00.. etc. excluding 00008_00 which matched train)
+    persons = (
+        sorted(str(p) for p in persons_dir.glob("*.*") if p.name != "00008_00.jpg")[:6]
+        if persons_dir.exists()
+        else []
+    )
+    garments = (
+        sorted(str(p) for p in garments_dir.glob("*.*") if p.name != "00008_00.jpg")[:6]
+        if garments_dir.exists()
+        else []
+    )
     return persons, garments
 
 
@@ -68,12 +78,15 @@ def build_interface() -> gr.Blocks:
     ensure_directories()
     pipeline = VirtualTryOnPipeline()
     person_examples, garment_examples = _collect_examples()
+    default_cfg = DEFAULT_PROCESSING_CONFIG
 
     def run_tryon(
-        person_img: Optional[np.ndarray],
-        garment_img: Optional[np.ndarray],
+        person_img: Optional[str],
+        garment_img: Optional[str],
         seg_method: str,
         prob_thresh: float,
+        enable_guided_filter: bool,
+        guided_radius: int,
         use_morphology: bool,
         warp_method: str,
         enable_color: bool,
@@ -90,11 +103,14 @@ def build_interface() -> gr.Blocks:
         hem_extend: float,
         manual_overrides: Dict[str, Tuple[float, float]],
     ):
-        if person_img is None or garment_img is None:
+        if not person_img or not garment_img:
             raise gr.Error("Vui lòng chọn hoặc tải lên cả ảnh người và ảnh trang phục.")
 
         cfg = ProcessingConfig(
             segmentation_method=seg_method,
+            enable_guided_filter=bool(enable_guided_filter),
+            guided_filter_radius=int(guided_radius),
+            guided_filter_eps=default_cfg.guided_filter_eps,
             warp_method=warp_method,
             enable_color_correction=enable_color,
             color_correction_method=color_method,
@@ -115,9 +131,16 @@ def build_interface() -> gr.Blocks:
             point_overrides=dict(manual_overrides) if manual_overrides else None,
         )
 
-        out = pipeline.run(person_img, garment_img, config=cfg, adjustments=adj)
+        try:
+            out = pipeline.run(person_img, garment_img, config=cfg, adjustments=adj)
+        except InputValidationError as exc:
+            raise gr.Error(str(exc)) from exc
+        except Exception as exc:
+            raise gr.Error(
+                f"Lỗi xử lý ảnh đầu vào ({type(exc).__name__}): {exc}. "
+                "Vui lòng kiểm tra ảnh người/áo hoặc thử đổi phương pháp phân đoạn."
+            ) from exc
 
-        # Save downloadable PNG
         dl_dir = OUTPUT_DIR / "tryon_results"
         dl_dir.mkdir(parents=True, exist_ok=True)
         dl_path = Path(tempfile.mktemp(prefix="tryon_v3_", suffix=".png", dir=str(dl_dir)))
@@ -131,7 +154,6 @@ def build_interface() -> gr.Blocks:
             out.notes,
         )
 
-        # Combine Garment Landmarks + Body Targets side-by-side for compact display
         gh, gw = out.garment_landmarks_vis.shape[:2]
         bh, bw = out.body_targets_vis.shape[:2]
         target_h = max(gh, bh)
@@ -175,25 +197,30 @@ def build_interface() -> gr.Blocks:
             "Đã đặt lại toàn bộ điểm chỉnh sửa thủ công về mặc định tự động.",
         )
 
-    with gr.Blocks(title="Lightweight Virtual Try-On V3 — UTE Digital Image Processing") as demo:
+    with gr.Blocks(title="Lightweight Virtual Try-On V3 — HCMUTE Digital Image Processing") as demo:
         manual_overrides_state = gr.State(value={})
 
         gr.Markdown(
             """
             # Lightweight Virtual Try-On V3 (CPU-Friendly DIP + Mini U-Net)
-            **Đồ án Xử lý ảnh số (UTE)** — Kiến trúc nhẹ thiết kế lại từ ý tưởng FitDiT:
-            *Mini U-Net ONNX (< 0.5M tham số) + Morphology + MediaPipe Pose + 12-Point Semantic TPS/Piecewise Affine + LAB Harmonization + Occlusion Blending.*
+            **Đồ án Xử lý ảnh số (HCMUTE)** — Kiến trúc nhẹ tham khảo FitDiT:
+            *Auto PNG-Alpha / Mini U-Net ONNX FP32 (450,593 tham số) + Optional Guided Filter + Morphology + MediaPipe Pose + 12-Point Semantic TPS + LAB Harmonization + Occlusion Blending.*
             """
         )
 
         with gr.Row():
             with gr.Column(scale=1):
-                person_input = gr.Image(label="1. Ảnh Người (Person)", type="numpy", height=380)
+                person_input = gr.Image(label="1. Ảnh Người (Person)", type="filepath", height=380)
                 if person_examples:
                     gr.Examples(examples=[[p] for p in person_examples], inputs=[person_input], label="Mẫu ảnh người (VITON-HD)")
 
             with gr.Column(scale=1):
-                garment_input = gr.Image(label="2. Ảnh Trang Phục (Garment)", type="numpy", height=380)
+                garment_input = gr.Image(
+                    label="2. Ảnh Trang Phục (Garment — hỗ trợ PNG Alpha/Palette)",
+                    type="filepath",
+git                     image_mode=None,
+                    height=380,
+                )
                 if garment_examples:
                     gr.Examples(examples=[[g] for g in garment_examples], inputs=[garment_input], label="Mẫu áo (VITON-HD)")
 
@@ -202,17 +229,27 @@ def build_interface() -> gr.Blocks:
                 seg_method = gr.Dropdown(
                     label="Phương pháp phân đoạn trang phục",
                     choices=[
-                        ("Mini U-Net (ONNX FP32 - Khuyên dùng)", "mini_unet_onnx"),
+                        ("Tự động (Ưu tiên PNG Alpha → Mini U-Net ONNX FP32)", "auto"),
+                        ("Mini U-Net (ONNX FP32)", "mini_unet_onnx"),
                         ("Mini U-Net (ONNX INT8)", "mini_unet_int8"),
                         ("Otsu Thresholding (Truyền thống)", "otsu"),
                         ("HSV Color Segmentation (Truyền thống)", "hsv"),
                         ("GrabCut (Truyền thống)", "grabcut"),
                         ("PNG Alpha Channel", "alpha"),
                     ],
-                    value="mini_unet_onnx",
+                    value=default_cfg.segmentation_method,
                 )
-                prob_thresh = gr.Slider(0.1, 0.9, value=0.5, step=0.05, label="Ngưỡng xác suất (Threshold)")
-                use_morphology = gr.Checkbox(value=True, label="Áp dụng Morphology (Opening/Closing/CC/Hole-Fill)")
+                prob_thresh = gr.Slider(
+                    0.1, 0.9, value=default_cfg.morphology.prob_threshold, step=0.05, label="Ngưỡng xác suất (Threshold)"
+                )
+                with gr.Row():
+                    use_morphology = gr.Checkbox(value=default_cfg.use_morphology, label="Morphology")
+                    enable_guided_filter = gr.Checkbox(
+                        value=default_cfg.enable_guided_filter, label="Guided Filter (trước Threshold)"
+                    )
+                guided_radius = gr.Slider(
+                    2, 16, value=default_cfg.guided_filter_radius, step=2, label="Guided Filter Radius (px)"
+                )
 
                 warp_method = gr.Dropdown(
                     label="Phương pháp biến đổi hình học (Warping)",
@@ -222,7 +259,7 @@ def build_interface() -> gr.Blocks:
                         ("Perspective (Homography)", "perspective"),
                         ("Affine (6 DOF)", "affine"),
                     ],
-                    value="tps",
+                    value=default_cfg.warp_method,
                 )
                 blending_method = gr.Dropdown(
                     label="Phương pháp phối trộn (Blending)",
@@ -231,23 +268,22 @@ def build_interface() -> gr.Blocks:
                         ("Poisson Blending (Normal Clone)", "poisson_normal"),
                         ("Poisson Blending (Mixed Clone)", "poisson_mixed"),
                     ],
-                    value="alpha",
+                    value=default_cfg.blending_method,
                 )
                 with gr.Row():
-                    enable_color = gr.Checkbox(value=True, label="Hiệu chỉnh ánh sáng")
-                    enable_occlusion = gr.Checkbox(value=True, label="Bảo vệ mặt/tóc/cổ/tay")
+                    enable_color = gr.Checkbox(value=default_cfg.enable_color_correction, label="Hiệu chỉnh ánh sáng")
+                    enable_occlusion = gr.Checkbox(value=default_cfg.enable_occlusion, label="Bảo vệ mặt/tóc/cổ/tay")
                 color_method = gr.Dropdown(
                     label="Thuật toán cân bằng ánh sáng",
                     choices=["lab_hybrid", "lab", "histogram", "none"],
-                    value="lab_hybrid",
+                    value=default_cfg.color_correction_method,
                 )
                 with gr.Row():
-                    color_strength = gr.Slider(0.0, 1.0, value=0.45, step=0.05, label="Cường độ LAB/Hist")
-                    feather_radius = gr.Slider(1, 15, value=5, step=2, label="Feather Radius (px)")
+                    color_strength = gr.Slider(0.0, 1.0, value=default_cfg.color_strength, step=0.05, label="Cường độ LAB/Hist")
+                    feather_radius = gr.Slider(1, 15, value=default_cfg.feather_radius, step=2, label="Feather Radius (px)")
 
                 run_btn = gr.Button("Chạy Thử Áo Ảo (Run Try-On)", variant="primary", size="lg")
 
-        # Main Results Row
         with gr.Row():
             result_output = gr.Image(label="Kết quả Thử Áo Hoàn Chỉnh", type="numpy", height=440)
             comparison_output = gr.Image(label="So sánh Trước & Sau (Before | After)", type="numpy", height=440)
@@ -256,7 +292,6 @@ def build_interface() -> gr.Blocks:
             download_file = gr.File(label="Tải ảnh kết quả (.png)")
             timing_output = gr.Markdown(value="*Nhấn **Chạy Thử Áo Ảo** để xem thời gian xử lý từng giai đoạn.*")
 
-        # Intermediate DIP Inspection & Manual Landmark Editing Tabs
         with gr.Tabs():
             with gr.TabItem("Bước trung gian (Masks & Warped Garment)"):
                 with gr.Row():
@@ -299,6 +334,8 @@ def build_interface() -> gr.Blocks:
             garment_input,
             seg_method,
             prob_thresh,
+            enable_guided_filter,
+            guided_radius,
             use_morphology,
             warp_method,
             enable_color,
