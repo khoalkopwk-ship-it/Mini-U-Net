@@ -2,7 +2,9 @@
 
 **Đồ án cuối kỳ môn Xử lý ảnh số — Trường Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE / UTE)**
 
-Hệ thống **Thử Áo Ảo nhẹ (Lightweight Virtual Try-On V3)** lấy cảm hứng từ kiến trúc chức năng của **FitDiT**, nhưng thay thế toàn bộ các mô hình sinh ảnh khổng lồ (Stable Diffusion 3 MMDiT, dual CLIP encoders, DWPose, SCHP Human Parsing) bằng mô hình **Mini U-Net tự huấn luyện (< 0.5 triệu tham số)** kết hợp chặt chẽ với các **thuật toán Xử lý ảnh số (Digital Image Processing — DIP)** cổ điển để chạy mượt hoàn toàn trên **Windows CPU** mà **không cần GPU** và **không phụ thuộc PyTorch lúc inference**.
+> 📘 **Tài liệu cơ sở lý thuyết đầy đủ (tiếng Việt, có công thức LaTeX, ví dụ tính tay và đối chiếu mã nguồn):** [docs/THEORY.md](docs/THEORY.md)
+
+Hệ thống **Thử Áo Ảo nhẹ (Lightweight Virtual Try-On V3)** lấy cảm hứng từ kiến trúc chức năng của **FitDiT**, nhưng thay thế toàn bộ các mô hình sinh ảnh khổng lồ (Stable Diffusion 3 MMDiT, dual CLIP encoders, DWPose, SCHP Human Parsing) bằng mô hình **Mini U-Net tự huấn luyện (`450,593` tham số)** kết hợp chặt chẽ với các **thuật toán Xử lý ảnh số (Digital Image Processing — DIP)** cổ điển để chạy mượt hoàn toàn trên **Windows CPU** mà **không cần GPU** và **không phụ thuộc PyTorch lúc inference**.
 
 ---
 
@@ -222,6 +224,36 @@ Mọi số liệu dưới đây đều được **đo thực tế** trên máy W
 
 ---
 
+### Thí nghiệm nâng cấp V3 (Đối chứng có kiểm soát A–D & Kiểm toán dữ liệu)
+
+Toàn bộ kết quả đo kiểm mới được lưu riêng tại [`outputs/upgrade_v3/abcd_benchmark_report.json`](outputs/upgrade_v3/abcd_benchmark_report.json) và [`outputs/upgrade_v3/dataset_audit.json`](outputs/upgrade_v3/dataset_audit.json) (giữ nguyên toàn bộ checkpoint và số liệu lịch sử ban đầu).
+
+- **Kiểm toán dữ liệu (`python -m training.audit_dataset`)**:
+  - `0` ảnh trùng MD5 và `0` chồng lấn `product_group` trong 599 ảnh `splits.json` (`419 train / 90 val / 90 test`).
+  - Phân biệt ứng viên dHash (`80` cặp ở Hamming ≤ 3, `206` cặp ở Hamming ≤ 4) với cặp gần trùng được xác nhận qua RGB MAE + SSIM (**chỉ 1 cặp** `viton_00325` / `viton_00426`, cùng nằm trong `train` → **0 rò rỉ chéo tập**).
+  - Xác nhận **7/12** ảnh demo `viton_00000..00011` trùng MD5 với `train` (và `00008_00.jpg` khớp `viton_00597` trong `train`); các bài đo end-to-end mới chỉ dùng cặp demo hoàn toàn ngoài `train` (`00006_00.jpg` + `00013_00.jpg`).
+- **Giới hạn dữ liệu nền thật**: kho chưa có tập ảnh áo chụp nền thật ngoài đời có mask ground-truth thủ công; do đó ngoài miền **Studio thật (VITON-HD, n=90)**, hai miền **Synthetic Near-Color BG (n=90)** và **Synthetic Cluttered BG (n=90)** được tạo bằng bộ sinh tổng hợp với seed đánh giá cố định tách biệt hoàn toàn với tập train và ghi nhãn rõ là dữ liệu tổng hợp.
+- **Boundary IoU**: theo Cheng et al. (CVPR 2021) với độ rộng dải biên $d = \max(2, \text{round}(0.02\sqrt{H^2+W^2})) = 13\text{ px}$ trên ảnh gốc `384×512` (cả hai mask rỗng → `1.0`, một mask rỗng → `0.0`).
+
+| Biến thể (Test n = 90 / miền) | Studio (IoU / BIoU) | Synth Near-Color (IoU / BIoU) | Synth Cluttered (IoU / BIoU) | Macro 3 miền (IoU / Dice / BIoU) |
+|---|---:|---:|---:|---:|
+| **A**: Baseline Mini U-Net (`mini_unet_best.pt`) | `0.9577 / 0.7506` | `0.7598 / 0.3686` | `0.8960 / 0.6707` | `0.8712 / 0.9235 / 0.5966` |
+| **A + Guided Filter** *(đối chiếu bổ sung)* | `0.9595 / 0.7723` | `0.7667 / 0.3971` | `0.9047 / 0.7177` | `0.8770 / 0.9270 / 0.6290` |
+| **B**: Fine-tune `bs=4`, Aug V3 nền gần màu (`BCE+Dice`) | `0.9457 / 0.7325` | `0.8803 / 0.5456` | `0.8019 / 0.4883` | `0.8760 / 0.9289 / 0.5888` |
+| **C**: Cấu hình B + `SobelEdgeLoss` (`edge_weight=0.05`) | `0.9514 / 0.7496` | `0.8535 / 0.5079` | `0.7967 / 0.4775` | `0.8672 / 0.9236 / 0.5784` |
+| **D (GF OFF)**: Mô hình thắng Validation (**B**), tắt Guided Filter | `0.9457 / 0.7325` | `0.8803 / 0.5456` | `0.8019 / 0.4883` | `0.8760 / 0.9289 / 0.5888` |
+| **D (GF ON — Mặc định)**: **B + Color Guided Filter** (`r=8, eps=1e-3`) → `t=0.55` → Morph(`3,5`) | **`0.9531 / 0.7785`** | **`0.8951 / 0.6406`** | **`0.8192 / 0.5830`** | **`0.8891 / 0.9362 / 0.6674`** |
+
+- **ONNX FP32 & Hiệu năng độc lập không có PyTorch (Windows 10/11, Ryzen 5 5600H 12 luồng, RAM 7.36 GB)**:
+  - Xuất **Config B** → [`checkpoints/upgrade_v3/mini_unet_v3_selected.onnx`](checkpoints/upgrade_v3/mini_unet_v3_selected.onnx) và cập nhật làm mặc định [`checkpoints/mini_unet.onnx`](checkpoints/mini_unet.onnx) *(bản cũ được sao lưu tại `checkpoints/mini_unet_legacy_baseline.onnx`)*.
+  - Sai lệch logit tối đa PyTorch vs ONNX FP32: **`7.87e-6`**, kích thước **`1.724 MB`** (`450,593` tham số).
+  - Độ trễ phân đoạn (`warmup=5, runs=30`): PyTorch CPU median `58.40 ms` vs **ONNX FP32 median `36.98 ms`** (`27.0 FPS`).
+  - RAM đỉnh riêng biệt: **Huấn luyện (`bs=4`)**: `623.6 MB` (B) / `610.4 MB` (C); **Inference độc lập không import PyTorch** (`warmup=2, runs=10`): median **`371.98 ms`** (`2.69 FPS`, Peak RAM **`334.3 MB`** khi bật Guided Filter; `362.38 ms` / `318.9 MB` khi tắt Guided Filter).
+
+![So sánh A-D](outputs/upgrade_v3/figures/abcd_metrics_comparison.png)
+
+---
+
 ## 7. Cấu trúc thư mục & Hướng dẫn chạy
 
 ```text
@@ -285,9 +317,13 @@ python -m training.train --image-size 256 --batch-size 8 --epochs 35 --lr 0.001
 # 5. Xuất mô hình ONNX FP32/INT8 và benchmark PyTorch vs ONNX
 python -m training.export_onnx
 
-# 6. Chạy lại toàn bộ 7 nhóm thực nghiệm đánh giá
+# 6. Kiểm toán dữ liệu & chạy bộ thực nghiệm nâng cấp A-D
+python -m training.audit_dataset
+python -m evaluation.upgrade_v3_benchmark --stage full
+
+# 7. Chạy bộ 7 nhóm thực nghiệm tổng quát ban đầu
 python -m evaluation.experiments
 
-# 7. Chạy kiểm thử tự động (unit + integration + kiểm tra ONNX không import PyTorch)
+# 8. Chạy kiểm thử tự động (21/21 passed, gồm hồi quy PNG alpha & ONNX không import PyTorch)
 pytest -v tests/
 ```
