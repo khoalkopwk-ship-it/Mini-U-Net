@@ -1,0 +1,293 @@
+# Lightweight Virtual Try-On V3
+
+**Đồ án cuối kỳ môn Xử lý ảnh số — Trường Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE / UTE)**
+
+Hệ thống **Thử Áo Ảo nhẹ (Lightweight Virtual Try-On V3)** lấy cảm hứng từ kiến trúc chức năng của **FitDiT**, nhưng thay thế toàn bộ các mô hình sinh ảnh khổng lồ (Stable Diffusion 3 MMDiT, dual CLIP encoders, DWPose, SCHP Human Parsing) bằng mô hình **Mini U-Net tự huấn luyện (< 0.5 triệu tham số)** kết hợp chặt chẽ với các **thuật toán Xử lý ảnh số (Digital Image Processing — DIP)** cổ điển để chạy mượt hoàn toàn trên **Windows CPU** mà **không cần GPU** và **không phụ thuộc PyTorch lúc inference**.
+
+---
+
+## Mục lục
+
+1. [Phân tích mã nguồn FitDiT & Bảng so sánh kiến trúc](#1-phân-tích-mã-nguồn-fitdit--bảng-so-sánh-kiến-trúc)
+2. [Kiến trúc Pipeline hai nhánh (Dual-Branch Architecture)](#2-kiến-trúc-pipeline-hai-nhánh)
+3. [Phân tích chi tiết mô hình Mini U-Net](#3-phân-tích-chi-tiết-mô-hình-mini-u-net)
+4. [Cơ sở học thuật Xử lý ảnh số (10 trụ cột DIP) & Hạn chế hệ thống](#4-cơ-sở-học-thuật-xử-lý-ảnh-số--hạn-chế)
+5. [Dataset & Quy trình huấn luyện 3 giai đoạn](#5-dataset--quy-trình-huấn-luyện-3-giai-đoạn)
+6. [Kết quả thực nghiệm đo kiểm thực tế (7 nhóm thí nghiệm)](#6-kết-quả-thực-nghiệm-đo-kiểm-thực-tế)
+7. [Cấu trúc thư mục & Hướng dẫn cài đặt, chạy ứng dụng](#7-cấu-trúc-thư-mục--hướng-dẫn-chạy)
+
+---
+
+## 1. Phân tích mã nguồn FitDiT & Bảng so sánh kiến trúc
+
+Qua phân tích trực tiếp mã nguồn kho lưu trữ [BoyuanJiang/FitDiT](https://github.com/BoyuanJiang/FitDiT):
+
+- **Tiền xử lý (`gradio_sd3.py`, `src/utils_mask.py`)**: chuẩn hóa ảnh về kích thước chuẩn cao (`768×1024`, `1152×1536`, `1536×2048`) bằng `pad_and_resize` (nội suy Lanczos) và `unpad_and_resize`.
+- **Nhận diện tư thế (`preprocess/dwpose/wholebody.py`)**: d  .
+- **Phân đoạn người (`preprocess/humanparsing/run_parsing.py`, `parsing_api.py`)**: chạy đồng thời 2 mạng SCHP/AugmentCE2P ONNX (`parsing_atr.onnx` + `parsing_lip.onnx`) rồi hợp nhất nhãn; `src/utils_mask.py` (`get_mask_location`) tạo mặt nạ agnostic hình chữ nhật che vùng áo cũ rồi trừ vùng đầu/mặt/tóc (nhãn 1, 3, 11).
+- **Mã hóa trang phục & điều kiện hóa tư thế (`src/pipeline_stable_diffusion_3_tryon.py`, `src/pose_guider.py`)**:
+  - Mã hóa ngữ nghĩa áo bằng **2 mạng CLIP Vision lớn**: `openai/clip-vit-large-patch14` và `laion/CLIP-ViT-bigG-14-laion2B-39B-b160k`.
+  - Mã hóa ảnh áo & ảnh người bị che vào không gian ẩn 16 kênh bằng **SD3 AutoencoderKL (VAE)**.
+  - Mã hóa ảnh khung xương tư thế bằng `PoseGuider` (4 tầng Conv2d+SiLU giảm mẫu, chiếu tuyến tính về 1536 chiều).
+- **Cơ chế sinh ảnh (`src/transformer_sd3_garm.py`, `src/transformer_sd3_vton.py`)**:
+  - Kiến trúc **Dual SD3 MMDiT**: `transformer_garm` chạy 1 lần ở bước `i=0` (`timestep=0`) để trích xuất đặc trưng `ref_key`, `ref_value` của áo; `transformer_vton` nhận tensor ẩn 33 kênh `[noisy_latents(16), vton_latents(16), mask(1)]`, chèn `pose_cond` và dùng `FlowMatchEulerDiscreteScheduler` khử nhiễu qua 15–30 bước với Classifier-Free Guidance.
+  - Khi huấn luyện (theo bài báo FitDiT, arXiv:2411.10499), bổ sung **Frequency Distance Loss** (miền tần số FFT) để giữ họa tiết áo sắc nét.
+- **Yêu cầu phần cứng & phụ thuộc**: `torch==2.4.0`, `diffusers==0.31.0`, `transformers==4.39.3`, `onnxruntime-gpu`, trọng số gated hàng chục GB trên Hugging Face, bắt buộc **NVIDIA CUDA GPU** (16–24 GB VRAM; kể cả chế độ `--aggressive_offload` vẫn cần GPU và chạy rất chậm).
+
+### Bảng so sánh FitDiT gốc và Lightweight Virtual Try-On V3
+
+| Thành phần | FitDiT gốc (`BoyuanJiang/FitDiT`) | Lightweight Virtual Try-On V3 (Đề xuất) | Lý do thiết kế lại |
+|---|---|---|---|
+| **Phân đoạn trang phục / người** | Dual SCHP/AugmentCE2P (`parsing_atr.onnx` + `parsing_lip.onnx`) | **Mini U-Net tự huấn luyện** (`450,593` tham số, ONNX FP32 `1.72 MB`) + Morphology + Baseline cổ điển (Otsu, HSV, GrabCut, Alpha) | Nhẹ hơn hàng trăm lần, chạy ~47 ms trên CPU, tách riêng rõ vai trò DL vs DIP |
+| **Nhận diện tư thế** | DWPose (`yolox_l.onnx` + `dw-ll_ucoco_384.onnx`) | **MediaPipe Pose** (pretrained BlazePose + person mask) | Nhẹ, tích hợp sẵn, chạy ~50–108 ms trên Windows CPU |
+| **Mã hóa đặc trưng áo** | Dual CLIP (`ViT-L/14` + `ViT-bigG/14`) + SD3 VAE | **Pixel RGB gốc + Đặc trưng đường biên/hình dạng (12 semantic landmarks)** | Bảo toàn tuyệt đối 100% chữ/logo/họa tiết thật của áo, không bị ảo giác sinh ảnh |
+| **Biến dạng trang phục** | Garment Transformer (`SD3Transformer2DModel_Garm` cross-attention) | **Affine, Perspective, Piecewise Affine (Delaunay), Thin Plate Spline (TPS)** trên 12 điểm tương ứng ngữ nghĩa | Diễn giải toán học tường minh, biến dạng đồng bộ ảnh & mask trong ~13–39 ms |
+| **Tổng hợp & Phối trộn** | Diffusion Transformer (`SD3Transformer2DModel_Vton`, 20–30 bước khử nhiễu) | **LAB + Controlled Histogram Matching + Opaque-Core Feathered Alpha Blending (+ tùy chọn Poisson Blending)** | Không cần GPU, không làm mờ chi tiết áo, giữ nguyên khuôn mặt/nền |
+| **Hàm mất mát tần số / biên** | Frequency Distance Loss (FFT trên ảnh sinh) | `BCEWithLogitsLoss + SoftDiceLoss` (+ tùy chọn nghiên cứu **`SobelEdgeLoss`**) | Phù hợp trực tiếp bài toán phân đoạn nhị phân nhẹ |
+| **Giao diện & Triển khai** | Gradio (đòi hỏi CUDA GPU, tải checkpoint nhiều GB) | **Gradio mới** tích hợp chỉnh sửa điểm thủ công (slider + click trực tiếp), **không cần PyTorch khi inference** | Chạy mượt trên laptop Windows CPU RAM 7.4 GB (~464 ms/ảnh, RAM < 0.8 GB) |
+
+---
+
+## 2. Kiến trúc Pipeline hai nhánh
+
+Tách biệt hoàn toàn **quy trình huấn luyện** (`training/`) và **quy trình inference** (`processing/` + `ui/` + `main.py`):
+
+```text
+[Nhánh Trang phục (Garment Branch)]
+  Garment Image ─► Preprocessing (Resize + Letterbox)
+                ─► Mini U-Net ONNX (hoặc Otsu / HSV / GrabCut / Alpha)
+                ─► Raw Mask ─► Morphology (Threshold → Opening → Closing → CC → Hole Fill → Feathering)
+                ─► 12 Semantic Garment Landmarks (Collar, Shoulders, Armpits, Waist, Hem)
+
+[Nhánh Người (Person Branch)]
+  Person Image  ─► Preprocessing (Resize)
+                ─► MediaPipe Pose ─► Body Landmarks (Shoulders, Elbows, Wrists, Hips, Face)
+                ─► Occlusion Protection Mask (Face + Hair/Neck + Forearms/Hands via YCrCb Skin & Pose)
+
+[Nhánh Hợp nhất (Fusion Branch)]
+  12-Point Landmark Matching (+ Manual Override)
+        ─► Synchronized Geometric Warping (Affine / Perspective / Piecewise Affine / TPS)
+        ─► Illumination Harmonization (CIELAB L* Transfer + Controlled Histogram Matching)
+        ─► Opaque-Core Alpha Blending / Optional Poisson Blending + Subtle Contact Shadow
+        ─► Output Try-On Image + Before/After Comparison
+```
+
+---
+
+## 3. Phân tích chi tiết mô hình Mini U-Net
+
+Định nghĩa tại [models/mini_unet.py](file:///e:/v2/models/mini_unet.py), tự xây dựng hoàn toàn bằng PyTorch (không dùng backbone ResNet hay Transformer).
+
+### Cấu hình & Số tham số đo kiểm thực tế (`python -m models.mini_unet`)
+
+- **Chế độ mặc định (`upsample_mode="bilinear"`)**: **450,593 tham số** (trainable: `450,593`, `< 0.5M`, đạt mục tiêu `< 1M` tham số!).
+- **Chế độ thay thế (`upsample_mode="transpose"`)**: **482,737 tham số**.
+- **Đầu ra**: 1 kênh **raw logits** (chưa qua Sigmoid trong `forward()` để `BCEWithLogitsLoss` ổn định số học; Sigmoid chỉ áp dụng khi tính xác suất/inference).
+
+### Kích thước Tensor qua từng tầng (đầu vào `256 × 256`)
+
+| Tầng | Thành phần | Kích thước Tensor đầu ra |
+|---|---|---|
+| Input | Ảnh RGB chuẩn hóa `[0, 1]` | `(1, 3, 256, 256)` |
+| Encoder 1 | `DoubleConv(3 → 16)` (2× Conv3×3 + BN + ReLU) | `(1, 16, 256, 256)` *(Skip 1)* |
+| MaxPool 1 | `MaxPool2d(2, stride=2)` | `(1, 16, 128, 128)` |
+| Encoder 2 | `DoubleConv(16 → 32)` | `(1, 32, 128, 128)` *(Skip 2)* |
+| MaxPool 2 | `MaxPool2d(2, stride=2)` | `(1, 32, 64, 64)` |
+| Encoder 3 | `DoubleConv(32 → 64)` | `(1, 64, 64, 64)` *(Skip 3)* |
+| MaxPool 3 | `MaxPool2d(2, stride=2)` | `(1, 64, 32, 32)` |
+| Bottleneck | `DoubleConv(64 → 128)` | `(1, 128, 32, 32)` |
+| Decoder 3 | `Upsample(×2) + Conv1×1(128→64) + Cat(Skip 3) + DoubleConv(128→64)` | `(1, 64, 64, 64)` |
+| Decoder 2 | `Upsample(×2) + Conv1×1(64→32) + Cat(Skip 2) + DoubleConv(64→32)` | `(1, 32, 128, 128)` |
+| Decoder 1 | `Upsample(×2) + Conv1×1(32→16) + Cat(Skip 1) + DoubleConv(32→16)` | `(1, 16, 256, 256)` |
+| Output Head | `Conv2d(16 → 1, kernel_size=1)` | `(1, 1, 256, 256)` *(Logits)* |
+
+### Giải thích cơ chế & Liên hệ Xử lý ảnh số
+
+- **Chức năng Encoder**: giảm dần kích thước không gian (`256 → 128 → 64 → 32`) và tăng dần số kênh đặc trưng (`16 → 32 → 64 → 128`) để mở rộng vùng cảm nhận (receptive field), giúp mạng hiểu ngữ cảnh toàn cục của chiếc áo (phân biệt cổ áo, tay áo, gấu áo ngay cả khi áo màu trắng trùng nền trắng).
+- **Chức năng Decoder**: khôi phục độ phân giải không gian (`32 → 64 → 128 → 256`) để dự đoán nhãn từng điểm ảnh.
+- **Skip Connections**: nối trực tiếp feature map độ phân giải cao từ Encoder sang Decoder cùng cấp, khôi phục thông tin biên sắc nét vốn bị suy hao qua các bước `MaxPool2d`.
+- **Lý do chọn kiến trúc nhỏ**: bài toán phân đoạn nhị phân 1 vật thể chính (áo) có độ phức tạp ngữ nghĩa thấp hơn nhiều so với phân đoạn đa lớp cảnh đường phố; mạng `~450K` tham số tránh overfitting trên tập dữ liệu nhỏ (599 ảnh), kích thước trọng số chỉ `1.72 MB` và đạt `~47 ms` trên CPU.
+- **Liên hệ Convolution trong CNN với phép lọc ảnh trong Xử lý ảnh số**: mỗi tầng `Conv2d(kernel_size=3)` thực hiện phép tích chập rời rạc 2D trên miền không gian tương tự các bộ lọc cổ điển (Gaussian làm mịn, Sobel/Prewitt phát hiện biên ngang/dọc, Laplacian tăng cường biên). Điểm khác biệt cốt lõi là thay vì dùng ma trận mặt nạ cố định thiết kế thủ công, Mini U-Net tự động học hàng trăm bộ lọc `3×3` phân cấp qua lan truyền ngược để thích nghi với nhiều màu vải, nếp gấp và nền phức tạp.
+
+---
+
+## 4. Cơ sở học thuật Xử lý ảnh số & Hạn chế
+
+Trong hệ thống này, **Deep Learning (Mini U-Net) chỉ đóng vai trò hỗ trợ tạo mặt nạ phân đoạn trang phục chính xác hơn**; toàn bộ phần căn chỉnh, biến dạng, hài hòa ánh sáng và ghép ảnh đều dựa trên 10 kỹ thuật Xử lý ảnh số cốt lõi:
+
+1. **Lọc Gaussian (`cv2.GaussianBlur`)**: giảm nhiễu cảm biến tần số cao trước phân ngưỡng Otsu/HSV và tạo dải biên chuyển mượt (Gaussian Feathering) ở rìa áo & vùng che khuất.
+2. **Histogram (`np.histogram` + CDF Matching)**: phân tích phân bố độ sáng kênh `L*` giữa áo và vùng thân người để căn chỉnh đường cong tương phản có kiểm soát mà không làm lệch màu nhuộm của vải.
+3. **Thresholding (Ngưỡng xác suất & Otsu)**: chuyển bản đồ xác suất `[0, 1]` hoặc khoảng cách màu CIELAB sang mặt nạ nhị phân `{0, 255}` bằng phương pháp tối đa hóa phương sai liên lớp Otsu.
+4. **Phân đoạn ảnh (Segmentation)**: kết hợp so sánh 4 phương pháp cổ điển (Alpha Channel, Otsu trên khoảng cách màu LAB, HSV border-distance, GrabCut) với Mini U-Net học sâu.
+5. **Convolution (Tích chập không gian 2D)**: nền tảng của cả bộ lọc Gaussian, toán tử biên Sobel (`SobelEdgeLoss`), lọc Unsharp Masking bảo toàn chi tiết logo áo, và các tầng `Conv2d` trong Mini U-Net.
+6. **Morphology (Hình thái học toán học)**: Opening (loại nhiễu đốm rời ngoài nền), Closing (lấp khe đứt gãy nhỏ trên biên áo), Erosion/Dilation, Connected Components (giữ thành phần liên thông chính), Flood-Fill Hole Filling (lấp lỗ hổng bên trong áo do họa tiết sáng màu trùng nền).
+7. **Biến đổi hình học (Geometric Transformations)**: triển khai đầy đủ 4 mô hình tăng dần bậc tự do — **Affine** (6 DOF), **Perspective/Homography** (8 DOF), **Piecewise Affine** (tam giác hóa Delaunay), và **Thin Plate Spline (TPS)** giải hệ phương trình hàm cơ sở xuyên tâm $\phi(r) = r^2 \ln(r^2 + \epsilon)$ với ánh xạ ngược tránh lỗ hổng điểm ảnh.
+8. **Nội suy (Interpolation)**: dùng `INTER_LINEAR` / `INTER_AREA` cho ảnh màu RGB và alpha mềm, nhưng **bắt buộc dùng Nearest-Neighbor (`INTER_NEAREST`)** khi resize hoặc warp mặt nạ nhị phân để tuyệt đối không sinh giá trị xám trung gian.
+9. **Hiệu chỉnh màu sắc & ánh sáng (Color Correction)**: chuyển đổi sang không gian màu cảm nhận **CIELAB**, chỉ căn chỉnh độ sáng `L*` (mean/std bị chặn biên) cùng mức cân bằng trắng `a*/b*` rất nhỏ (`≤ 12%`) để tránh làm biến màu gốc của áo (ví dụ áo đỏ không bị ám xanh từ áo cũ).
+10. **Phối trộn ảnh (Image Blending)**: **Opaque-Core Feathered Alpha Blending** khóa chặt lõi áo ở $\alpha = 1.0$ (không để áo cũ lộ mờ bên dưới), chỉ làm mềm dải biên ngoài + thêm bóng đổ tiếp xúc nhẹ (contact shadow); hỗ trợ thêm **Poisson Blending (`cv2.seamlessClone`)** dạng tùy chọn.
+
+### Hạn chế cố hữu mà mô hình phân đoạn + biến đổi 2D không thể giải quyết
+
+- **Không thể tái tạo vùng da / cánh tay bị che khuất (Inpainting)**: nếu người mặc áo dài tay và thử áo ngắn tay (như minh họa ở Hình thực nghiệm `exp4_warping_comparison.png`), hệ thống 2D không có mô hình sinh ảnh nên phần tay áo cũ nằm ngoài diện tích áo mới vẫn còn nhìn thấy thay vì tự vẽ lại da cánh tay.
+- **Không tự sinh nếp nhăn vật lý 3D mới**: TPS uốn cong mượt theo hình học 2D nhưng không mô phỏng nếp gấp vải động lực học theo độ cong ngực/vai hay hướng ánh sáng 3D mới.
+- **Tư thế phức tạp / xoay nghiêng mạnh**: khi người xoay ngang > 45°, khoanh tay chéo hoàn toàn trước ngực hoặc mặc áo khoác rộng che lấp hông, ánh xạ 12 điểm 2D sẽ bị suy giảm độ khớp (được giảm nhẹ nhờ chế độ **chỉnh sửa điểm thủ công** trên giao diện Gradio).
+
+---
+
+## 5. Dataset & Quy trình huấn luyện 3 giai đoạn
+
+### Tập dữ liệu thực tế (`dataset/dataset_report.json`)
+
+- **Nguồn dữ liệu**: tập con **600 ảnh thực** lấy qua API phân trang từ **VITON-HD** (`SaffalPoosh/VITON-HD-test`, cột `cloth` và `cloth_mask`), kèm **12 cặp ảnh người – áo thực** lưu tại `dataset/samples/` làm mẫu demo và đánh giá thử đồ (không tải toàn bộ dataset).
+- **Kiểm tra & làm sạch tự động** (`python -m training.prepare_dataset`):
+  - Độ phân giải đồng nhất `384 × 512`, tỉ lệ diện tích trang phục `23.64% – 74.62%` (trung bình `42.48%`).
+  - Phát hiện và loại bỏ **1 ảnh trùng lặp** bằng **MD5 + perceptual dHash (64-bit)**.
+  - Gom nhóm theo mã sản phẩm (`product_group`) trước khi chia cố định (`seed=42`) với tỉ lệ **70% / 15% / 15%**:
+    - **Train**: `419` ảnh (`69.95%`)
+    - **Validation**: `90` ảnh (`15.03%`)
+    - **Test**: `90` ảnh (`15.03%`)
+    - Xác minh bằng assertion: **0% rò rỉ dữ liệu giữa 3 tập**.
+- **Augmentation (chỉ áp dụng trên tập Train)**: Horizontal Flip, Rotation (±12°), Scaling (0.85–1.12), Translation (±8%), Brightness, Contrast, Gaussian Noise, và **Thay đổi nền tổng hợp (Background Replacement, xác suất 55%)** giúp mô hình học ngữ nghĩa hình dáng áo thay vì chỉ học phân biệt nền trắng. Toàn bộ biến đổi hình học áp dụng đồng bộ cho ảnh và mask (`INTER_NEAREST`).
+
+### Quy trình huấn luyện 3 giai đoạn (`training/train.py`)
+
+1. **Trước huấn luyện**: cố định random seed (`42`), kiểm tra ảnh/mask, khởi tạo DataLoader tách biệt 3 tập, khởi tạo `MiniUNet`, hàm loss `0.5 × BCEWithLogitsLoss + 0.5 × SoftDiceLoss`, `Adam(lr=0.001)` và `ReduceLROnPlateau`.
+2. **Trong mỗi epoch**: huấn luyện toàn bộ batch train → tính `Loss_train` → Backpropagation + Gradient Clipping → cập nhật trọng số; sau khi hết batch train mới chạy validation (`torch.no_grad()`, không cập nhật trọng số) để tính `Loss_val`, `IoU_val`, `Dice_val`, lưu checkpoint tốt nhất theo `Dice_val` và kiểm tra Early Stopping.
+3. **Sau huấn luyện**: khôi phục checkpoint tốt nhất và đánh giá duy nhất trên tập `test` chưa từng đụng tới (`Test Loss`, `IoU`, `Dice`, `Precision`, `Recall`), vẽ đường cong huấn luyện và lưới ảnh trực quan.
+
+---
+
+## 6. Kết quả thực nghiệm đo kiểm thực tế
+
+Mọi số liệu dưới đây đều được **đo thực tế** trên máy Windows CPU (**AMD Ryzen 5 5600H — 6 nhân / 12 luồng, RAM 7.36 GB, không có NVIDIA GPU**) và lưu nguyên bản tại [outputs/benchmarks/all_experiments.json](file:///e:/v2/outputs/benchmarks/all_experiments.json).
+
+### Thí nghiệm 1 & 2: So sánh phân đoạn Otsu vs HSV vs GrabCut vs Mini U-Net (Trước & Sau Morphology, n = 90 ảnh Test)
+
+#### A. Trên tập Test gốc VITON-HD (nền studio sáng — nhiều áo màu trắng/sáng dễ lẫn nền)
+
+| Phương pháp | IoU (Raw) | Dice (Raw) | IoU (+Morphology) | Dice (+Morphology) | Precision (+Morph) | Recall (+Morph) | Thời gian TB (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Otsu (LAB distance) | 0.7228 | 0.7705 | 0.7320 | 0.7651 | 0.8551 | 0.7622 | 18.9 ms |
+| HSV Border-Distance | 0.7690 | 0.8152 | 0.7635 | 0.8013 | 0.8726 | 0.8117 | **5.6 ms** |
+| GrabCut (5 iters) | 0.8668 | 0.9278 | 0.8668 | 0.9278 | 0.8677 | 0.9991 | 752.5 ms |
+| **Mini U-Net (ONNX FP32)** | **0.9562** | **0.9772** | **0.9575** | **0.9779** | **0.9702** | **0.9866** | **48.5 ms** |
+
+#### B. Trên tập Test thay nền phức tạp tổng hợp (Cluttered / Colored Backgrounds, n = 90)
+
+| Phương pháp | IoU (Raw) | Dice (Raw) | IoU (+Morphology) | Dice (+Morphology) | Thời gian TB (ms) |
+|---|---:|---:|---:|---:|---:|
+| Otsu (LAB distance) | 0.7591 | 0.8361 | 0.8058 | 0.8591 | 15.4 ms |
+| HSV Border-Distance | 0.6858 | 0.7912 | 0.6784 | 0.7837 | **6.0 ms** |
+| GrabCut (5 iters) | **0.9527** | **0.9735** | **0.9511** | **0.9726** | 631.2 ms |
+| **Mini U-Net (ONNX FP32)** | 0.8743 | 0.9280 | **0.8944** *(+2.01%)* | **0.9401** *(+1.21%)* | **49.1 ms** |
+
+> **Nhận xét khách quan**:
+> - Trên tập VITON-HD gốc (nhiều áo trắng/kem trùng nền trắng), **Mini U-Net vượt trội hoàn toàn** so với Otsu (+22.5% IoU), HSV (+19.4% IoU) và GrabCut (+9.1% IoU) đồng thời **nhanh gấp 15.5× so với GrabCut** (`48.5 ms` vs `752.5 ms`).
+> - Trên tập nền phức tạp tổng hợp có độ tương phản cao giữa biên ngoài và vật thể chính giữa khung, GrabCut đạt IoU rất cao (`0.9511`) nhờ giả định hình chữ nhật trung tâm khớp với bố cục VITON-HD nhưng rất chậm (`631.2 ms`); **Mini U-Net + Morphology** đạt `0.8944` IoU / `0.9401` Dice trong chỉ `49.1 ms` (**nhanh gấp 12.9×**), và **Morphology giúp tăng +2.01% IoU** cho Mini U-Net nhờ loại đốm nền rời và lấp lỗ hổng bên trong áo.
+
+![Biểu đồ so sánh phân đoạn](outputs/figures/exp1_2_segmentation_benchmark.png)
+
+### Thí nghiệm 3: So sánh kích thước đầu vào Mini U-Net (`128 × 128` vs `256 × 256`)
+
+| Cấu hình | Cách huấn luyện | Số tham số | Kích thước `.pt` | Studio Dice (+Morph) | Cluttered Dice (+Morph) | PyTorch CPU (ms) |
+|---|---|---:|---:|---:|---:|---:|
+| `mini_unet_128` (`128×128`) | 25 epoch từ đầu (`lr=1e-3`) | 450,593 | 1.759 MB | 0.9776 | 0.8801 | **26.9 ms** |
+| `mini_unet_256` (`256×256`) | Progressive fine-tune từ `128×128` (`lr=5e-4`) | 450,593 | 1.759 MB | **0.9779** | **0.9401** *(+6.0%)* | 77.4 ms *(ONNX: 47.4 ms)* |
+
+> Độ phân giải `256×256` giữ nguyên số tham số (`450,593`), cải thiện mạnh khả năng tổng quát hóa trên nền phức tạp (**+6.0% Dice**, từ `0.8801` lên `0.9401`), và khi chạy qua ONNX Runtime chỉ tốn `47.4 ms`.
+
+### Thí nghiệm 4, 5 & 6: So sánh biến đổi hình học, cân bằng ánh sáng, che khuất & Hiệu năng End-to-End CPU
+
+- **Thời gian biến đổi hình học trung bình** (trên ảnh người `768px` max dim):
+  - **Affine**: `10.25 ms` | **Perspective**: `16.24 ms` | **TPS (12 điểm ngữ nghĩa)**: **`35.02 ms`** | **Piecewise Affine (Delaunay)**: `83.06 ms`.
+- **Hiệu năng toàn bộ Pipeline End-to-End trên Windows CPU** (Mini U-Net ONNX + MediaPipe Pose + Occlusion + TPS + LAB Color Correction + Alpha Blending):
+  - **Tổng thời gian xử lý trung bình**: **`464.9 ms`** (`~2.15 FPS`, median `461.5 ms`)
+  - **Bộ nhớ RAM tiêu thụ tiến trình (RSS)**: **`652.8 MB`** (< 0.7 GB, thấp hơn rất nhiều so với giới hạn mục tiêu 4–8 GB).
+- **Trực quan hóa kết quả thực nghiệm**:
+  - Biểu đồ huấn luyện: [mini_unet_128_training_curves.png](file:///e:/v2/outputs/figures/mini_unet_128_training_curves.png), [mini_unet_training_curves.png](file:///e:/v2/outputs/figures/mini_unet_training_curves.png)
+  - Dự đoán tập Test: [mini_unet_test_predictions.png](file:///e:/v2/outputs/figures/mini_unet_test_predictions.png)
+  - So sánh 4 phương pháp Warping: [exp4_warping_comparison.png](file:///e:/v2/outputs/figures/exp4_warping_comparison.png)
+  - So sánh Hiệu chỉnh ánh sáng LAB + Histogram: [exp5_color_correction_ablation.png](file:///e:/v2/outputs/figures/exp5_color_correction_ablation.png)
+  - So sánh Mặt nạ che khuất (Mặt / Tóc / Cổ / Tay): [exp6_occlusion_ablation.png](file:///e:/v2/outputs/figures/exp6_occlusion_ablation.png)
+
+### Thí nghiệm 7: Tối ưu hóa mô hình — PyTorch CPU vs ONNX FP32 vs ONNX INT8
+
+| Phiên bản mô hình | Kích thước file | Thời gian TB (ms) | Tốc độ (FPS) | Độ lệch logit max | Test IoU | Test Dice | Khuyến nghị triển khai |
+|---|---:|---:|---:|---:|---:|---:|---|
+| PyTorch CPU (`.pt`) | 1.759 MB | 78.73 ms | 12.7 FPS | 0 (chuẩn) | 0.9562 | 0.9772 | Chỉ dùng khi huấn luyện |
+| **ONNX FP32 (`mini_unet.onnx`)** | **1.724 MB** | **47.36 ms** *(1.66×)* | **21.1 FPS** | `8.58e-6` | **0.9562** | **0.9772** | **Mặc định (nhanh nhất, không cần PyTorch)** |
+| ONNX INT8 (`mini_unet_int8.onnx`) | **0.466 MB** *(3.7× nhỏ hơn)* | 89.27 ms | 11.2 FPS | — | 0.9575 | 0.9779 | Tùy chọn khi cực kỳ giới hạn dung lượng đĩa |
+
+> **Phân tích Quantization**: Dù lượng tử hóa động INT8 giảm kích thước file tới **3.7×** (`1.72 MB → 0.47 MB`) mà không làm giảm chất lượng mask, nhưng trên CPU AMD Ryzen 5 5600H (không có tập lệnh AVX-512 VNNI), chi phí tính toán `ConvInteger` động làm tăng độ trễ (`89.27 ms` so với `47.36 ms` của FP32). Do đó hệ thống giữ **ONNX FP32** làm backend mặc định và loại bỏ hoàn toàn phụ thuộc PyTorch khỏi ứng dụng inference (`requirements.txt`).
+
+---
+
+## 7. Cấu trúc thư mục & Hướng dẫn chạy
+
+```text
+e:\v2\
+├── main.py                              # Lệnh chạy duy nhất cho ứng dụng Gradio (không cần PyTorch)
+├── config.py                            # Cấu hình tập trung (đường dẫn, kiến trúc, DIP defaults)
+├── requirements.txt                     # Thư viện inference CPU (KHÔNG chứa PyTorch)
+├── requirements-train.txt               # Thư viện huấn luyện, export ONNX, pytest
+├── models/
+│   └── mini_unet.py                     # Kiến trúc Mini U-Net (450,593 tham số) & bộ đếm tham số
+├── training/
+│   ├── prepare_dataset.py               # Tải subset VITON-HD, kiểm tra, loại trùng lặp, chia 70/15/15
+│   ├── dataset.py                       # PyTorch Dataset + DataLoader (letterbox + nearest-neighbor mask)
+│   ├── augmentation.py                  # Augmentation đồng bộ ảnh/mask + thay nền (chỉ tập train)
+│   ├── losses.py                        # BCEWithLogitsLoss + SoftDiceLoss + tùy chọn SobelEdgeLoss
+│   ├── train.py                         # Huấn luyện 3 giai đoạn + Early Stopping + vẽ biểu đồ
+│   ├── validation.py                    # Validation không cập nhật trọng số
+│   ├── evaluate.py                      # Đánh giá đối chiếu trên tập test
+│   └── export_onnx.py                   # Xuất ONNX FP32/INT8 & benchmark PyTorch vs ONNX
+├── processing/
+│   ├── preprocessing.py                 # Đọc ảnh RGB/RGBA, resize, letterbox, lọc Gaussian
+│   ├── segmentation.py                  # Mini U-Net ONNX/Torch + Otsu, HSV, GrabCut, Alpha
+│   ├── morphology.py                    # Threshold, Erode, Dilate, Open, Close, CC, Hole-fill, Feathering
+│   ├── pose_detection.py                # MediaPipe Pose pretrained (33 điểm + person mask)
+│   ├── landmark_matching.py             # Phát hiện 12 điểm đặc trưng áo & khớp cơ thể + chỉnh tay
+│   ├── geometric_transform.py           # Affine, Perspective, Piecewise Affine, TPS (đồng bộ RGB & mask)
+│   ├── occlusion.py                     # Mặt nạ bảo vệ Mặt, Tóc/Cổ, Cánh tay/Bàn tay
+│   ├── color_correction.py              # Hiệu chỉnh ánh sáng CIELAB + Controlled Histogram Matching
+│   ├── blending.py                      # Opaque-Core Alpha Blending, Contact Shadow, Poisson Blending
+│   └── pipeline.py                      # Ghép nối pipeline hai nhánh hoàn chỉnh
+├── ui/
+│   └── interface.py                     # Giao diện Gradio đầy đủ (so sánh, trung gian, chỉnh điểm thủ công)
+├── evaluation/
+│   ├── metrics.py                       # IoU, Dice, Precision, Recall, paired PSNR/SSIM, RAM/CPU profiler
+│   └── experiments.py                   # Bộ 7 nhóm thực nghiệm tự động
+├── notebooks/
+│   └── train_mini_unet_colab_kaggle.ipynb  # Notebook huấn luyện trên Colab / Kaggle GPU
+├── tests/                               # Bộ kiểm thử tự động pytest (13/13 passed)
+├── checkpoints/                         # mini_unet_best.pt, mini_unet_128_best.pt, mini_unet.onnx, mini_unet_int8.onnx
+├── dataset/                             # 599 ảnh thực VITON-HD + splits.json + samples/
+└── outputs/                             # Biểu đồ thực nghiệm, bảng JSON benchmark & kết quả thử áo
+```
+
+### Cài đặt & Sử dụng (đã cài sẵn môi trường cục bộ trong `.venv`)
+
+Toàn bộ thư viện đã được cài đặt cô lập hoàn toàn bên trong `e:\v2\.venv\`.
+
+```powershell
+# 1. Kích hoạt môi trường ảo cục bộ trong thư mục dự án (PowerShell)
+.\.venv\Scripts\Activate.ps1
+
+# 2. Chạy ứng dụng Web Gradio (1 lệnh duy nhất, chạy trên Windows CPU không cần PyTorch)
+python main.py
+
+# 3. Chuẩn bị lại dataset (nếu cần tải mới hoặc dùng thư mục ảnh cục bộ)
+python -m training.prepare_dataset --num-samples 600 --seed 42
+
+# 4. Huấn luyện Mini U-Net cục bộ (hoặc dùng notebooks/train_mini_unet_colab_kaggle.ipynb trên Colab/Kaggle)
+python -m training.train --image-size 256 --batch-size 8 --epochs 35 --lr 0.001
+
+# 5. Xuất mô hình ONNX FP32/INT8 và benchmark PyTorch vs ONNX
+python -m training.export_onnx
+
+# 6. Chạy lại toàn bộ 7 nhóm thực nghiệm đánh giá
+python -m evaluation.experiments
+
+# 7. Chạy kiểm thử tự động (unit + integration + kiểm tra ONNX không import PyTorch)
+pytest -v tests/
+```

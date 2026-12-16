@@ -1,0 +1,5415 @@
+{
+  "source": "SaffalPoosh/VITON-HD-test",
+  "seed": 42,
+  "counts": {
+    "train": 419,
+    "val": 90,
+    "test": 90
+  },
+  "total_valid": 599,
+  "rejected": {
+    "missing_mask": 0,
+    "corrupt": 0,
+    "bad_fg_ratio": 0,
+    "duplicate": 1
+  },
+  "splits": {
+    "train": [
+      {
+        "id": "viton_00584",
+        "product_group": "viton_00584",
+        "image": "images/viton_00584.jpg",
+        "mask": "masks/viton_00584.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4309
+      },
+      {
+        "id": "viton_00187",
+        "product_group": "viton_00187",
+        "image": "images/viton_00187.jpg",
+        "mask": "masks/viton_00187.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5496
+      },
+      {
+        "id": "viton_00542",
+        "product_group": "viton_00542",
+        "image": "images/viton_00542.jpg",
+        "mask": "masks/viton_00542.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2732
+      },
+      {
+        "id": "viton_00480",
+        "product_group": "viton_00480",
+        "image": "images/viton_00480.jpg",
+        "mask": "masks/viton_00480.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5048
+      },
+      {
+        "id": "viton_00198",
+        "product_group": "viton_00198",
+        "image": "images/viton_00198.jpg",
+        "mask": "masks/viton_00198.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3715
+      },
+      {
+        "id": "viton_00227",
+        "product_group": "viton_00227",
+        "image": "images/viton_00227.jpg",
+        "mask": "masks/viton_00227.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5114
+      },
+      {
+        "id": "viton_00261",
+        "product_group": "viton_00261",
+        "image": "images/viton_00261.jpg",
+        "mask": "masks/viton_00261.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3677
+      },
+      {
+        "id": "viton_00211",
+        "product_group": "viton_00211",
+        "image": "images/viton_00211.jpg",
+        "mask": "masks/viton_00211.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4054
+      },
+      {
+        "id": "viton_00088",
+        "product_group": "viton_00088",
+        "image": "images/viton_00088.jpg",
+        "mask": "masks/viton_00088.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4413
+      },
+      {
+        "id": "viton_00119",
+        "product_group": "viton_00119",
+        "image": "images/viton_00119.jpg",
+        "mask": "masks/viton_00119.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.423
+      },
+      {
+        "id": "viton_00428",
+        "product_group": "viton_00428",
+        "image": "images/viton_00428.jpg",
+        "mask": "masks/viton_00428.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3829
+      },
+      {
+        "id": "viton_00545",
+        "product_group": "viton_00545",
+        "image": "images/viton_00545.jpg",
+        "mask": "masks/viton_00545.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3971
+      },
+      {
+        "id": "viton_00132",
+        "product_group": "viton_00132",
+        "image": "images/viton_00132.jpg",
+        "mask": "masks/viton_00132.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4946
+      },
+      {
+        "id": "viton_00304",
+        "product_group": "viton_00304",
+        "image": "images/viton_00304.jpg",
+        "mask": "masks/viton_00304.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4173
+      },
+      {
+        "id": "viton_00212",
+        "product_group": "viton_00212",
+        "image": "images/viton_00212.jpg",
+        "mask": "masks/viton_00212.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4344
+      },
+      {
+        "id": "viton_00177",
+        "product_group": "viton_00177",
+        "image": "images/viton_00177.jpg",
+        "mask": "masks/viton_00177.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3918
+      },
+      {
+        "id": "viton_00106",
+        "product_group": "viton_00106",
+        "image": "images/viton_00106.jpg",
+        "mask": "masks/viton_00106.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3565
+      },
+      {
+        "id": "viton_00564",
+        "product_group": "viton_00564",
+        "image": "images/viton_00564.jpg",
+        "mask": "masks/viton_00564.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4764
+      },
+      {
+        "id": "viton_00419",
+        "product_group": "viton_00419",
+        "image": "images/viton_00419.jpg",
+        "mask": "masks/viton_00419.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4324
+      },
+      {
+        "id": "viton_00502",
+        "product_group": "viton_00502",
+        "image": "images/viton_00502.jpg",
+        "mask": "masks/viton_00502.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4948
+      },
+      {
+        "id": "viton_00451",
+        "product_group": "viton_00451",
+        "image": "images/viton_00451.jpg",
+        "mask": "masks/viton_00451.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5507
+      },
+      {
+        "id": "viton_00552",
+        "product_group": "viton_00552",
+        "image": "images/viton_00552.jpg",
+        "mask": "masks/viton_00552.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4794
+      },
+      {
+        "id": "viton_00339",
+        "product_group": "viton_00339",
+        "image": "images/viton_00339.jpg",
+        "mask": "masks/viton_00339.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4568
+      },
+      {
+        "id": "viton_00092",
+        "product_group": "viton_00092",
+        "image": "images/viton_00092.jpg",
+        "mask": "masks/viton_00092.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2751
+      },
+      {
+        "id": "viton_00418",
+        "product_group": "viton_00418",
+        "image": "images/viton_00418.jpg",
+        "mask": "masks/viton_00418.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5547
+      },
+      {
+        "id": "viton_00289",
+        "product_group": "viton_00289",
+        "image": "images/viton_00289.jpg",
+        "mask": "masks/viton_00289.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3867
+      },
+      {
+        "id": "viton_00475",
+        "product_group": "viton_00475",
+        "image": "images/viton_00475.jpg",
+        "mask": "masks/viton_00475.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4796
+      },
+      {
+        "id": "viton_00536",
+        "product_group": "viton_00536",
+        "image": "images/viton_00536.jpg",
+        "mask": "masks/viton_00536.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3915
+      },
+      {
+        "id": "viton_00148",
+        "product_group": "viton_00148",
+        "image": "images/viton_00148.jpg",
+        "mask": "masks/viton_00148.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4006
+      },
+      {
+        "id": "viton_00059",
+        "product_group": "viton_00059",
+        "image": "images/viton_00059.jpg",
+        "mask": "masks/viton_00059.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3956
+      },
+      {
+        "id": "viton_00315",
+        "product_group": "viton_00315",
+        "image": "images/viton_00315.jpg",
+        "mask": "masks/viton_00315.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4003
+      },
+      {
+        "id": "viton_00182",
+        "product_group": "viton_00182",
+        "image": "images/viton_00182.jpg",
+        "mask": "masks/viton_00182.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4283
+      },
+      {
+        "id": "viton_00303",
+        "product_group": "viton_00303",
+        "image": "images/viton_00303.jpg",
+        "mask": "masks/viton_00303.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3906
+      },
+      {
+        "id": "viton_00397",
+        "product_group": "viton_00397",
+        "image": "images/viton_00397.jpg",
+        "mask": "masks/viton_00397.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.408
+      },
+      {
+        "id": "viton_00012",
+        "product_group": "viton_00012",
+        "image": "images/viton_00012.jpg",
+        "mask": "masks/viton_00012.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.331
+      },
+      {
+        "id": "viton_00438",
+        "product_group": "viton_00438",
+        "image": "images/viton_00438.jpg",
+        "mask": "masks/viton_00438.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4077
+      },
+      {
+        "id": "viton_00424",
+        "product_group": "viton_00424",
+        "image": "images/viton_00424.jpg",
+        "mask": "masks/viton_00424.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4821
+      },
+      {
+        "id": "viton_00486",
+        "product_group": "viton_00486",
+        "image": "images/viton_00486.jpg",
+        "mask": "masks/viton_00486.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4136
+      },
+      {
+        "id": "viton_00293",
+        "product_group": "viton_00293",
+        "image": "images/viton_00293.jpg",
+        "mask": "masks/viton_00293.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3392
+      },
+      {
+        "id": "viton_00021",
+        "product_group": "viton_00021",
+        "image": "images/viton_00021.jpg",
+        "mask": "masks/viton_00021.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.441
+      },
+      {
+        "id": "viton_00548",
+        "product_group": "viton_00548",
+        "image": "images/viton_00548.jpg",
+        "mask": "masks/viton_00548.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.449
+      },
+      {
+        "id": "viton_00411",
+        "product_group": "viton_00411",
+        "image": "images/viton_00411.jpg",
+        "mask": "masks/viton_00411.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.382
+      },
+      {
+        "id": "viton_00278",
+        "product_group": "viton_00278",
+        "image": "images/viton_00278.jpg",
+        "mask": "masks/viton_00278.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4356
+      },
+      {
+        "id": "viton_00230",
+        "product_group": "viton_00230",
+        "image": "images/viton_00230.jpg",
+        "mask": "masks/viton_00230.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4105
+      },
+      {
+        "id": "viton_00427",
+        "product_group": "viton_00427",
+        "image": "images/viton_00427.jpg",
+        "mask": "masks/viton_00427.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.365
+      },
+      {
+        "id": "viton_00096",
+        "product_group": "viton_00096",
+        "image": "images/viton_00096.jpg",
+        "mask": "masks/viton_00096.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5393
+      },
+      {
+        "id": "viton_00131",
+        "product_group": "viton_00131",
+        "image": "images/viton_00131.jpg",
+        "mask": "masks/viton_00131.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3937
+      },
+      {
+        "id": "viton_00540",
+        "product_group": "viton_00540",
+        "image": "images/viton_00540.jpg",
+        "mask": "masks/viton_00540.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3476
+      },
+      {
+        "id": "viton_00314",
+        "product_group": "viton_00314",
+        "image": "images/viton_00314.jpg",
+        "mask": "masks/viton_00314.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3362
+      },
+      {
+        "id": "viton_00579",
+        "product_group": "viton_00579",
+        "image": "images/viton_00579.jpg",
+        "mask": "masks/viton_00579.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3201
+      },
+      {
+        "id": "viton_00494",
+        "product_group": "viton_00494",
+        "image": "images/viton_00494.jpg",
+        "mask": "masks/viton_00494.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3809
+      },
+      {
+        "id": "viton_00341",
+        "product_group": "viton_00341",
+        "image": "images/viton_00341.jpg",
+        "mask": "masks/viton_00341.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4526
+      },
+      {
+        "id": "viton_00416",
+        "product_group": "viton_00416",
+        "image": "images/viton_00416.jpg",
+        "mask": "masks/viton_00416.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5141
+      },
+      {
+        "id": "viton_00401",
+        "product_group": "viton_00401",
+        "image": "images/viton_00401.jpg",
+        "mask": "masks/viton_00401.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5319
+      },
+      {
+        "id": "viton_00568",
+        "product_group": "viton_00568",
+        "image": "images/viton_00568.jpg",
+        "mask": "masks/viton_00568.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3194
+      },
+      {
+        "id": "viton_00516",
+        "product_group": "viton_00516",
+        "image": "images/viton_00516.jpg",
+        "mask": "masks/viton_00516.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4689
+      },
+      {
+        "id": "viton_00377",
+        "product_group": "viton_00377",
+        "image": "images/viton_00377.jpg",
+        "mask": "masks/viton_00377.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3503
+      },
+      {
+        "id": "viton_00171",
+        "product_group": "viton_00171",
+        "image": "images/viton_00171.jpg",
+        "mask": "masks/viton_00171.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.504
+      },
+      {
+        "id": "viton_00083",
+        "product_group": "viton_00083",
+        "image": "images/viton_00083.jpg",
+        "mask": "masks/viton_00083.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.413
+      },
+      {
+        "id": "viton_00599",
+        "product_group": "viton_00599",
+        "image": "images/viton_00599.jpg",
+        "mask": "masks/viton_00599.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.369
+      },
+      {
+        "id": "viton_00318",
+        "product_group": "viton_00318",
+        "image": "images/viton_00318.jpg",
+        "mask": "masks/viton_00318.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4595
+      },
+      {
+        "id": "viton_00145",
+        "product_group": "viton_00145",
+        "image": "images/viton_00145.jpg",
+        "mask": "masks/viton_00145.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3103
+      },
+      {
+        "id": "viton_00355",
+        "product_group": "viton_00355",
+        "image": "images/viton_00355.jpg",
+        "mask": "masks/viton_00355.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.434
+      },
+      {
+        "id": "viton_00364",
+        "product_group": "viton_00364",
+        "image": "images/viton_00364.jpg",
+        "mask": "masks/viton_00364.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3897
+      },
+      {
+        "id": "viton_00189",
+        "product_group": "viton_00189",
+        "image": "images/viton_00189.jpg",
+        "mask": "masks/viton_00189.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3789
+      },
+      {
+        "id": "viton_00538",
+        "product_group": "viton_00538",
+        "image": "images/viton_00538.jpg",
+        "mask": "masks/viton_00538.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4752
+      },
+      {
+        "id": "viton_00075",
+        "product_group": "viton_00075",
+        "image": "images/viton_00075.jpg",
+        "mask": "masks/viton_00075.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3669
+      },
+      {
+        "id": "viton_00282",
+        "product_group": "viton_00282",
+        "image": "images/viton_00282.jpg",
+        "mask": "masks/viton_00282.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4428
+      },
+      {
+        "id": "viton_00504",
+        "product_group": "viton_00504",
+        "image": "images/viton_00504.jpg",
+        "mask": "masks/viton_00504.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4246
+      },
+      {
+        "id": "viton_00471",
+        "product_group": "viton_00471",
+        "image": "images/viton_00471.jpg",
+        "mask": "masks/viton_00471.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.428
+      },
+      {
+        "id": "viton_00164",
+        "product_group": "viton_00164",
+        "image": "images/viton_00164.jpg",
+        "mask": "masks/viton_00164.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.425
+      },
+      {
+        "id": "viton_00331",
+        "product_group": "viton_00331",
+        "image": "images/viton_00331.jpg",
+        "mask": "masks/viton_00331.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4103
+      },
+      {
+        "id": "viton_00366",
+        "product_group": "viton_00366",
+        "image": "images/viton_00366.jpg",
+        "mask": "masks/viton_00366.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4982
+      },
+      {
+        "id": "viton_00479",
+        "product_group": "viton_00479",
+        "image": "images/viton_00479.jpg",
+        "mask": "masks/viton_00479.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.431
+      },
+      {
+        "id": "viton_00172",
+        "product_group": "viton_00172",
+        "image": "images/viton_00172.jpg",
+        "mask": "masks/viton_00172.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4632
+      },
+      {
+        "id": "viton_00562",
+        "product_group": "viton_00562",
+        "image": "images/viton_00562.jpg",
+        "mask": "masks/viton_00562.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3253
+      },
+      {
+        "id": "viton_00155",
+        "product_group": "viton_00155",
+        "image": "images/viton_00155.jpg",
+        "mask": "masks/viton_00155.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3316
+      },
+      {
+        "id": "viton_00462",
+        "product_group": "viton_00462",
+        "image": "images/viton_00462.jpg",
+        "mask": "masks/viton_00462.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3869
+      },
+      {
+        "id": "viton_00422",
+        "product_group": "viton_00422",
+        "image": "images/viton_00422.jpg",
+        "mask": "masks/viton_00422.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4642
+      },
+      {
+        "id": "viton_00200",
+        "product_group": "viton_00200",
+        "image": "images/viton_00200.jpg",
+        "mask": "masks/viton_00200.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3555
+      },
+      {
+        "id": "viton_00178",
+        "product_group": "viton_00178",
+        "image": "images/viton_00178.jpg",
+        "mask": "masks/viton_00178.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4248
+      },
+      {
+        "id": "viton_00015",
+        "product_group": "viton_00015",
+        "image": "images/viton_00015.jpg",
+        "mask": "masks/viton_00015.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5238
+      },
+      {
+        "id": "viton_00461",
+        "product_group": "viton_00461",
+        "image": "images/viton_00461.jpg",
+        "mask": "masks/viton_00461.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3546
+      },
+      {
+        "id": "viton_00354",
+        "product_group": "viton_00354",
+        "image": "images/viton_00354.jpg",
+        "mask": "masks/viton_00354.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4269
+      },
+      {
+        "id": "viton_00324",
+        "product_group": "viton_00324",
+        "image": "images/viton_00324.jpg",
+        "mask": "masks/viton_00324.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5906
+      },
+      {
+        "id": "viton_00008",
+        "product_group": "viton_00008",
+        "image": "images/viton_00008.jpg",
+        "mask": "masks/viton_00008.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4261
+      },
+      {
+        "id": "viton_00307",
+        "product_group": "viton_00307",
+        "image": "images/viton_00307.jpg",
+        "mask": "masks/viton_00307.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4353
+      },
+      {
+        "id": "viton_00493",
+        "product_group": "viton_00493",
+        "image": "images/viton_00493.jpg",
+        "mask": "masks/viton_00493.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4887
+      },
+      {
+        "id": "viton_00251",
+        "product_group": "viton_00251",
+        "image": "images/viton_00251.jpg",
+        "mask": "masks/viton_00251.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3696
+      },
+      {
+        "id": "viton_00501",
+        "product_group": "viton_00501",
+        "image": "images/viton_00501.jpg",
+        "mask": "masks/viton_00501.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4874
+      },
+      {
+        "id": "viton_00207",
+        "product_group": "viton_00207",
+        "image": "images/viton_00207.jpg",
+        "mask": "masks/viton_00207.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4682
+      },
+      {
+        "id": "viton_00313",
+        "product_group": "viton_00313",
+        "image": "images/viton_00313.jpg",
+        "mask": "masks/viton_00313.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3034
+      },
+      {
+        "id": "viton_00066",
+        "product_group": "viton_00066",
+        "image": "images/viton_00066.jpg",
+        "mask": "masks/viton_00066.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.522
+      },
+      {
+        "id": "viton_00193",
+        "product_group": "viton_00193",
+        "image": "images/viton_00193.jpg",
+        "mask": "masks/viton_00193.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3291
+      },
+      {
+        "id": "viton_00253",
+        "product_group": "viton_00253",
+        "image": "images/viton_00253.jpg",
+        "mask": "masks/viton_00253.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3773
+      },
+      {
+        "id": "viton_00297",
+        "product_group": "viton_00297",
+        "image": "images/viton_00297.jpg",
+        "mask": "masks/viton_00297.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5027
+      },
+      {
+        "id": "viton_00472",
+        "product_group": "viton_00472",
+        "image": "images/viton_00472.jpg",
+        "mask": "masks/viton_00472.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4136
+      },
+      {
+        "id": "viton_00240",
+        "product_group": "viton_00240",
+        "image": "images/viton_00240.jpg",
+        "mask": "masks/viton_00240.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5267
+      },
+      {
+        "id": "viton_00491",
+        "product_group": "viton_00491",
+        "image": "images/viton_00491.jpg",
+        "mask": "masks/viton_00491.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3697
+      },
+      {
+        "id": "viton_00535",
+        "product_group": "viton_00535",
+        "image": "images/viton_00535.jpg",
+        "mask": "masks/viton_00535.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4613
+      },
+      {
+        "id": "viton_00266",
+        "product_group": "viton_00266",
+        "image": "images/viton_00266.jpg",
+        "mask": "masks/viton_00266.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4974
+      },
+      {
+        "id": "viton_00118",
+        "product_group": "viton_00118",
+        "image": "images/viton_00118.jpg",
+        "mask": "masks/viton_00118.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3864
+      },
+      {
+        "id": "viton_00201",
+        "product_group": "viton_00201",
+        "image": "images/viton_00201.jpg",
+        "mask": "masks/viton_00201.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3354
+      },
+      {
+        "id": "viton_00385",
+        "product_group": "viton_00385",
+        "image": "images/viton_00385.jpg",
+        "mask": "masks/viton_00385.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3566
+      },
+      {
+        "id": "viton_00184",
+        "product_group": "viton_00184",
+        "image": "images/viton_00184.jpg",
+        "mask": "masks/viton_00184.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4747
+      },
+      {
+        "id": "viton_00503",
+        "product_group": "viton_00503",
+        "image": "images/viton_00503.jpg",
+        "mask": "masks/viton_00503.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5464
+      },
+      {
+        "id": "viton_00100",
+        "product_group": "viton_00100",
+        "image": "images/viton_00100.jpg",
+        "mask": "masks/viton_00100.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.375
+      },
+      {
+        "id": "viton_00595",
+        "product_group": "viton_00595",
+        "image": "images/viton_00595.jpg",
+        "mask": "masks/viton_00595.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.481
+      },
+      {
+        "id": "viton_00560",
+        "product_group": "viton_00560",
+        "image": "images/viton_00560.jpg",
+        "mask": "masks/viton_00560.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3686
+      },
+      {
+        "id": "viton_00333",
+        "product_group": "viton_00333",
+        "image": "images/viton_00333.jpg",
+        "mask": "masks/viton_00333.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4847
+      },
+      {
+        "id": "viton_00458",
+        "product_group": "viton_00458",
+        "image": "images/viton_00458.jpg",
+        "mask": "masks/viton_00458.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3666
+      },
+      {
+        "id": "viton_00302",
+        "product_group": "viton_00302",
+        "image": "images/viton_00302.jpg",
+        "mask": "masks/viton_00302.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4401
+      },
+      {
+        "id": "viton_00255",
+        "product_group": "viton_00255",
+        "image": "images/viton_00255.jpg",
+        "mask": "masks/viton_00255.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3628
+      },
+      {
+        "id": "viton_00116",
+        "product_group": "viton_00116",
+        "image": "images/viton_00116.jpg",
+        "mask": "masks/viton_00116.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3969
+      },
+      {
+        "id": "viton_00074",
+        "product_group": "viton_00074",
+        "image": "images/viton_00074.jpg",
+        "mask": "masks/viton_00074.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.422
+      },
+      {
+        "id": "viton_00022",
+        "product_group": "viton_00022",
+        "image": "images/viton_00022.jpg",
+        "mask": "masks/viton_00022.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4696
+      },
+      {
+        "id": "viton_00530",
+        "product_group": "viton_00530",
+        "image": "images/viton_00530.jpg",
+        "mask": "masks/viton_00530.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3112
+      },
+      {
+        "id": "viton_00235",
+        "product_group": "viton_00235",
+        "image": "images/viton_00235.jpg",
+        "mask": "masks/viton_00235.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4458
+      },
+      {
+        "id": "viton_00014",
+        "product_group": "viton_00014",
+        "image": "images/viton_00014.jpg",
+        "mask": "masks/viton_00014.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5082
+      },
+      {
+        "id": "viton_00396",
+        "product_group": "viton_00396",
+        "image": "images/viton_00396.jpg",
+        "mask": "masks/viton_00396.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4228
+      },
+      {
+        "id": "viton_00042",
+        "product_group": "viton_00042",
+        "image": "images/viton_00042.jpg",
+        "mask": "masks/viton_00042.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4155
+      },
+      {
+        "id": "viton_00147",
+        "product_group": "viton_00147",
+        "image": "images/viton_00147.jpg",
+        "mask": "masks/viton_00147.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4139
+      },
+      {
+        "id": "viton_00107",
+        "product_group": "viton_00107",
+        "image": "images/viton_00107.jpg",
+        "mask": "masks/viton_00107.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4953
+      },
+      {
+        "id": "viton_00086",
+        "product_group": "viton_00086",
+        "image": "images/viton_00086.jpg",
+        "mask": "masks/viton_00086.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4046
+      },
+      {
+        "id": "viton_00140",
+        "product_group": "viton_00140",
+        "image": "images/viton_00140.jpg",
+        "mask": "masks/viton_00140.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3806
+      },
+      {
+        "id": "viton_00408",
+        "product_group": "viton_00408",
+        "image": "images/viton_00408.jpg",
+        "mask": "masks/viton_00408.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3996
+      },
+      {
+        "id": "viton_00434",
+        "product_group": "viton_00434",
+        "image": "images/viton_00434.jpg",
+        "mask": "masks/viton_00434.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3998
+      },
+      {
+        "id": "viton_00138",
+        "product_group": "viton_00138",
+        "image": "images/viton_00138.jpg",
+        "mask": "masks/viton_00138.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4895
+      },
+      {
+        "id": "viton_00130",
+        "product_group": "viton_00130",
+        "image": "images/viton_00130.jpg",
+        "mask": "masks/viton_00130.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4676
+      },
+      {
+        "id": "viton_00241",
+        "product_group": "viton_00241",
+        "image": "images/viton_00241.jpg",
+        "mask": "masks/viton_00241.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.419
+      },
+      {
+        "id": "viton_00441",
+        "product_group": "viton_00441",
+        "image": "images/viton_00441.jpg",
+        "mask": "masks/viton_00441.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5418
+      },
+      {
+        "id": "viton_00478",
+        "product_group": "viton_00478",
+        "image": "images/viton_00478.jpg",
+        "mask": "masks/viton_00478.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.427
+      },
+      {
+        "id": "viton_00394",
+        "product_group": "viton_00394",
+        "image": "images/viton_00394.jpg",
+        "mask": "masks/viton_00394.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3934
+      },
+      {
+        "id": "viton_00347",
+        "product_group": "viton_00347",
+        "image": "images/viton_00347.jpg",
+        "mask": "masks/viton_00347.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2612
+      },
+      {
+        "id": "viton_00443",
+        "product_group": "viton_00443",
+        "image": "images/viton_00443.jpg",
+        "mask": "masks/viton_00443.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5379
+      },
+      {
+        "id": "viton_00425",
+        "product_group": "viton_00425",
+        "image": "images/viton_00425.jpg",
+        "mask": "masks/viton_00425.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4239
+      },
+      {
+        "id": "viton_00513",
+        "product_group": "viton_00513",
+        "image": "images/viton_00513.jpg",
+        "mask": "masks/viton_00513.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3089
+      },
+      {
+        "id": "viton_00168",
+        "product_group": "viton_00168",
+        "image": "images/viton_00168.jpg",
+        "mask": "masks/viton_00168.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5336
+      },
+      {
+        "id": "viton_00406",
+        "product_group": "viton_00406",
+        "image": "images/viton_00406.jpg",
+        "mask": "masks/viton_00406.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4074
+      },
+      {
+        "id": "viton_00254",
+        "product_group": "viton_00254",
+        "image": "images/viton_00254.jpg",
+        "mask": "masks/viton_00254.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4507
+      },
+      {
+        "id": "viton_00051",
+        "product_group": "viton_00051",
+        "image": "images/viton_00051.jpg",
+        "mask": "masks/viton_00051.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.439
+      },
+      {
+        "id": "viton_00489",
+        "product_group": "viton_00489",
+        "image": "images/viton_00489.jpg",
+        "mask": "masks/viton_00489.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4141
+      },
+      {
+        "id": "viton_00506",
+        "product_group": "viton_00506",
+        "image": "images/viton_00506.jpg",
+        "mask": "masks/viton_00506.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3515
+      },
+      {
+        "id": "viton_00179",
+        "product_group": "viton_00179",
+        "image": "images/viton_00179.jpg",
+        "mask": "masks/viton_00179.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3243
+      },
+      {
+        "id": "viton_00294",
+        "product_group": "viton_00294",
+        "image": "images/viton_00294.jpg",
+        "mask": "masks/viton_00294.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4559
+      },
+      {
+        "id": "viton_00500",
+        "product_group": "viton_00500",
+        "image": "images/viton_00500.jpg",
+        "mask": "masks/viton_00500.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4914
+      },
+      {
+        "id": "viton_00553",
+        "product_group": "viton_00553",
+        "image": "images/viton_00553.jpg",
+        "mask": "masks/viton_00553.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4569
+      },
+      {
+        "id": "viton_00068",
+        "product_group": "viton_00068",
+        "image": "images/viton_00068.jpg",
+        "mask": "masks/viton_00068.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4238
+      },
+      {
+        "id": "viton_00215",
+        "product_group": "viton_00215",
+        "image": "images/viton_00215.jpg",
+        "mask": "masks/viton_00215.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3984
+      },
+      {
+        "id": "viton_00531",
+        "product_group": "viton_00531",
+        "image": "images/viton_00531.jpg",
+        "mask": "masks/viton_00531.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.465
+      },
+      {
+        "id": "viton_00192",
+        "product_group": "viton_00192",
+        "image": "images/viton_00192.jpg",
+        "mask": "masks/viton_00192.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4872
+      },
+      {
+        "id": "viton_00360",
+        "product_group": "viton_00360",
+        "image": "images/viton_00360.jpg",
+        "mask": "masks/viton_00360.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4305
+      },
+      {
+        "id": "viton_00582",
+        "product_group": "viton_00582",
+        "image": "images/viton_00582.jpg",
+        "mask": "masks/viton_00582.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4691
+      },
+      {
+        "id": "viton_00105",
+        "product_group": "viton_00105",
+        "image": "images/viton_00105.jpg",
+        "mask": "masks/viton_00105.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5099
+      },
+      {
+        "id": "viton_00045",
+        "product_group": "viton_00045",
+        "image": "images/viton_00045.jpg",
+        "mask": "masks/viton_00045.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4474
+      },
+      {
+        "id": "viton_00188",
+        "product_group": "viton_00188",
+        "image": "images/viton_00188.jpg",
+        "mask": "masks/viton_00188.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4355
+      },
+      {
+        "id": "viton_00060",
+        "product_group": "viton_00060",
+        "image": "images/viton_00060.jpg",
+        "mask": "masks/viton_00060.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2624
+      },
+      {
+        "id": "viton_00258",
+        "product_group": "viton_00258",
+        "image": "images/viton_00258.jpg",
+        "mask": "masks/viton_00258.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2915
+      },
+      {
+        "id": "viton_00158",
+        "product_group": "viton_00158",
+        "image": "images/viton_00158.jpg",
+        "mask": "masks/viton_00158.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5102
+      },
+      {
+        "id": "viton_00265",
+        "product_group": "viton_00265",
+        "image": "images/viton_00265.jpg",
+        "mask": "masks/viton_00265.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3614
+      },
+      {
+        "id": "viton_00439",
+        "product_group": "viton_00439",
+        "image": "images/viton_00439.jpg",
+        "mask": "masks/viton_00439.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5223
+      },
+      {
+        "id": "viton_00090",
+        "product_group": "viton_00090",
+        "image": "images/viton_00090.jpg",
+        "mask": "masks/viton_00090.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4241
+      },
+      {
+        "id": "viton_00345",
+        "product_group": "viton_00345",
+        "image": "images/viton_00345.jpg",
+        "mask": "masks/viton_00345.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4627
+      },
+      {
+        "id": "viton_00063",
+        "product_group": "viton_00063",
+        "image": "images/viton_00063.jpg",
+        "mask": "masks/viton_00063.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5336
+      },
+      {
+        "id": "viton_00556",
+        "product_group": "viton_00556",
+        "image": "images/viton_00556.jpg",
+        "mask": "masks/viton_00556.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3806
+      },
+      {
+        "id": "viton_00467",
+        "product_group": "viton_00467",
+        "image": "images/viton_00467.jpg",
+        "mask": "masks/viton_00467.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.397
+      },
+      {
+        "id": "viton_00221",
+        "product_group": "viton_00221",
+        "image": "images/viton_00221.jpg",
+        "mask": "masks/viton_00221.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4706
+      },
+      {
+        "id": "viton_00325",
+        "product_group": "viton_00325",
+        "image": "images/viton_00325.jpg",
+        "mask": "masks/viton_00325.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4502
+      },
+      {
+        "id": "viton_00437",
+        "product_group": "viton_00437",
+        "image": "images/viton_00437.jpg",
+        "mask": "masks/viton_00437.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5052
+      },
+      {
+        "id": "viton_00539",
+        "product_group": "viton_00539",
+        "image": "images/viton_00539.jpg",
+        "mask": "masks/viton_00539.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5505
+      },
+      {
+        "id": "viton_00508",
+        "product_group": "viton_00508",
+        "image": "images/viton_00508.jpg",
+        "mask": "masks/viton_00508.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3762
+      },
+      {
+        "id": "viton_00110",
+        "product_group": "viton_00110",
+        "image": "images/viton_00110.jpg",
+        "mask": "masks/viton_00110.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4803
+      },
+      {
+        "id": "viton_00450",
+        "product_group": "viton_00450",
+        "image": "images/viton_00450.jpg",
+        "mask": "masks/viton_00450.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4222
+      },
+      {
+        "id": "viton_00186",
+        "product_group": "viton_00186",
+        "image": "images/viton_00186.jpg",
+        "mask": "masks/viton_00186.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3913
+      },
+      {
+        "id": "viton_00149",
+        "product_group": "viton_00149",
+        "image": "images/viton_00149.jpg",
+        "mask": "masks/viton_00149.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2399
+      },
+      {
+        "id": "viton_00285",
+        "product_group": "viton_00285",
+        "image": "images/viton_00285.jpg",
+        "mask": "masks/viton_00285.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4171
+      },
+      {
+        "id": "viton_00426",
+        "product_group": "viton_00426",
+        "image": "images/viton_00426.jpg",
+        "mask": "masks/viton_00426.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.453
+      },
+      {
+        "id": "viton_00549",
+        "product_group": "viton_00549",
+        "image": "images/viton_00549.jpg",
+        "mask": "masks/viton_00549.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4083
+      },
+      {
+        "id": "viton_00487",
+        "product_group": "viton_00487",
+        "image": "images/viton_00487.jpg",
+        "mask": "masks/viton_00487.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4652
+      },
+      {
+        "id": "viton_00176",
+        "product_group": "viton_00176",
+        "image": "images/viton_00176.jpg",
+        "mask": "masks/viton_00176.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4525
+      },
+      {
+        "id": "viton_00019",
+        "product_group": "viton_00019",
+        "image": "images/viton_00019.jpg",
+        "mask": "masks/viton_00019.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3434
+      },
+      {
+        "id": "viton_00028",
+        "product_group": "viton_00028",
+        "image": "images/viton_00028.jpg",
+        "mask": "masks/viton_00028.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4046
+      },
+      {
+        "id": "viton_00444",
+        "product_group": "viton_00444",
+        "image": "images/viton_00444.jpg",
+        "mask": "masks/viton_00444.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3051
+      },
+      {
+        "id": "viton_00143",
+        "product_group": "viton_00143",
+        "image": "images/viton_00143.jpg",
+        "mask": "masks/viton_00143.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.418
+      },
+      {
+        "id": "viton_00308",
+        "product_group": "viton_00308",
+        "image": "images/viton_00308.jpg",
+        "mask": "masks/viton_00308.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3543
+      },
+      {
+        "id": "viton_00554",
+        "product_group": "viton_00554",
+        "image": "images/viton_00554.jpg",
+        "mask": "masks/viton_00554.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4683
+      },
+      {
+        "id": "viton_00269",
+        "product_group": "viton_00269",
+        "image": "images/viton_00269.jpg",
+        "mask": "masks/viton_00269.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5158
+      },
+      {
+        "id": "viton_00113",
+        "product_group": "viton_00113",
+        "image": "images/viton_00113.jpg",
+        "mask": "masks/viton_00113.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4544
+      },
+      {
+        "id": "viton_00402",
+        "product_group": "viton_00402",
+        "image": "images/viton_00402.jpg",
+        "mask": "masks/viton_00402.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3784
+      },
+      {
+        "id": "viton_00581",
+        "product_group": "viton_00581",
+        "image": "images/viton_00581.jpg",
+        "mask": "masks/viton_00581.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4117
+      },
+      {
+        "id": "viton_00574",
+        "product_group": "viton_00574",
+        "image": "images/viton_00574.jpg",
+        "mask": "masks/viton_00574.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4199
+      },
+      {
+        "id": "viton_00245",
+        "product_group": "viton_00245",
+        "image": "images/viton_00245.jpg",
+        "mask": "masks/viton_00245.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4651
+      },
+      {
+        "id": "viton_00312",
+        "product_group": "viton_00312",
+        "image": "images/viton_00312.jpg",
+        "mask": "masks/viton_00312.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.522
+      },
+      {
+        "id": "viton_00442",
+        "product_group": "viton_00442",
+        "image": "images/viton_00442.jpg",
+        "mask": "masks/viton_00442.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4052
+      },
+      {
+        "id": "viton_00011",
+        "product_group": "viton_00011",
+        "image": "images/viton_00011.jpg",
+        "mask": "masks/viton_00011.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4401
+      },
+      {
+        "id": "viton_00496",
+        "product_group": "viton_00496",
+        "image": "images/viton_00496.jpg",
+        "mask": "masks/viton_00496.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5132
+      },
+      {
+        "id": "viton_00399",
+        "product_group": "viton_00399",
+        "image": "images/viton_00399.jpg",
+        "mask": "masks/viton_00399.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.393
+      },
+      {
+        "id": "viton_00391",
+        "product_group": "viton_00391",
+        "image": "images/viton_00391.jpg",
+        "mask": "masks/viton_00391.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4047
+      },
+      {
+        "id": "viton_00023",
+        "product_group": "viton_00023",
+        "image": "images/viton_00023.jpg",
+        "mask": "masks/viton_00023.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3445
+      },
+      {
+        "id": "viton_00013",
+        "product_group": "viton_00013",
+        "image": "images/viton_00013.jpg",
+        "mask": "masks/viton_00013.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.435
+      },
+      {
+        "id": "viton_00409",
+        "product_group": "viton_00409",
+        "image": "images/viton_00409.jpg",
+        "mask": "masks/viton_00409.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3245
+      },
+      {
+        "id": "viton_00125",
+        "product_group": "viton_00125",
+        "image": "images/viton_00125.jpg",
+        "mask": "masks/viton_00125.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.51
+      },
+      {
+        "id": "viton_00247",
+        "product_group": "viton_00247",
+        "image": "images/viton_00247.jpg",
+        "mask": "masks/viton_00247.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5323
+      },
+      {
+        "id": "viton_00218",
+        "product_group": "viton_00218",
+        "image": "images/viton_00218.jpg",
+        "mask": "masks/viton_00218.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4549
+      },
+      {
+        "id": "viton_00162",
+        "product_group": "viton_00162",
+        "image": "images/viton_00162.jpg",
+        "mask": "masks/viton_00162.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2851
+      },
+      {
+        "id": "viton_00534",
+        "product_group": "viton_00534",
+        "image": "images/viton_00534.jpg",
+        "mask": "masks/viton_00534.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.291
+      },
+      {
+        "id": "viton_00052",
+        "product_group": "viton_00052",
+        "image": "images/viton_00052.jpg",
+        "mask": "masks/viton_00052.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4204
+      },
+      {
+        "id": "viton_00087",
+        "product_group": "viton_00087",
+        "image": "images/viton_00087.jpg",
+        "mask": "masks/viton_00087.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4892
+      },
+      {
+        "id": "viton_00183",
+        "product_group": "viton_00183",
+        "image": "images/viton_00183.jpg",
+        "mask": "masks/viton_00183.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3874
+      },
+      {
+        "id": "viton_00053",
+        "product_group": "viton_00053",
+        "image": "images/viton_00053.jpg",
+        "mask": "masks/viton_00053.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3648
+      },
+      {
+        "id": "viton_00154",
+        "product_group": "viton_00154",
+        "image": "images/viton_00154.jpg",
+        "mask": "masks/viton_00154.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3738
+      },
+      {
+        "id": "viton_00237",
+        "product_group": "viton_00237",
+        "image": "images/viton_00237.jpg",
+        "mask": "masks/viton_00237.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4004
+      },
+      {
+        "id": "viton_00069",
+        "product_group": "viton_00069",
+        "image": "images/viton_00069.jpg",
+        "mask": "masks/viton_00069.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3542
+      },
+      {
+        "id": "viton_00039",
+        "product_group": "viton_00039",
+        "image": "images/viton_00039.jpg",
+        "mask": "masks/viton_00039.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4315
+      },
+      {
+        "id": "viton_00586",
+        "product_group": "viton_00586",
+        "image": "images/viton_00586.jpg",
+        "mask": "masks/viton_00586.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5379
+      },
+      {
+        "id": "viton_00190",
+        "product_group": "viton_00190",
+        "image": "images/viton_00190.jpg",
+        "mask": "masks/viton_00190.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4629
+      },
+      {
+        "id": "viton_00340",
+        "product_group": "viton_00340",
+        "image": "images/viton_00340.jpg",
+        "mask": "masks/viton_00340.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3516
+      },
+      {
+        "id": "viton_00319",
+        "product_group": "viton_00319",
+        "image": "images/viton_00319.jpg",
+        "mask": "masks/viton_00319.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3721
+      },
+      {
+        "id": "viton_00309",
+        "product_group": "viton_00309",
+        "image": "images/viton_00309.jpg",
+        "mask": "masks/viton_00309.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.445
+      },
+      {
+        "id": "viton_00316",
+        "product_group": "viton_00316",
+        "image": "images/viton_00316.jpg",
+        "mask": "masks/viton_00316.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4356
+      },
+      {
+        "id": "viton_00026",
+        "product_group": "viton_00026",
+        "image": "images/viton_00026.jpg",
+        "mask": "masks/viton_00026.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3899
+      },
+      {
+        "id": "viton_00463",
+        "product_group": "viton_00463",
+        "image": "images/viton_00463.jpg",
+        "mask": "masks/viton_00463.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4092
+      },
+      {
+        "id": "viton_00076",
+        "product_group": "viton_00076",
+        "image": "images/viton_00076.jpg",
+        "mask": "masks/viton_00076.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3246
+      },
+      {
+        "id": "viton_00141",
+        "product_group": "viton_00141",
+        "image": "images/viton_00141.jpg",
+        "mask": "masks/viton_00141.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2576
+      },
+      {
+        "id": "viton_00209",
+        "product_group": "viton_00209",
+        "image": "images/viton_00209.jpg",
+        "mask": "masks/viton_00209.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3686
+      },
+      {
+        "id": "viton_00170",
+        "product_group": "viton_00170",
+        "image": "images/viton_00170.jpg",
+        "mask": "masks/viton_00170.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.408
+      },
+      {
+        "id": "viton_00002",
+        "product_group": "viton_00002",
+        "image": "images/viton_00002.jpg",
+        "mask": "masks/viton_00002.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3635
+      },
+      {
+        "id": "viton_00262",
+        "product_group": "viton_00262",
+        "image": "images/viton_00262.jpg",
+        "mask": "masks/viton_00262.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4706
+      },
+      {
+        "id": "viton_00532",
+        "product_group": "viton_00532",
+        "image": "images/viton_00532.jpg",
+        "mask": "masks/viton_00532.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3742
+      },
+      {
+        "id": "viton_00329",
+        "product_group": "viton_00329",
+        "image": "images/viton_00329.jpg",
+        "mask": "masks/viton_00329.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5339
+      },
+      {
+        "id": "viton_00156",
+        "product_group": "viton_00156",
+        "image": "images/viton_00156.jpg",
+        "mask": "masks/viton_00156.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3267
+      },
+      {
+        "id": "viton_00077",
+        "product_group": "viton_00077",
+        "image": "images/viton_00077.jpg",
+        "mask": "masks/viton_00077.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4069
+      },
+      {
+        "id": "viton_00180",
+        "product_group": "viton_00180",
+        "image": "images/viton_00180.jpg",
+        "mask": "masks/viton_00180.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3162
+      },
+      {
+        "id": "viton_00139",
+        "product_group": "viton_00139",
+        "image": "images/viton_00139.jpg",
+        "mask": "masks/viton_00139.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5242
+      },
+      {
+        "id": "viton_00213",
+        "product_group": "viton_00213",
+        "image": "images/viton_00213.jpg",
+        "mask": "masks/viton_00213.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4038
+      },
+      {
+        "id": "viton_00415",
+        "product_group": "viton_00415",
+        "image": "images/viton_00415.jpg",
+        "mask": "masks/viton_00415.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4964
+      },
+      {
+        "id": "viton_00417",
+        "product_group": "viton_00417",
+        "image": "images/viton_00417.jpg",
+        "mask": "masks/viton_00417.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3825
+      },
+      {
+        "id": "viton_00072",
+        "product_group": "viton_00072",
+        "image": "images/viton_00072.jpg",
+        "mask": "masks/viton_00072.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5396
+      },
+      {
+        "id": "viton_00566",
+        "product_group": "viton_00566",
+        "image": "images/viton_00566.jpg",
+        "mask": "masks/viton_00566.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3987
+      },
+      {
+        "id": "viton_00062",
+        "product_group": "viton_00062",
+        "image": "images/viton_00062.jpg",
+        "mask": "masks/viton_00062.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4373
+      },
+      {
+        "id": "viton_00351",
+        "product_group": "viton_00351",
+        "image": "images/viton_00351.jpg",
+        "mask": "masks/viton_00351.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5197
+      },
+      {
+        "id": "viton_00017",
+        "product_group": "viton_00017",
+        "image": "images/viton_00017.jpg",
+        "mask": "masks/viton_00017.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5371
+      },
+      {
+        "id": "viton_00578",
+        "product_group": "viton_00578",
+        "image": "images/viton_00578.jpg",
+        "mask": "masks/viton_00578.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3534
+      },
+      {
+        "id": "viton_00591",
+        "product_group": "viton_00591",
+        "image": "images/viton_00591.jpg",
+        "mask": "masks/viton_00591.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3618
+      },
+      {
+        "id": "viton_00546",
+        "product_group": "viton_00546",
+        "image": "images/viton_00546.jpg",
+        "mask": "masks/viton_00546.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4023
+      },
+      {
+        "id": "viton_00033",
+        "product_group": "viton_00033",
+        "image": "images/viton_00033.jpg",
+        "mask": "masks/viton_00033.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4444
+      },
+      {
+        "id": "viton_00280",
+        "product_group": "viton_00280",
+        "image": "images/viton_00280.jpg",
+        "mask": "masks/viton_00280.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3262
+      },
+      {
+        "id": "viton_00129",
+        "product_group": "viton_00129",
+        "image": "images/viton_00129.jpg",
+        "mask": "masks/viton_00129.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3953
+      },
+      {
+        "id": "viton_00446",
+        "product_group": "viton_00446",
+        "image": "images/viton_00446.jpg",
+        "mask": "masks/viton_00446.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.347
+      },
+      {
+        "id": "viton_00137",
+        "product_group": "viton_00137",
+        "image": "images/viton_00137.jpg",
+        "mask": "masks/viton_00137.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4097
+      },
+      {
+        "id": "viton_00018",
+        "product_group": "viton_00018",
+        "image": "images/viton_00018.jpg",
+        "mask": "masks/viton_00018.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4603
+      },
+      {
+        "id": "viton_00286",
+        "product_group": "viton_00286",
+        "image": "images/viton_00286.jpg",
+        "mask": "masks/viton_00286.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4034
+      },
+      {
+        "id": "viton_00144",
+        "product_group": "viton_00144",
+        "image": "images/viton_00144.jpg",
+        "mask": "masks/viton_00144.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4545
+      },
+      {
+        "id": "viton_00522",
+        "product_group": "viton_00522",
+        "image": "images/viton_00522.jpg",
+        "mask": "masks/viton_00522.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3388
+      },
+      {
+        "id": "viton_00452",
+        "product_group": "viton_00452",
+        "image": "images/viton_00452.jpg",
+        "mask": "masks/viton_00452.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5126
+      },
+      {
+        "id": "viton_00004",
+        "product_group": "viton_00004",
+        "image": "images/viton_00004.jpg",
+        "mask": "masks/viton_00004.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3682
+      },
+      {
+        "id": "viton_00037",
+        "product_group": "viton_00037",
+        "image": "images/viton_00037.jpg",
+        "mask": "masks/viton_00037.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.388
+      },
+      {
+        "id": "viton_00268",
+        "product_group": "viton_00268",
+        "image": "images/viton_00268.jpg",
+        "mask": "masks/viton_00268.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5067
+      },
+      {
+        "id": "viton_00525",
+        "product_group": "viton_00525",
+        "image": "images/viton_00525.jpg",
+        "mask": "masks/viton_00525.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3747
+      },
+      {
+        "id": "viton_00153",
+        "product_group": "viton_00153",
+        "image": "images/viton_00153.jpg",
+        "mask": "masks/viton_00153.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.43
+      },
+      {
+        "id": "viton_00356",
+        "product_group": "viton_00356",
+        "image": "images/viton_00356.jpg",
+        "mask": "masks/viton_00356.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3757
+      },
+      {
+        "id": "viton_00202",
+        "product_group": "viton_00202",
+        "image": "images/viton_00202.jpg",
+        "mask": "masks/viton_00202.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3597
+      },
+      {
+        "id": "viton_00375",
+        "product_group": "viton_00375",
+        "image": "images/viton_00375.jpg",
+        "mask": "masks/viton_00375.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4133
+      },
+      {
+        "id": "viton_00421",
+        "product_group": "viton_00421",
+        "image": "images/viton_00421.jpg",
+        "mask": "masks/viton_00421.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3479
+      },
+      {
+        "id": "viton_00288",
+        "product_group": "viton_00288",
+        "image": "images/viton_00288.jpg",
+        "mask": "masks/viton_00288.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5711
+      },
+      {
+        "id": "viton_00567",
+        "product_group": "viton_00567",
+        "image": "images/viton_00567.jpg",
+        "mask": "masks/viton_00567.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4772
+      },
+      {
+        "id": "viton_00133",
+        "product_group": "viton_00133",
+        "image": "images/viton_00133.jpg",
+        "mask": "masks/viton_00133.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3318
+      },
+      {
+        "id": "viton_00161",
+        "product_group": "viton_00161",
+        "image": "images/viton_00161.jpg",
+        "mask": "masks/viton_00161.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4371
+      },
+      {
+        "id": "viton_00267",
+        "product_group": "viton_00267",
+        "image": "images/viton_00267.jpg",
+        "mask": "masks/viton_00267.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4979
+      },
+      {
+        "id": "viton_00537",
+        "product_group": "viton_00537",
+        "image": "images/viton_00537.jpg",
+        "mask": "masks/viton_00537.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4064
+      },
+      {
+        "id": "viton_00279",
+        "product_group": "viton_00279",
+        "image": "images/viton_00279.jpg",
+        "mask": "masks/viton_00279.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4188
+      },
+      {
+        "id": "viton_00020",
+        "product_group": "viton_00020",
+        "image": "images/viton_00020.jpg",
+        "mask": "masks/viton_00020.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5238
+      },
+      {
+        "id": "viton_00383",
+        "product_group": "viton_00383",
+        "image": "images/viton_00383.jpg",
+        "mask": "masks/viton_00383.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3285
+      },
+      {
+        "id": "viton_00465",
+        "product_group": "viton_00465",
+        "image": "images/viton_00465.jpg",
+        "mask": "masks/viton_00465.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.266
+      },
+      {
+        "id": "viton_00335",
+        "product_group": "viton_00335",
+        "image": "images/viton_00335.jpg",
+        "mask": "masks/viton_00335.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3963
+      },
+      {
+        "id": "viton_00120",
+        "product_group": "viton_00120",
+        "image": "images/viton_00120.jpg",
+        "mask": "masks/viton_00120.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3106
+      },
+      {
+        "id": "viton_00563",
+        "product_group": "viton_00563",
+        "image": "images/viton_00563.jpg",
+        "mask": "masks/viton_00563.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.427
+      },
+      {
+        "id": "viton_00423",
+        "product_group": "viton_00423",
+        "image": "images/viton_00423.jpg",
+        "mask": "masks/viton_00423.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3658
+      },
+      {
+        "id": "viton_00587",
+        "product_group": "viton_00587",
+        "image": "images/viton_00587.jpg",
+        "mask": "masks/viton_00587.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.36
+      },
+      {
+        "id": "viton_00041",
+        "product_group": "viton_00041",
+        "image": "images/viton_00041.jpg",
+        "mask": "masks/viton_00041.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4236
+      },
+      {
+        "id": "viton_00495",
+        "product_group": "viton_00495",
+        "image": "images/viton_00495.jpg",
+        "mask": "masks/viton_00495.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3752
+      },
+      {
+        "id": "viton_00507",
+        "product_group": "viton_00507",
+        "image": "images/viton_00507.jpg",
+        "mask": "masks/viton_00507.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3126
+      },
+      {
+        "id": "viton_00457",
+        "product_group": "viton_00457",
+        "image": "images/viton_00457.jpg",
+        "mask": "masks/viton_00457.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2973
+      },
+      {
+        "id": "viton_00431",
+        "product_group": "viton_00431",
+        "image": "images/viton_00431.jpg",
+        "mask": "masks/viton_00431.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4833
+      },
+      {
+        "id": "viton_00257",
+        "product_group": "viton_00257",
+        "image": "images/viton_00257.jpg",
+        "mask": "masks/viton_00257.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4175
+      },
+      {
+        "id": "viton_00244",
+        "product_group": "viton_00244",
+        "image": "images/viton_00244.jpg",
+        "mask": "masks/viton_00244.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4635
+      },
+      {
+        "id": "viton_00317",
+        "product_group": "viton_00317",
+        "image": "images/viton_00317.jpg",
+        "mask": "masks/viton_00317.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4579
+      },
+      {
+        "id": "viton_00291",
+        "product_group": "viton_00291",
+        "image": "images/viton_00291.jpg",
+        "mask": "masks/viton_00291.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3328
+      },
+      {
+        "id": "viton_00160",
+        "product_group": "viton_00160",
+        "image": "images/viton_00160.jpg",
+        "mask": "masks/viton_00160.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4545
+      },
+      {
+        "id": "viton_00336",
+        "product_group": "viton_00336",
+        "image": "images/viton_00336.jpg",
+        "mask": "masks/viton_00336.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5071
+      },
+      {
+        "id": "viton_00277",
+        "product_group": "viton_00277",
+        "image": "images/viton_00277.jpg",
+        "mask": "masks/viton_00277.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4556
+      },
+      {
+        "id": "viton_00420",
+        "product_group": "viton_00420",
+        "image": "images/viton_00420.jpg",
+        "mask": "masks/viton_00420.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4881
+      },
+      {
+        "id": "viton_00111",
+        "product_group": "viton_00111",
+        "image": "images/viton_00111.jpg",
+        "mask": "masks/viton_00111.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4497
+      },
+      {
+        "id": "viton_00151",
+        "product_group": "viton_00151",
+        "image": "images/viton_00151.jpg",
+        "mask": "masks/viton_00151.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4595
+      },
+      {
+        "id": "viton_00338",
+        "product_group": "viton_00338",
+        "image": "images/viton_00338.jpg",
+        "mask": "masks/viton_00338.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4561
+      },
+      {
+        "id": "viton_00079",
+        "product_group": "viton_00079",
+        "image": "images/viton_00079.jpg",
+        "mask": "masks/viton_00079.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5032
+      },
+      {
+        "id": "viton_00249",
+        "product_group": "viton_00249",
+        "image": "images/viton_00249.jpg",
+        "mask": "masks/viton_00249.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3785
+      },
+      {
+        "id": "viton_00543",
+        "product_group": "viton_00543",
+        "image": "images/viton_00543.jpg",
+        "mask": "masks/viton_00543.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3093
+      },
+      {
+        "id": "viton_00326",
+        "product_group": "viton_00326",
+        "image": "images/viton_00326.jpg",
+        "mask": "masks/viton_00326.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5297
+      },
+      {
+        "id": "viton_00512",
+        "product_group": "viton_00512",
+        "image": "images/viton_00512.jpg",
+        "mask": "masks/viton_00512.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4551
+      },
+      {
+        "id": "viton_00456",
+        "product_group": "viton_00456",
+        "image": "images/viton_00456.jpg",
+        "mask": "masks/viton_00456.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.452
+      },
+      {
+        "id": "viton_00403",
+        "product_group": "viton_00403",
+        "image": "images/viton_00403.jpg",
+        "mask": "masks/viton_00403.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4931
+      },
+      {
+        "id": "viton_00199",
+        "product_group": "viton_00199",
+        "image": "images/viton_00199.jpg",
+        "mask": "masks/viton_00199.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4294
+      },
+      {
+        "id": "viton_00455",
+        "product_group": "viton_00455",
+        "image": "images/viton_00455.jpg",
+        "mask": "masks/viton_00455.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3463
+      },
+      {
+        "id": "viton_00194",
+        "product_group": "viton_00194",
+        "image": "images/viton_00194.jpg",
+        "mask": "masks/viton_00194.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3909
+      },
+      {
+        "id": "viton_00404",
+        "product_group": "viton_00404",
+        "image": "images/viton_00404.jpg",
+        "mask": "masks/viton_00404.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4726
+      },
+      {
+        "id": "viton_00454",
+        "product_group": "viton_00454",
+        "image": "images/viton_00454.jpg",
+        "mask": "masks/viton_00454.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4858
+      },
+      {
+        "id": "viton_00205",
+        "product_group": "viton_00205",
+        "image": "images/viton_00205.jpg",
+        "mask": "masks/viton_00205.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4829
+      },
+      {
+        "id": "viton_00358",
+        "product_group": "viton_00358",
+        "image": "images/viton_00358.jpg",
+        "mask": "masks/viton_00358.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3907
+      },
+      {
+        "id": "viton_00246",
+        "product_group": "viton_00246",
+        "image": "images/viton_00246.jpg",
+        "mask": "masks/viton_00246.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4882
+      },
+      {
+        "id": "viton_00359",
+        "product_group": "viton_00359",
+        "image": "images/viton_00359.jpg",
+        "mask": "masks/viton_00359.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2515
+      },
+      {
+        "id": "viton_00350",
+        "product_group": "viton_00350",
+        "image": "images/viton_00350.jpg",
+        "mask": "masks/viton_00350.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4287
+      },
+      {
+        "id": "viton_00085",
+        "product_group": "viton_00085",
+        "image": "images/viton_00085.jpg",
+        "mask": "masks/viton_00085.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4196
+      },
+      {
+        "id": "viton_00371",
+        "product_group": "viton_00371",
+        "image": "images/viton_00371.jpg",
+        "mask": "masks/viton_00371.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3998
+      },
+      {
+        "id": "viton_00047",
+        "product_group": "viton_00047",
+        "image": "images/viton_00047.jpg",
+        "mask": "masks/viton_00047.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4553
+      },
+      {
+        "id": "viton_00007",
+        "product_group": "viton_00007",
+        "image": "images/viton_00007.jpg",
+        "mask": "masks/viton_00007.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4941
+      },
+      {
+        "id": "viton_00357",
+        "product_group": "viton_00357",
+        "image": "images/viton_00357.jpg",
+        "mask": "masks/viton_00357.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4428
+      },
+      {
+        "id": "viton_00598",
+        "product_group": "viton_00598",
+        "image": "images/viton_00598.jpg",
+        "mask": "masks/viton_00598.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4405
+      },
+      {
+        "id": "viton_00346",
+        "product_group": "viton_00346",
+        "image": "images/viton_00346.jpg",
+        "mask": "masks/viton_00346.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3715
+      },
+      {
+        "id": "viton_00485",
+        "product_group": "viton_00485",
+        "image": "images/viton_00485.jpg",
+        "mask": "masks/viton_00485.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.376
+      },
+      {
+        "id": "viton_00226",
+        "product_group": "viton_00226",
+        "image": "images/viton_00226.jpg",
+        "mask": "masks/viton_00226.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4213
+      },
+      {
+        "id": "viton_00038",
+        "product_group": "viton_00038",
+        "image": "images/viton_00038.jpg",
+        "mask": "masks/viton_00038.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4077
+      },
+      {
+        "id": "viton_00412",
+        "product_group": "viton_00412",
+        "image": "images/viton_00412.jpg",
+        "mask": "masks/viton_00412.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4496
+      },
+      {
+        "id": "viton_00236",
+        "product_group": "viton_00236",
+        "image": "images/viton_00236.jpg",
+        "mask": "masks/viton_00236.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4814
+      },
+      {
+        "id": "viton_00361",
+        "product_group": "viton_00361",
+        "image": "images/viton_00361.jpg",
+        "mask": "masks/viton_00361.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4092
+      },
+      {
+        "id": "viton_00093",
+        "product_group": "viton_00093",
+        "image": "images/viton_00093.jpg",
+        "mask": "masks/viton_00093.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4419
+      },
+      {
+        "id": "viton_00435",
+        "product_group": "viton_00435",
+        "image": "images/viton_00435.jpg",
+        "mask": "masks/viton_00435.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4582
+      },
+      {
+        "id": "viton_00510",
+        "product_group": "viton_00510",
+        "image": "images/viton_00510.jpg",
+        "mask": "masks/viton_00510.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4236
+      },
+      {
+        "id": "viton_00229",
+        "product_group": "viton_00229",
+        "image": "images/viton_00229.jpg",
+        "mask": "masks/viton_00229.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4443
+      },
+      {
+        "id": "viton_00466",
+        "product_group": "viton_00466",
+        "image": "images/viton_00466.jpg",
+        "mask": "masks/viton_00466.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3328
+      },
+      {
+        "id": "viton_00468",
+        "product_group": "viton_00468",
+        "image": "images/viton_00468.jpg",
+        "mask": "masks/viton_00468.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4274
+      },
+      {
+        "id": "viton_00098",
+        "product_group": "viton_00098",
+        "image": "images/viton_00098.jpg",
+        "mask": "masks/viton_00098.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5411
+      },
+      {
+        "id": "viton_00557",
+        "product_group": "viton_00557",
+        "image": "images/viton_00557.jpg",
+        "mask": "masks/viton_00557.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4377
+      },
+      {
+        "id": "viton_00055",
+        "product_group": "viton_00055",
+        "image": "images/viton_00055.jpg",
+        "mask": "masks/viton_00055.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5293
+      },
+      {
+        "id": "viton_00380",
+        "product_group": "viton_00380",
+        "image": "images/viton_00380.jpg",
+        "mask": "masks/viton_00380.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5237
+      },
+      {
+        "id": "viton_00206",
+        "product_group": "viton_00206",
+        "image": "images/viton_00206.jpg",
+        "mask": "masks/viton_00206.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4059
+      },
+      {
+        "id": "viton_00031",
+        "product_group": "viton_00031",
+        "image": "images/viton_00031.jpg",
+        "mask": "masks/viton_00031.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4844
+      },
+      {
+        "id": "viton_00050",
+        "product_group": "viton_00050",
+        "image": "images/viton_00050.jpg",
+        "mask": "masks/viton_00050.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5383
+      },
+      {
+        "id": "viton_00330",
+        "product_group": "viton_00330",
+        "image": "images/viton_00330.jpg",
+        "mask": "masks/viton_00330.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5189
+      },
+      {
+        "id": "viton_00334",
+        "product_group": "viton_00334",
+        "image": "images/viton_00334.jpg",
+        "mask": "masks/viton_00334.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.428
+      },
+      {
+        "id": "viton_00583",
+        "product_group": "viton_00583",
+        "image": "images/viton_00583.jpg",
+        "mask": "masks/viton_00583.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4648
+      },
+      {
+        "id": "viton_00477",
+        "product_group": "viton_00477",
+        "image": "images/viton_00477.jpg",
+        "mask": "masks/viton_00477.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4107
+      },
+      {
+        "id": "viton_00210",
+        "product_group": "viton_00210",
+        "image": "images/viton_00210.jpg",
+        "mask": "masks/viton_00210.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4113
+      },
+      {
+        "id": "viton_00400",
+        "product_group": "viton_00400",
+        "image": "images/viton_00400.jpg",
+        "mask": "masks/viton_00400.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3183
+      },
+      {
+        "id": "viton_00181",
+        "product_group": "viton_00181",
+        "image": "images/viton_00181.jpg",
+        "mask": "masks/viton_00181.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3817
+      },
+      {
+        "id": "viton_00569",
+        "product_group": "viton_00569",
+        "image": "images/viton_00569.jpg",
+        "mask": "masks/viton_00569.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3242
+      },
+      {
+        "id": "viton_00407",
+        "product_group": "viton_00407",
+        "image": "images/viton_00407.jpg",
+        "mask": "masks/viton_00407.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3095
+      },
+      {
+        "id": "viton_00049",
+        "product_group": "viton_00049",
+        "image": "images/viton_00049.jpg",
+        "mask": "masks/viton_00049.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3769
+      },
+      {
+        "id": "viton_00048",
+        "product_group": "viton_00048",
+        "image": "images/viton_00048.jpg",
+        "mask": "masks/viton_00048.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4286
+      },
+      {
+        "id": "viton_00097",
+        "product_group": "viton_00097",
+        "image": "images/viton_00097.jpg",
+        "mask": "masks/viton_00097.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3883
+      },
+      {
+        "id": "viton_00208",
+        "product_group": "viton_00208",
+        "image": "images/viton_00208.jpg",
+        "mask": "masks/viton_00208.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5267
+      },
+      {
+        "id": "viton_00395",
+        "product_group": "viton_00395",
+        "image": "images/viton_00395.jpg",
+        "mask": "masks/viton_00395.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3428
+      },
+      {
+        "id": "viton_00124",
+        "product_group": "viton_00124",
+        "image": "images/viton_00124.jpg",
+        "mask": "masks/viton_00124.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5111
+      },
+      {
+        "id": "viton_00242",
+        "product_group": "viton_00242",
+        "image": "images/viton_00242.jpg",
+        "mask": "masks/viton_00242.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.637
+      },
+      {
+        "id": "viton_00295",
+        "product_group": "viton_00295",
+        "image": "images/viton_00295.jpg",
+        "mask": "masks/viton_00295.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3528
+      },
+      {
+        "id": "viton_00292",
+        "product_group": "viton_00292",
+        "image": "images/viton_00292.jpg",
+        "mask": "masks/viton_00292.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3505
+      },
+      {
+        "id": "viton_00519",
+        "product_group": "viton_00519",
+        "image": "images/viton_00519.jpg",
+        "mask": "masks/viton_00519.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5536
+      },
+      {
+        "id": "viton_00573",
+        "product_group": "viton_00573",
+        "image": "images/viton_00573.jpg",
+        "mask": "masks/viton_00573.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.425
+      },
+      {
+        "id": "viton_00109",
+        "product_group": "viton_00109",
+        "image": "images/viton_00109.jpg",
+        "mask": "masks/viton_00109.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.7462
+      },
+      {
+        "id": "viton_00414",
+        "product_group": "viton_00414",
+        "image": "images/viton_00414.jpg",
+        "mask": "masks/viton_00414.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4548
+      },
+      {
+        "id": "viton_00342",
+        "product_group": "viton_00342",
+        "image": "images/viton_00342.jpg",
+        "mask": "masks/viton_00342.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4869
+      },
+      {
+        "id": "viton_00594",
+        "product_group": "viton_00594",
+        "image": "images/viton_00594.jpg",
+        "mask": "masks/viton_00594.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.328
+      },
+      {
+        "id": "viton_00121",
+        "product_group": "viton_00121",
+        "image": "images/viton_00121.jpg",
+        "mask": "masks/viton_00121.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4489
+      },
+      {
+        "id": "viton_00263",
+        "product_group": "viton_00263",
+        "image": "images/viton_00263.jpg",
+        "mask": "masks/viton_00263.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4324
+      },
+      {
+        "id": "viton_00372",
+        "product_group": "viton_00372",
+        "image": "images/viton_00372.jpg",
+        "mask": "masks/viton_00372.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3443
+      },
+      {
+        "id": "viton_00169",
+        "product_group": "viton_00169",
+        "image": "images/viton_00169.jpg",
+        "mask": "masks/viton_00169.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3371
+      },
+      {
+        "id": "viton_00016",
+        "product_group": "viton_00016",
+        "image": "images/viton_00016.jpg",
+        "mask": "masks/viton_00016.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3346
+      },
+      {
+        "id": "viton_00034",
+        "product_group": "viton_00034",
+        "image": "images/viton_00034.jpg",
+        "mask": "masks/viton_00034.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3784
+      },
+      {
+        "id": "viton_00376",
+        "product_group": "viton_00376",
+        "image": "images/viton_00376.jpg",
+        "mask": "masks/viton_00376.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4159
+      },
+      {
+        "id": "viton_00588",
+        "product_group": "viton_00588",
+        "image": "images/viton_00588.jpg",
+        "mask": "masks/viton_00588.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2698
+      },
+      {
+        "id": "viton_00523",
+        "product_group": "viton_00523",
+        "image": "images/viton_00523.jpg",
+        "mask": "masks/viton_00523.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4853
+      },
+      {
+        "id": "viton_00362",
+        "product_group": "viton_00362",
+        "image": "images/viton_00362.jpg",
+        "mask": "masks/viton_00362.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4338
+      },
+      {
+        "id": "viton_00036",
+        "product_group": "viton_00036",
+        "image": "images/viton_00036.jpg",
+        "mask": "masks/viton_00036.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.404
+      },
+      {
+        "id": "viton_00003",
+        "product_group": "viton_00003",
+        "image": "images/viton_00003.jpg",
+        "mask": "masks/viton_00003.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4076
+      },
+      {
+        "id": "viton_00497",
+        "product_group": "viton_00497",
+        "image": "images/viton_00497.jpg",
+        "mask": "masks/viton_00497.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3942
+      },
+      {
+        "id": "viton_00378",
+        "product_group": "viton_00378",
+        "image": "images/viton_00378.jpg",
+        "mask": "masks/viton_00378.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5154
+      },
+      {
+        "id": "viton_00117",
+        "product_group": "viton_00117",
+        "image": "images/viton_00117.jpg",
+        "mask": "masks/viton_00117.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5054
+      },
+      {
+        "id": "viton_00474",
+        "product_group": "viton_00474",
+        "image": "images/viton_00474.jpg",
+        "mask": "masks/viton_00474.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5122
+      },
+      {
+        "id": "viton_00301",
+        "product_group": "viton_00301",
+        "image": "images/viton_00301.jpg",
+        "mask": "masks/viton_00301.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.408
+      },
+      {
+        "id": "viton_00010",
+        "product_group": "viton_00010",
+        "image": "images/viton_00010.jpg",
+        "mask": "masks/viton_00010.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3722
+      },
+      {
+        "id": "viton_00173",
+        "product_group": "viton_00173",
+        "image": "images/viton_00173.jpg",
+        "mask": "masks/viton_00173.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4252
+      },
+      {
+        "id": "viton_00481",
+        "product_group": "viton_00481",
+        "image": "images/viton_00481.jpg",
+        "mask": "masks/viton_00481.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3602
+      },
+      {
+        "id": "viton_00115",
+        "product_group": "viton_00115",
+        "image": "images/viton_00115.jpg",
+        "mask": "masks/viton_00115.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.54
+      },
+      {
+        "id": "viton_00509",
+        "product_group": "viton_00509",
+        "image": "images/viton_00509.jpg",
+        "mask": "masks/viton_00509.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3585
+      },
+      {
+        "id": "viton_00061",
+        "product_group": "viton_00061",
+        "image": "images/viton_00061.jpg",
+        "mask": "masks/viton_00061.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5231
+      },
+      {
+        "id": "viton_00231",
+        "product_group": "viton_00231",
+        "image": "images/viton_00231.jpg",
+        "mask": "masks/viton_00231.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3789
+      },
+      {
+        "id": "viton_00264",
+        "product_group": "viton_00264",
+        "image": "images/viton_00264.jpg",
+        "mask": "masks/viton_00264.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3241
+      },
+      {
+        "id": "viton_00528",
+        "product_group": "viton_00528",
+        "image": "images/viton_00528.jpg",
+        "mask": "masks/viton_00528.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3685
+      },
+      {
+        "id": "viton_00436",
+        "product_group": "viton_00436",
+        "image": "images/viton_00436.jpg",
+        "mask": "masks/viton_00436.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4428
+      },
+      {
+        "id": "viton_00527",
+        "product_group": "viton_00527",
+        "image": "images/viton_00527.jpg",
+        "mask": "masks/viton_00527.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.374
+      },
+      {
+        "id": "viton_00343",
+        "product_group": "viton_00343",
+        "image": "images/viton_00343.jpg",
+        "mask": "masks/viton_00343.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4875
+      },
+      {
+        "id": "viton_00499",
+        "product_group": "viton_00499",
+        "image": "images/viton_00499.jpg",
+        "mask": "masks/viton_00499.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4433
+      },
+      {
+        "id": "viton_00570",
+        "product_group": "viton_00570",
+        "image": "images/viton_00570.jpg",
+        "mask": "masks/viton_00570.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4089
+      },
+      {
+        "id": "viton_00365",
+        "product_group": "viton_00365",
+        "image": "images/viton_00365.jpg",
+        "mask": "masks/viton_00365.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.453
+      },
+      {
+        "id": "viton_00102",
+        "product_group": "viton_00102",
+        "image": "images/viton_00102.jpg",
+        "mask": "masks/viton_00102.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4558
+      },
+      {
+        "id": "viton_00353",
+        "product_group": "viton_00353",
+        "image": "images/viton_00353.jpg",
+        "mask": "masks/viton_00353.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2984
+      },
+      {
+        "id": "viton_00541",
+        "product_group": "viton_00541",
+        "image": "images/viton_00541.jpg",
+        "mask": "masks/viton_00541.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4931
+      },
+      {
+        "id": "viton_00492",
+        "product_group": "viton_00492",
+        "image": "images/viton_00492.jpg",
+        "mask": "masks/viton_00492.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.486
+      },
+      {
+        "id": "viton_00433",
+        "product_group": "viton_00433",
+        "image": "images/viton_00433.jpg",
+        "mask": "masks/viton_00433.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4289
+      },
+      {
+        "id": "viton_00108",
+        "product_group": "viton_00108",
+        "image": "images/viton_00108.jpg",
+        "mask": "masks/viton_00108.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4011
+      },
+      {
+        "id": "viton_00483",
+        "product_group": "viton_00483",
+        "image": "images/viton_00483.jpg",
+        "mask": "masks/viton_00483.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4191
+      },
+      {
+        "id": "viton_00310",
+        "product_group": "viton_00310",
+        "image": "images/viton_00310.jpg",
+        "mask": "masks/viton_00310.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4017
+      },
+      {
+        "id": "viton_00476",
+        "product_group": "viton_00476",
+        "image": "images/viton_00476.jpg",
+        "mask": "masks/viton_00476.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4349
+      },
+      {
+        "id": "viton_00135",
+        "product_group": "viton_00135",
+        "image": "images/viton_00135.jpg",
+        "mask": "masks/viton_00135.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.421
+      },
+      {
+        "id": "viton_00084",
+        "product_group": "viton_00084",
+        "image": "images/viton_00084.jpg",
+        "mask": "masks/viton_00084.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4515
+      },
+      {
+        "id": "viton_00597",
+        "product_group": "viton_00597",
+        "image": "images/viton_00597.jpg",
+        "mask": "masks/viton_00597.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5065
+      },
+      {
+        "id": "viton_00243",
+        "product_group": "viton_00243",
+        "image": "images/viton_00243.jpg",
+        "mask": "masks/viton_00243.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4182
+      },
+      {
+        "id": "viton_00337",
+        "product_group": "viton_00337",
+        "image": "images/viton_00337.jpg",
+        "mask": "masks/viton_00337.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3049
+      },
+      {
+        "id": "viton_00065",
+        "product_group": "viton_00065",
+        "image": "images/viton_00065.jpg",
+        "mask": "masks/viton_00065.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4391
+      },
+      {
+        "id": "viton_00064",
+        "product_group": "viton_00064",
+        "image": "images/viton_00064.jpg",
+        "mask": "masks/viton_00064.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5323
+      },
+      {
+        "id": "viton_00392",
+        "product_group": "viton_00392",
+        "image": "images/viton_00392.jpg",
+        "mask": "masks/viton_00392.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4441
+      },
+      {
+        "id": "viton_00272",
+        "product_group": "viton_00272",
+        "image": "images/viton_00272.jpg",
+        "mask": "masks/viton_00272.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4004
+      },
+      {
+        "id": "viton_00544",
+        "product_group": "viton_00544",
+        "image": "images/viton_00544.jpg",
+        "mask": "masks/viton_00544.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4369
+      },
+      {
+        "id": "viton_00035",
+        "product_group": "viton_00035",
+        "image": "images/viton_00035.jpg",
+        "mask": "masks/viton_00035.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4285
+      },
+      {
+        "id": "viton_00248",
+        "product_group": "viton_00248",
+        "image": "images/viton_00248.jpg",
+        "mask": "masks/viton_00248.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4051
+      },
+      {
+        "id": "viton_00374",
+        "product_group": "viton_00374",
+        "image": "images/viton_00374.jpg",
+        "mask": "masks/viton_00374.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3519
+      },
+      {
+        "id": "viton_00043",
+        "product_group": "viton_00043",
+        "image": "images/viton_00043.jpg",
+        "mask": "masks/viton_00043.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.363
+      },
+      {
+        "id": "viton_00040",
+        "product_group": "viton_00040",
+        "image": "images/viton_00040.jpg",
+        "mask": "masks/viton_00040.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5147
+      },
+      {
+        "id": "viton_00290",
+        "product_group": "viton_00290",
+        "image": "images/viton_00290.jpg",
+        "mask": "masks/viton_00290.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5178
+      }
+    ],
+    "val": [
+      {
+        "id": "viton_00123",
+        "product_group": "viton_00123",
+        "image": "images/viton_00123.jpg",
+        "mask": "masks/viton_00123.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3538
+      },
+      {
+        "id": "viton_00029",
+        "product_group": "viton_00029",
+        "image": "images/viton_00029.jpg",
+        "mask": "masks/viton_00029.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4617
+      },
+      {
+        "id": "viton_00122",
+        "product_group": "viton_00122",
+        "image": "images/viton_00122.jpg",
+        "mask": "masks/viton_00122.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3783
+      },
+      {
+        "id": "viton_00157",
+        "product_group": "viton_00157",
+        "image": "images/viton_00157.jpg",
+        "mask": "masks/viton_00157.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.37
+      },
+      {
+        "id": "viton_00413",
+        "product_group": "viton_00413",
+        "image": "images/viton_00413.jpg",
+        "mask": "masks/viton_00413.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4477
+      },
+      {
+        "id": "viton_00498",
+        "product_group": "viton_00498",
+        "image": "images/viton_00498.jpg",
+        "mask": "masks/viton_00498.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5094
+      },
+      {
+        "id": "viton_00460",
+        "product_group": "viton_00460",
+        "image": "images/viton_00460.jpg",
+        "mask": "masks/viton_00460.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5663
+      },
+      {
+        "id": "viton_00009",
+        "product_group": "viton_00009",
+        "image": "images/viton_00009.jpg",
+        "mask": "masks/viton_00009.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3263
+      },
+      {
+        "id": "viton_00533",
+        "product_group": "viton_00533",
+        "image": "images/viton_00533.jpg",
+        "mask": "masks/viton_00533.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4893
+      },
+      {
+        "id": "viton_00165",
+        "product_group": "viton_00165",
+        "image": "images/viton_00165.jpg",
+        "mask": "masks/viton_00165.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3952
+      },
+      {
+        "id": "viton_00306",
+        "product_group": "viton_00306",
+        "image": "images/viton_00306.jpg",
+        "mask": "masks/viton_00306.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4277
+      },
+      {
+        "id": "viton_00000",
+        "product_group": "viton_00000",
+        "image": "images/viton_00000.jpg",
+        "mask": "masks/viton_00000.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4152
+      },
+      {
+        "id": "viton_00515",
+        "product_group": "viton_00515",
+        "image": "images/viton_00515.jpg",
+        "mask": "masks/viton_00515.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4085
+      },
+      {
+        "id": "viton_00398",
+        "product_group": "viton_00398",
+        "image": "images/viton_00398.jpg",
+        "mask": "masks/viton_00398.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4183
+      },
+      {
+        "id": "viton_00529",
+        "product_group": "viton_00529",
+        "image": "images/viton_00529.jpg",
+        "mask": "masks/viton_00529.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4449
+      },
+      {
+        "id": "viton_00082",
+        "product_group": "viton_00082",
+        "image": "images/viton_00082.jpg",
+        "mask": "masks/viton_00082.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5763
+      },
+      {
+        "id": "viton_00449",
+        "product_group": "viton_00449",
+        "image": "images/viton_00449.jpg",
+        "mask": "masks/viton_00449.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4823
+      },
+      {
+        "id": "viton_00191",
+        "product_group": "viton_00191",
+        "image": "images/viton_00191.jpg",
+        "mask": "masks/viton_00191.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3871
+      },
+      {
+        "id": "viton_00488",
+        "product_group": "viton_00488",
+        "image": "images/viton_00488.jpg",
+        "mask": "masks/viton_00488.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4133
+      },
+      {
+        "id": "viton_00101",
+        "product_group": "viton_00101",
+        "image": "images/viton_00101.jpg",
+        "mask": "masks/viton_00101.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4502
+      },
+      {
+        "id": "viton_00311",
+        "product_group": "viton_00311",
+        "image": "images/viton_00311.jpg",
+        "mask": "masks/viton_00311.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4904
+      },
+      {
+        "id": "viton_00447",
+        "product_group": "viton_00447",
+        "image": "images/viton_00447.jpg",
+        "mask": "masks/viton_00447.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4444
+      },
+      {
+        "id": "viton_00327",
+        "product_group": "viton_00327",
+        "image": "images/viton_00327.jpg",
+        "mask": "masks/viton_00327.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5574
+      },
+      {
+        "id": "viton_00430",
+        "product_group": "viton_00430",
+        "image": "images/viton_00430.jpg",
+        "mask": "masks/viton_00430.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3891
+      },
+      {
+        "id": "viton_00152",
+        "product_group": "viton_00152",
+        "image": "images/viton_00152.jpg",
+        "mask": "masks/viton_00152.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3623
+      },
+      {
+        "id": "viton_00320",
+        "product_group": "viton_00320",
+        "image": "images/viton_00320.jpg",
+        "mask": "masks/viton_00320.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3737
+      },
+      {
+        "id": "viton_00445",
+        "product_group": "viton_00445",
+        "image": "images/viton_00445.jpg",
+        "mask": "masks/viton_00445.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4604
+      },
+      {
+        "id": "viton_00054",
+        "product_group": "viton_00054",
+        "image": "images/viton_00054.jpg",
+        "mask": "masks/viton_00054.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.441
+      },
+      {
+        "id": "viton_00259",
+        "product_group": "viton_00259",
+        "image": "images/viton_00259.jpg",
+        "mask": "masks/viton_00259.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3106
+      },
+      {
+        "id": "viton_00091",
+        "product_group": "viton_00091",
+        "image": "images/viton_00091.jpg",
+        "mask": "masks/viton_00091.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.239
+      },
+      {
+        "id": "viton_00390",
+        "product_group": "viton_00390",
+        "image": "images/viton_00390.jpg",
+        "mask": "masks/viton_00390.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4249
+      },
+      {
+        "id": "viton_00256",
+        "product_group": "viton_00256",
+        "image": "images/viton_00256.jpg",
+        "mask": "masks/viton_00256.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4136
+      },
+      {
+        "id": "viton_00505",
+        "product_group": "viton_00505",
+        "image": "images/viton_00505.jpg",
+        "mask": "masks/viton_00505.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.423
+      },
+      {
+        "id": "viton_00368",
+        "product_group": "viton_00368",
+        "image": "images/viton_00368.jpg",
+        "mask": "masks/viton_00368.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4542
+      },
+      {
+        "id": "viton_00448",
+        "product_group": "viton_00448",
+        "image": "images/viton_00448.jpg",
+        "mask": "masks/viton_00448.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4526
+      },
+      {
+        "id": "viton_00580",
+        "product_group": "viton_00580",
+        "image": "images/viton_00580.jpg",
+        "mask": "masks/viton_00580.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4556
+      },
+      {
+        "id": "viton_00001",
+        "product_group": "viton_00001",
+        "image": "images/viton_00001.jpg",
+        "mask": "masks/viton_00001.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4648
+      },
+      {
+        "id": "viton_00232",
+        "product_group": "viton_00232",
+        "image": "images/viton_00232.jpg",
+        "mask": "masks/viton_00232.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5118
+      },
+      {
+        "id": "viton_00555",
+        "product_group": "viton_00555",
+        "image": "images/viton_00555.jpg",
+        "mask": "masks/viton_00555.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4547
+      },
+      {
+        "id": "viton_00222",
+        "product_group": "viton_00222",
+        "image": "images/viton_00222.jpg",
+        "mask": "masks/viton_00222.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3079
+      },
+      {
+        "id": "viton_00150",
+        "product_group": "viton_00150",
+        "image": "images/viton_00150.jpg",
+        "mask": "masks/viton_00150.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4786
+      },
+      {
+        "id": "viton_00526",
+        "product_group": "viton_00526",
+        "image": "images/viton_00526.jpg",
+        "mask": "masks/viton_00526.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4474
+      },
+      {
+        "id": "viton_00174",
+        "product_group": "viton_00174",
+        "image": "images/viton_00174.jpg",
+        "mask": "masks/viton_00174.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2687
+      },
+      {
+        "id": "viton_00328",
+        "product_group": "viton_00328",
+        "image": "images/viton_00328.jpg",
+        "mask": "masks/viton_00328.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4758
+      },
+      {
+        "id": "viton_00393",
+        "product_group": "viton_00393",
+        "image": "images/viton_00393.jpg",
+        "mask": "masks/viton_00393.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3411
+      },
+      {
+        "id": "viton_00136",
+        "product_group": "viton_00136",
+        "image": "images/viton_00136.jpg",
+        "mask": "masks/viton_00136.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5191
+      },
+      {
+        "id": "viton_00384",
+        "product_group": "viton_00384",
+        "image": "images/viton_00384.jpg",
+        "mask": "masks/viton_00384.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3954
+      },
+      {
+        "id": "viton_00520",
+        "product_group": "viton_00520",
+        "image": "images/viton_00520.jpg",
+        "mask": "masks/viton_00520.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3856
+      },
+      {
+        "id": "viton_00453",
+        "product_group": "viton_00453",
+        "image": "images/viton_00453.jpg",
+        "mask": "masks/viton_00453.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4169
+      },
+      {
+        "id": "viton_00349",
+        "product_group": "viton_00349",
+        "image": "images/viton_00349.jpg",
+        "mask": "masks/viton_00349.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5023
+      },
+      {
+        "id": "viton_00058",
+        "product_group": "viton_00058",
+        "image": "images/viton_00058.jpg",
+        "mask": "masks/viton_00058.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3787
+      },
+      {
+        "id": "viton_00369",
+        "product_group": "viton_00369",
+        "image": "images/viton_00369.jpg",
+        "mask": "masks/viton_00369.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4837
+      },
+      {
+        "id": "viton_00484",
+        "product_group": "viton_00484",
+        "image": "images/viton_00484.jpg",
+        "mask": "masks/viton_00484.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4644
+      },
+      {
+        "id": "viton_00005",
+        "product_group": "viton_00005",
+        "image": "images/viton_00005.jpg",
+        "mask": "masks/viton_00005.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4521
+      },
+      {
+        "id": "viton_00490",
+        "product_group": "viton_00490",
+        "image": "images/viton_00490.jpg",
+        "mask": "masks/viton_00490.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3286
+      },
+      {
+        "id": "viton_00283",
+        "product_group": "viton_00283",
+        "image": "images/viton_00283.jpg",
+        "mask": "masks/viton_00283.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3315
+      },
+      {
+        "id": "viton_00128",
+        "product_group": "viton_00128",
+        "image": "images/viton_00128.jpg",
+        "mask": "masks/viton_00128.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4339
+      },
+      {
+        "id": "viton_00561",
+        "product_group": "viton_00561",
+        "image": "images/viton_00561.jpg",
+        "mask": "masks/viton_00561.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3737
+      },
+      {
+        "id": "viton_00239",
+        "product_group": "viton_00239",
+        "image": "images/viton_00239.jpg",
+        "mask": "masks/viton_00239.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3538
+      },
+      {
+        "id": "viton_00482",
+        "product_group": "viton_00482",
+        "image": "images/viton_00482.jpg",
+        "mask": "masks/viton_00482.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4671
+      },
+      {
+        "id": "viton_00195",
+        "product_group": "viton_00195",
+        "image": "images/viton_00195.jpg",
+        "mask": "masks/viton_00195.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4305
+      },
+      {
+        "id": "viton_00197",
+        "product_group": "viton_00197",
+        "image": "images/viton_00197.jpg",
+        "mask": "masks/viton_00197.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5306
+      },
+      {
+        "id": "viton_00524",
+        "product_group": "viton_00524",
+        "image": "images/viton_00524.jpg",
+        "mask": "masks/viton_00524.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5351
+      },
+      {
+        "id": "viton_00305",
+        "product_group": "viton_00305",
+        "image": "images/viton_00305.jpg",
+        "mask": "masks/viton_00305.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.35
+      },
+      {
+        "id": "viton_00518",
+        "product_group": "viton_00518",
+        "image": "images/viton_00518.jpg",
+        "mask": "masks/viton_00518.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3657
+      },
+      {
+        "id": "viton_00572",
+        "product_group": "viton_00572",
+        "image": "images/viton_00572.jpg",
+        "mask": "masks/viton_00572.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4928
+      },
+      {
+        "id": "viton_00514",
+        "product_group": "viton_00514",
+        "image": "images/viton_00514.jpg",
+        "mask": "masks/viton_00514.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4228
+      },
+      {
+        "id": "viton_00547",
+        "product_group": "viton_00547",
+        "image": "images/viton_00547.jpg",
+        "mask": "masks/viton_00547.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5524
+      },
+      {
+        "id": "viton_00321",
+        "product_group": "viton_00321",
+        "image": "images/viton_00321.jpg",
+        "mask": "masks/viton_00321.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4689
+      },
+      {
+        "id": "viton_00078",
+        "product_group": "viton_00078",
+        "image": "images/viton_00078.jpg",
+        "mask": "masks/viton_00078.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4855
+      },
+      {
+        "id": "viton_00056",
+        "product_group": "viton_00056",
+        "image": "images/viton_00056.jpg",
+        "mask": "masks/viton_00056.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4552
+      },
+      {
+        "id": "viton_00440",
+        "product_group": "viton_00440",
+        "image": "images/viton_00440.jpg",
+        "mask": "masks/viton_00440.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.439
+      },
+      {
+        "id": "viton_00024",
+        "product_group": "viton_00024",
+        "image": "images/viton_00024.jpg",
+        "mask": "masks/viton_00024.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.384
+      },
+      {
+        "id": "viton_00386",
+        "product_group": "viton_00386",
+        "image": "images/viton_00386.jpg",
+        "mask": "masks/viton_00386.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4896
+      },
+      {
+        "id": "viton_00558",
+        "product_group": "viton_00558",
+        "image": "images/viton_00558.jpg",
+        "mask": "masks/viton_00558.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5043
+      },
+      {
+        "id": "viton_00252",
+        "product_group": "viton_00252",
+        "image": "images/viton_00252.jpg",
+        "mask": "masks/viton_00252.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2364
+      },
+      {
+        "id": "viton_00260",
+        "product_group": "viton_00260",
+        "image": "images/viton_00260.jpg",
+        "mask": "masks/viton_00260.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4488
+      },
+      {
+        "id": "viton_00070",
+        "product_group": "viton_00070",
+        "image": "images/viton_00070.jpg",
+        "mask": "masks/viton_00070.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4856
+      },
+      {
+        "id": "viton_00112",
+        "product_group": "viton_00112",
+        "image": "images/viton_00112.jpg",
+        "mask": "masks/viton_00112.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2873
+      },
+      {
+        "id": "viton_00185",
+        "product_group": "viton_00185",
+        "image": "images/viton_00185.jpg",
+        "mask": "masks/viton_00185.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5588
+      },
+      {
+        "id": "viton_00204",
+        "product_group": "viton_00204",
+        "image": "images/viton_00204.jpg",
+        "mask": "masks/viton_00204.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3193
+      },
+      {
+        "id": "viton_00298",
+        "product_group": "viton_00298",
+        "image": "images/viton_00298.jpg",
+        "mask": "masks/viton_00298.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4008
+      },
+      {
+        "id": "viton_00577",
+        "product_group": "viton_00577",
+        "image": "images/viton_00577.jpg",
+        "mask": "masks/viton_00577.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4916
+      },
+      {
+        "id": "viton_00219",
+        "product_group": "viton_00219",
+        "image": "images/viton_00219.jpg",
+        "mask": "masks/viton_00219.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4565
+      },
+      {
+        "id": "viton_00299",
+        "product_group": "viton_00299",
+        "image": "images/viton_00299.jpg",
+        "mask": "masks/viton_00299.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3584
+      },
+      {
+        "id": "viton_00382",
+        "product_group": "viton_00382",
+        "image": "images/viton_00382.jpg",
+        "mask": "masks/viton_00382.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3275
+      },
+      {
+        "id": "viton_00134",
+        "product_group": "viton_00134",
+        "image": "images/viton_00134.jpg",
+        "mask": "masks/viton_00134.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4203
+      },
+      {
+        "id": "viton_00275",
+        "product_group": "viton_00275",
+        "image": "images/viton_00275.jpg",
+        "mask": "masks/viton_00275.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4532
+      },
+      {
+        "id": "viton_00287",
+        "product_group": "viton_00287",
+        "image": "images/viton_00287.jpg",
+        "mask": "masks/viton_00287.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.554
+      },
+      {
+        "id": "viton_00381",
+        "product_group": "viton_00381",
+        "image": "images/viton_00381.jpg",
+        "mask": "masks/viton_00381.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5127
+      }
+    ],
+    "test": [
+      {
+        "id": "viton_00126",
+        "product_group": "viton_00126",
+        "image": "images/viton_00126.jpg",
+        "mask": "masks/viton_00126.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3577
+      },
+      {
+        "id": "viton_00551",
+        "product_group": "viton_00551",
+        "image": "images/viton_00551.jpg",
+        "mask": "masks/viton_00551.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4642
+      },
+      {
+        "id": "viton_00271",
+        "product_group": "viton_00271",
+        "image": "images/viton_00271.jpg",
+        "mask": "masks/viton_00271.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.427
+      },
+      {
+        "id": "viton_00146",
+        "product_group": "viton_00146",
+        "image": "images/viton_00146.jpg",
+        "mask": "masks/viton_00146.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.512
+      },
+      {
+        "id": "viton_00469",
+        "product_group": "viton_00469",
+        "image": "images/viton_00469.jpg",
+        "mask": "masks/viton_00469.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5206
+      },
+      {
+        "id": "viton_00405",
+        "product_group": "viton_00405",
+        "image": "images/viton_00405.jpg",
+        "mask": "masks/viton_00405.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4511
+      },
+      {
+        "id": "viton_00511",
+        "product_group": "viton_00511",
+        "image": "images/viton_00511.jpg",
+        "mask": "masks/viton_00511.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5212
+      },
+      {
+        "id": "viton_00217",
+        "product_group": "viton_00217",
+        "image": "images/viton_00217.jpg",
+        "mask": "masks/viton_00217.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5223
+      },
+      {
+        "id": "viton_00322",
+        "product_group": "viton_00322",
+        "image": "images/viton_00322.jpg",
+        "mask": "masks/viton_00322.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5311
+      },
+      {
+        "id": "viton_00216",
+        "product_group": "viton_00216",
+        "image": "images/viton_00216.jpg",
+        "mask": "masks/viton_00216.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3897
+      },
+      {
+        "id": "viton_00067",
+        "product_group": "viton_00067",
+        "image": "images/viton_00067.jpg",
+        "mask": "masks/viton_00067.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4369
+      },
+      {
+        "id": "viton_00274",
+        "product_group": "viton_00274",
+        "image": "images/viton_00274.jpg",
+        "mask": "masks/viton_00274.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4002
+      },
+      {
+        "id": "viton_00410",
+        "product_group": "viton_00410",
+        "image": "images/viton_00410.jpg",
+        "mask": "masks/viton_00410.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4515
+      },
+      {
+        "id": "viton_00323",
+        "product_group": "viton_00323",
+        "image": "images/viton_00323.jpg",
+        "mask": "masks/viton_00323.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2922
+      },
+      {
+        "id": "viton_00589",
+        "product_group": "viton_00589",
+        "image": "images/viton_00589.jpg",
+        "mask": "masks/viton_00589.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5517
+      },
+      {
+        "id": "viton_00234",
+        "product_group": "viton_00234",
+        "image": "images/viton_00234.jpg",
+        "mask": "masks/viton_00234.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4611
+      },
+      {
+        "id": "viton_00057",
+        "product_group": "viton_00057",
+        "image": "images/viton_00057.jpg",
+        "mask": "masks/viton_00057.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3748
+      },
+      {
+        "id": "viton_00332",
+        "product_group": "viton_00332",
+        "image": "images/viton_00332.jpg",
+        "mask": "masks/viton_00332.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3686
+      },
+      {
+        "id": "viton_00224",
+        "product_group": "viton_00224",
+        "image": "images/viton_00224.jpg",
+        "mask": "masks/viton_00224.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4424
+      },
+      {
+        "id": "viton_00276",
+        "product_group": "viton_00276",
+        "image": "images/viton_00276.jpg",
+        "mask": "masks/viton_00276.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4218
+      },
+      {
+        "id": "viton_00388",
+        "product_group": "viton_00388",
+        "image": "images/viton_00388.jpg",
+        "mask": "masks/viton_00388.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4627
+      },
+      {
+        "id": "viton_00473",
+        "product_group": "viton_00473",
+        "image": "images/viton_00473.jpg",
+        "mask": "masks/viton_00473.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3781
+      },
+      {
+        "id": "viton_00167",
+        "product_group": "viton_00167",
+        "image": "images/viton_00167.jpg",
+        "mask": "masks/viton_00167.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4151
+      },
+      {
+        "id": "viton_00596",
+        "product_group": "viton_00596",
+        "image": "images/viton_00596.jpg",
+        "mask": "masks/viton_00596.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4436
+      },
+      {
+        "id": "viton_00175",
+        "product_group": "viton_00175",
+        "image": "images/viton_00175.jpg",
+        "mask": "masks/viton_00175.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.628
+      },
+      {
+        "id": "viton_00073",
+        "product_group": "viton_00073",
+        "image": "images/viton_00073.jpg",
+        "mask": "masks/viton_00073.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4611
+      },
+      {
+        "id": "viton_00273",
+        "product_group": "viton_00273",
+        "image": "images/viton_00273.jpg",
+        "mask": "masks/viton_00273.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4256
+      },
+      {
+        "id": "viton_00214",
+        "product_group": "viton_00214",
+        "image": "images/viton_00214.jpg",
+        "mask": "masks/viton_00214.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4576
+      },
+      {
+        "id": "viton_00363",
+        "product_group": "viton_00363",
+        "image": "images/viton_00363.jpg",
+        "mask": "masks/viton_00363.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4139
+      },
+      {
+        "id": "viton_00379",
+        "product_group": "viton_00379",
+        "image": "images/viton_00379.jpg",
+        "mask": "masks/viton_00379.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3802
+      },
+      {
+        "id": "viton_00166",
+        "product_group": "viton_00166",
+        "image": "images/viton_00166.jpg",
+        "mask": "masks/viton_00166.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5651
+      },
+      {
+        "id": "viton_00373",
+        "product_group": "viton_00373",
+        "image": "images/viton_00373.jpg",
+        "mask": "masks/viton_00373.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3868
+      },
+      {
+        "id": "viton_00464",
+        "product_group": "viton_00464",
+        "image": "images/viton_00464.jpg",
+        "mask": "masks/viton_00464.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3909
+      },
+      {
+        "id": "viton_00571",
+        "product_group": "viton_00571",
+        "image": "images/viton_00571.jpg",
+        "mask": "masks/viton_00571.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4041
+      },
+      {
+        "id": "viton_00565",
+        "product_group": "viton_00565",
+        "image": "images/viton_00565.jpg",
+        "mask": "masks/viton_00565.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4932
+      },
+      {
+        "id": "viton_00103",
+        "product_group": "viton_00103",
+        "image": "images/viton_00103.jpg",
+        "mask": "masks/viton_00103.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2604
+      },
+      {
+        "id": "viton_00585",
+        "product_group": "viton_00585",
+        "image": "images/viton_00585.jpg",
+        "mask": "masks/viton_00585.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3259
+      },
+      {
+        "id": "viton_00081",
+        "product_group": "viton_00081",
+        "image": "images/viton_00081.jpg",
+        "mask": "masks/viton_00081.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3994
+      },
+      {
+        "id": "viton_00296",
+        "product_group": "viton_00296",
+        "image": "images/viton_00296.jpg",
+        "mask": "masks/viton_00296.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3136
+      },
+      {
+        "id": "viton_00233",
+        "product_group": "viton_00233",
+        "image": "images/viton_00233.jpg",
+        "mask": "masks/viton_00233.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3264
+      },
+      {
+        "id": "viton_00046",
+        "product_group": "viton_00046",
+        "image": "images/viton_00046.jpg",
+        "mask": "masks/viton_00046.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4791
+      },
+      {
+        "id": "viton_00071",
+        "product_group": "viton_00071",
+        "image": "images/viton_00071.jpg",
+        "mask": "masks/viton_00071.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4377
+      },
+      {
+        "id": "viton_00196",
+        "product_group": "viton_00196",
+        "image": "images/viton_00196.jpg",
+        "mask": "masks/viton_00196.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3979
+      },
+      {
+        "id": "viton_00370",
+        "product_group": "viton_00370",
+        "image": "images/viton_00370.jpg",
+        "mask": "masks/viton_00370.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4247
+      },
+      {
+        "id": "viton_00300",
+        "product_group": "viton_00300",
+        "image": "images/viton_00300.jpg",
+        "mask": "masks/viton_00300.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4197
+      },
+      {
+        "id": "viton_00080",
+        "product_group": "viton_00080",
+        "image": "images/viton_00080.jpg",
+        "mask": "masks/viton_00080.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5331
+      },
+      {
+        "id": "viton_00387",
+        "product_group": "viton_00387",
+        "image": "images/viton_00387.jpg",
+        "mask": "masks/viton_00387.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4686
+      },
+      {
+        "id": "viton_00127",
+        "product_group": "viton_00127",
+        "image": "images/viton_00127.jpg",
+        "mask": "masks/viton_00127.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.6062
+      },
+      {
+        "id": "viton_00550",
+        "product_group": "viton_00550",
+        "image": "images/viton_00550.jpg",
+        "mask": "masks/viton_00550.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.506
+      },
+      {
+        "id": "viton_00470",
+        "product_group": "viton_00470",
+        "image": "images/viton_00470.jpg",
+        "mask": "masks/viton_00470.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4237
+      },
+      {
+        "id": "viton_00044",
+        "product_group": "viton_00044",
+        "image": "images/viton_00044.jpg",
+        "mask": "masks/viton_00044.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3322
+      },
+      {
+        "id": "viton_00270",
+        "product_group": "viton_00270",
+        "image": "images/viton_00270.jpg",
+        "mask": "masks/viton_00270.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.46
+      },
+      {
+        "id": "viton_00352",
+        "product_group": "viton_00352",
+        "image": "images/viton_00352.jpg",
+        "mask": "masks/viton_00352.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3745
+      },
+      {
+        "id": "viton_00367",
+        "product_group": "viton_00367",
+        "image": "images/viton_00367.jpg",
+        "mask": "masks/viton_00367.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3598
+      },
+      {
+        "id": "viton_00099",
+        "product_group": "viton_00099",
+        "image": "images/viton_00099.jpg",
+        "mask": "masks/viton_00099.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3757
+      },
+      {
+        "id": "viton_00389",
+        "product_group": "viton_00389",
+        "image": "images/viton_00389.jpg",
+        "mask": "masks/viton_00389.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4826
+      },
+      {
+        "id": "viton_00094",
+        "product_group": "viton_00094",
+        "image": "images/viton_00094.jpg",
+        "mask": "masks/viton_00094.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2974
+      },
+      {
+        "id": "viton_00593",
+        "product_group": "viton_00593",
+        "image": "images/viton_00593.jpg",
+        "mask": "masks/viton_00593.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4044
+      },
+      {
+        "id": "viton_00344",
+        "product_group": "viton_00344",
+        "image": "images/viton_00344.jpg",
+        "mask": "masks/viton_00344.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4778
+      },
+      {
+        "id": "viton_00220",
+        "product_group": "viton_00220",
+        "image": "images/viton_00220.jpg",
+        "mask": "masks/viton_00220.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3692
+      },
+      {
+        "id": "viton_00159",
+        "product_group": "viton_00159",
+        "image": "images/viton_00159.jpg",
+        "mask": "masks/viton_00159.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3568
+      },
+      {
+        "id": "viton_00576",
+        "product_group": "viton_00576",
+        "image": "images/viton_00576.jpg",
+        "mask": "masks/viton_00576.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4224
+      },
+      {
+        "id": "viton_00348",
+        "product_group": "viton_00348",
+        "image": "images/viton_00348.jpg",
+        "mask": "masks/viton_00348.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4077
+      },
+      {
+        "id": "viton_00590",
+        "product_group": "viton_00590",
+        "image": "images/viton_00590.jpg",
+        "mask": "masks/viton_00590.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.439
+      },
+      {
+        "id": "viton_00163",
+        "product_group": "viton_00163",
+        "image": "images/viton_00163.jpg",
+        "mask": "masks/viton_00163.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4336
+      },
+      {
+        "id": "viton_00006",
+        "product_group": "viton_00006",
+        "image": "images/viton_00006.jpg",
+        "mask": "masks/viton_00006.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.5583
+      },
+      {
+        "id": "viton_00284",
+        "product_group": "viton_00284",
+        "image": "images/viton_00284.jpg",
+        "mask": "masks/viton_00284.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3744
+      },
+      {
+        "id": "viton_00459",
+        "product_group": "viton_00459",
+        "image": "images/viton_00459.jpg",
+        "mask": "masks/viton_00459.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3469
+      },
+      {
+        "id": "viton_00225",
+        "product_group": "viton_00225",
+        "image": "images/viton_00225.jpg",
+        "mask": "masks/viton_00225.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3755
+      },
+      {
+        "id": "viton_00429",
+        "product_group": "viton_00429",
+        "image": "images/viton_00429.jpg",
+        "mask": "masks/viton_00429.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3451
+      },
+      {
+        "id": "viton_00592",
+        "product_group": "viton_00592",
+        "image": "images/viton_00592.jpg",
+        "mask": "masks/viton_00592.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4081
+      },
+      {
+        "id": "viton_00203",
+        "product_group": "viton_00203",
+        "image": "images/viton_00203.jpg",
+        "mask": "masks/viton_00203.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4419
+      },
+      {
+        "id": "viton_00575",
+        "product_group": "viton_00575",
+        "image": "images/viton_00575.jpg",
+        "mask": "masks/viton_00575.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4448
+      },
+      {
+        "id": "viton_00027",
+        "product_group": "viton_00027",
+        "image": "images/viton_00027.jpg",
+        "mask": "masks/viton_00027.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.2965
+      },
+      {
+        "id": "viton_00517",
+        "product_group": "viton_00517",
+        "image": "images/viton_00517.jpg",
+        "mask": "masks/viton_00517.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4426
+      },
+      {
+        "id": "viton_00238",
+        "product_group": "viton_00238",
+        "image": "images/viton_00238.jpg",
+        "mask": "masks/viton_00238.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.337
+      },
+      {
+        "id": "viton_00223",
+        "product_group": "viton_00223",
+        "image": "images/viton_00223.jpg",
+        "mask": "masks/viton_00223.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3936
+      },
+      {
+        "id": "viton_00095",
+        "product_group": "viton_00095",
+        "image": "images/viton_00095.jpg",
+        "mask": "masks/viton_00095.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4506
+      },
+      {
+        "id": "viton_00030",
+        "product_group": "viton_00030",
+        "image": "images/viton_00030.jpg",
+        "mask": "masks/viton_00030.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4275
+      },
+      {
+        "id": "viton_00032",
+        "product_group": "viton_00032",
+        "image": "images/viton_00032.jpg",
+        "mask": "masks/viton_00032.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4377
+      },
+      {
+        "id": "viton_00432",
+        "product_group": "viton_00432",
+        "image": "images/viton_00432.jpg",
+        "mask": "masks/viton_00432.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4699
+      },
+      {
+        "id": "viton_00089",
+        "product_group": "viton_00089",
+        "image": "images/viton_00089.jpg",
+        "mask": "masks/viton_00089.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4381
+      },
+      {
+        "id": "viton_00559",
+        "product_group": "viton_00559",
+        "image": "images/viton_00559.jpg",
+        "mask": "masks/viton_00559.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3849
+      },
+      {
+        "id": "viton_00104",
+        "product_group": "viton_00104",
+        "image": "images/viton_00104.jpg",
+        "mask": "masks/viton_00104.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4408
+      },
+      {
+        "id": "viton_00142",
+        "product_group": "viton_00142",
+        "image": "images/viton_00142.jpg",
+        "mask": "masks/viton_00142.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4244
+      },
+      {
+        "id": "viton_00228",
+        "product_group": "viton_00228",
+        "image": "images/viton_00228.jpg",
+        "mask": "masks/viton_00228.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4552
+      },
+      {
+        "id": "viton_00250",
+        "product_group": "viton_00250",
+        "image": "images/viton_00250.jpg",
+        "mask": "masks/viton_00250.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.3496
+      },
+      {
+        "id": "viton_00281",
+        "product_group": "viton_00281",
+        "image": "images/viton_00281.jpg",
+        "mask": "masks/viton_00281.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4761
+      },
+      {
+        "id": "viton_00025",
+        "product_group": "viton_00025",
+        "image": "images/viton_00025.jpg",
+        "mask": "masks/viton_00025.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.4761
+      },
+      {
+        "id": "viton_00114",
+        "product_group": "viton_00114",
+        "image": "images/viton_00114.jpg",
+        "mask": "masks/viton_00114.jpg",
+        "width": 384,
+        "height": 512,
+        "fg_ratio": 0.477
+      }
+    ]
+  }
+}

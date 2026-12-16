@@ -1,0 +1,282 @@
+{
+  "system_info": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_cores_logical": 12,
+    "total_ram_gb": 7.36,
+    "process_ram_mb": 633.96
+  },
+  "exp1_2_segmentation_and_morphology": {
+    "studio_test": {
+      "otsu_raw": {
+        "iou": 0.7228014040745024,
+        "dice": 0.7705117645982872,
+        "precision": 0.8742739676650907,
+        "recall": 0.75090931875725,
+        "mean_ms": 18.949375555570846
+      },
+      "otsu_morphology": {
+        "iou": 0.732012667332997,
+        "dice": 0.7651274878158189,
+        "precision": 0.8550702230837031,
+        "recall": 0.7622030673123689,
+        "mean_ms": 18.949375555570846
+      },
+      "hsv_raw": {
+        "iou": 0.7689780285825334,
+        "dice": 0.8151727504550946,
+        "precision": 0.8889594657241642,
+        "recall": 0.8178319985904725,
+        "mean_ms": 5.643562222217548
+      },
+      "hsv_morphology": {
+        "iou": 0.7635266177849366,
+        "dice": 0.8012899950768005,
+        "precision": 0.8725625219084446,
+        "recall": 0.8117232771986032,
+        "mean_ms": 5.643562222217548
+      },
+      "grabcut_raw": {
+        "iou": 0.8668184682844053,
+        "dice": 0.9277789369815743,
+        "precision": 0.8677330565907517,
+        "recall": 0.9990117546202835,
+        "mean_ms": 752.5062655555656
+      },
+      "grabcut_morphology": {
+        "iou": 0.8668410519025754,
+        "dice": 0.9277859423565892,
+        "precision": 0.8677238950487195,
+        "recall": 0.9990590240949125,
+        "mean_ms": 752.5062655555656
+      },
+      "mini_unet_onnx_raw": {
+        "iou": 0.9562410207013013,
+        "dice": 0.9772005009349174,
+        "precision": 0.9720526658840108,
+        "recall": 0.9833309324409731,
+        "mean_ms": 48.47531777779497
+      },
+      "mini_unet_onnx_morphology": {
+        "iou": 0.9574605028870893,
+        "dice": 0.9778677174116579,
+        "precision": 0.9701811024410404,
+        "recall": 0.9865910691567554,
+        "mean_ms": 48.47531777779497
+      }
+    },
+    "cluttered_bg_test": {
+      "otsu_raw": {
+        "iou": 0.7591293461979457,
+        "dice": 0.8360897516946452,
+        "precision": 0.8153493580379401,
+        "recall": 0.8763730178420629,
+        "mean_ms": 15.383548888904544
+      },
+      "otsu_morphology": {
+        "iou": 0.80583446513159,
+        "dice": 0.8590909537755156,
+        "precision": 0.8614322744505672,
+        "recall": 0.8856259430575921,
+        "mean_ms": 15.383548888904544
+      },
+      "hsv_raw": {
+        "iou": 0.6858204664073588,
+        "dice": 0.7912337647800721,
+        "precision": 0.6872292921828885,
+        "recall": 0.9978592649950316,
+        "mean_ms": 6.02834222225081
+      },
+      "hsv_morphology": {
+        "iou": 0.6783520691244765,
+        "dice": 0.7837130702726701,
+        "precision": 0.6791316620959572,
+        "recall": 0.9990499377121789,
+        "mean_ms": 6.02834222225081
+      },
+      "grabcut_raw": {
+        "iou": 0.9527469591236578,
+        "dice": 0.9735097936288548,
+        "precision": 0.9583616762068095,
+        "recall": 0.9943282651470345,
+        "mean_ms": 631.2300100000206
+      },
+      "grabcut_morphology": {
+        "iou": 0.9511336782550219,
+        "dice": 0.972626939191749,
+        "precision": 0.9568264051968371,
+        "recall": 0.9942212602814287,
+        "mean_ms": 631.2300100000206
+      },
+      "mini_unet_onnx_raw": {
+        "iou": 0.8743088719200006,
+        "dice": 0.9280093098251959,
+        "precision": 0.880818615223572,
+        "recall": 0.9881825978325897,
+        "mean_ms": 49.06365777778269
+      },
+      "mini_unet_onnx_morphology": {
+        "iou": 0.8944114817766828,
+        "dice": 0.9400677270948824,
+        "precision": 0.8971066456259823,
+        "recall": 0.996419241064454,
+        "mean_ms": 49.06365777778269
+      }
+    }
+  },
+  "exp3_input_resolution": {
+    "mini_unet_128": {
+      "input_size": 128,
+      "checkpoint_mb": 1.7593,
+      "studio_raw": {
+        "iou": 0.958083627591604,
+        "dice": 0.9782458343799628,
+        "precision": 0.971373090970624,
+        "recall": 0.9859852268422092
+      },
+      "studio_morphology": {
+        "iou": 0.9568304367576448,
+        "dice": 0.977592654943531,
+        "precision": 0.9691968493189438,
+        "recall": 0.9868892526163335
+      },
+      "cluttered_morphology": {
+        "iou": 0.8085649599244239,
+        "dice": 0.8800557162257955,
+        "precision": 0.8148851436145448,
+        "recall": 0.9917170314858074
+      },
+      "latency_cpu": {
+        "mean_ms": 26.86136500003613,
+        "std_ms": 0.39724761201984815,
+        "median_ms": 26.921149999907357,
+        "p95_ms": 27.35881499977495,
+        "fps": 37.22819000444151,
+        "ram_mb": 406.04296875,
+        "cpu_percent": 55.2
+      }
+    },
+    "mini_unet_256": {
+      "input_size": 256,
+      "checkpoint_mb": 1.7589,
+      "studio_raw": {
+        "iou": 0.9562411637566779,
+        "dice": 0.9772005761737448,
+        "precision": 0.9720526675109579,
+        "recall": 0.9833310770133641
+      },
+      "studio_morphology": {
+        "iou": 0.9574605028870893,
+        "dice": 0.9778677174116579,
+        "precision": 0.9701811024410404,
+        "recall": 0.9865910691567554
+      },
+      "cluttered_morphology": {
+        "iou": 0.8944114817766828,
+        "dice": 0.9400677270948824,
+        "precision": 0.8971066456259823,
+        "recall": 0.996419241064454
+      },
+      "latency_cpu": {
+        "mean_ms": 77.38072999998167,
+        "std_ms": 2.655634209609526,
+        "median_ms": 77.1959500000321,
+        "p95_ms": 81.2239699999509,
+        "fps": 12.923114062121627,
+        "ram_mb": 434.60546875,
+        "cpu_percent": 56.0
+      }
+    }
+  },
+  "exp4_5_6_tryon_and_e2e_cpu": {
+    "warp_mean_ms": {
+      "affine": 10.25,
+      "perspective": 16.24,
+      "piecewise_affine": 83.06,
+      "tps": 35.02
+    },
+    "e2e_pipeline_cpu": {
+      "mean_ms": 464.93736999996145,
+      "std_ms": 9.407399243270977,
+      "median_ms": 461.5301499998168,
+      "p95_ms": 482.889834999969,
+      "fps": 2.15082732540962,
+      "ram_mb": 652.7578125,
+      "cpu_percent": 24.4
+    },
+    "e2e_stage_breakdown_ms": {
+      "preprocessing": 24.78,
+      "segmentation": 50.36,
+      "morphology": 22.36,
+      "pose_detection": 110.61,
+      "landmark_matching": 6.85,
+      "occlusion": 58.68,
+      "warping": 35.19,
+      "color_correction": 51.87,
+      "blending": 77.36
+    }
+  },
+  "exp7_pytorch_vs_onnx": {
+    "input_size": 256,
+    "param_counts": {
+      "total": 450593,
+      "trainable": 450593
+    },
+    "max_abs_diff_pt_vs_onnx_fp32": 8.58306884765625e-06,
+    "file_sizes_mb": {
+      "pytorch_pt": 1.7589,
+      "onnx_fp32": 1.7244,
+      "onnx_int8": 0.4662
+    },
+    "latency_benchmark": {
+      "pytorch_cpu": {
+        "mean_ms": 78.73362000003301,
+        "std_ms": 1.7065023933184142,
+        "median_ms": 78.50444999985484,
+        "p95_ms": 81.9621149999648,
+        "fps": 12.701054517747066,
+        "ram_mb": 469.14453125,
+        "cpu_percent": 58.5
+      },
+      "onnx_fp32": {
+        "mean_ms": 47.357096666686026,
+        "std_ms": 3.161185721495603,
+        "median_ms": 48.315150000007634,
+        "p95_ms": 49.04060000001209,
+        "fps": 21.11615935914127,
+        "ram_mb": 516.734375,
+        "cpu_percent": 72.1
+      },
+      "onnx_int8": {
+        "mean_ms": 89.27186333339705,
+        "std_ms": 3.021825778492083,
+        "median_ms": 89.65905000013663,
+        "p95_ms": 92.79913000009401,
+        "fps": 11.201737733034356,
+        "ram_mb": 589.91796875,
+        "cpu_percent": 45.6
+      }
+    },
+    "test_accuracy": {
+      "pytorch_cpu": {
+        "iou": 0.9562411637566779,
+        "dice": 0.9772005761737448,
+        "precision": 0.9720526675109579,
+        "recall": 0.9833310770133641
+      },
+      "onnx_fp32": {
+        "iou": 0.9562410207013013,
+        "dice": 0.9772005009349174,
+        "precision": 0.9720526658840108,
+        "recall": 0.9833309324409731
+      },
+      "onnx_int8": {
+        "iou": 0.9574757155642585,
+        "dice": 0.9778948031461332,
+        "precision": 0.9721207109191757,
+        "recall": 0.9846062439941557
+      }
+    },
+    "int8_status": "Dynamic QUInt8 quantization succeeded."
+  }
+}

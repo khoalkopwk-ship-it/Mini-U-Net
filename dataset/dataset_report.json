@@ -1,0 +1,32 @@
+{
+  "source": "SaffalPoosh/VITON-HD-test",
+  "total_scanned": 600,
+  "total_valid": 599,
+  "rejected": {
+    "missing_mask": 0,
+    "corrupt": 0,
+    "bad_fg_ratio": 0,
+    "duplicate": 1
+  },
+  "split_counts": {
+    "train": 419,
+    "val": 90,
+    "test": 90
+  },
+  "split_ratios_actual": {
+    "train": 0.6995,
+    "val": 0.1503,
+    "test": 0.1503
+  },
+  "unique_product_groups": 599,
+  "leakage_verified_zero": true,
+  "resolutions": {
+    "384x512": 600
+  },
+  "fg_area_ratio_stats": {
+    "min": 0.2364,
+    "mean": 0.4248,
+    "median": 0.4248,
+    "max": 0.7462
+  }
+}

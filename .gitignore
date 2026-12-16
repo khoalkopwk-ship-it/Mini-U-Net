@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.uv-cache/
+.ipynb_checkpoints/
+dataset/raw/
+outputs/tryon_results/
+*.tmp
+*.log

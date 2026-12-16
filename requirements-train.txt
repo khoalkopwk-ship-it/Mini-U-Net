@@ -1,0 +1,7 @@
+# Training, evaluation, ONNX export, quantization, and test dependencies
+-r requirements.txt
+torch>=2.2.0
+onnx>=1.16.0
+onnxscript>=0.1.0
+scikit-image>=0.22.0
+pytest>=8.0.0
