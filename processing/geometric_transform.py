@@ -42,6 +42,26 @@ def _ensure_soft_alpha(
     return (garment_mask > 127).astype(np.float32)
 
 
+def _points_are_degenerate(pts: np.ndarray, min_span: float = 4.0) -> bool:
+    """Return True if landmarks contain NaN/Inf or collapse to a line/point."""
+    if pts.ndim != 2 or pts.shape[0] < 3 or not np.all(np.isfinite(pts)):
+        return True
+    span_x = float(pts[:, 0].max() - pts[:, 0].min())
+    span_y = float(pts[:, 1].max() - pts[:, 1].min())
+    return span_x < min_span or span_y < min_span
+
+
+def _identity_fallback(target_hw: Tuple[int, int], method: str, elapsed_ms: float) -> WarpResult:
+    h, w = target_hw
+    return WarpResult(
+        warped_rgb=np.zeros((h, w, 3), dtype=np.uint8),
+        warped_mask=np.zeros((h, w), dtype=np.uint8),
+        warped_alpha=np.zeros((h, w), dtype=np.float32),
+        method_used=f"{method}_degenerate_fallback",
+        elapsed_ms=elapsed_ms,
+    )
+
+
 def warp_affine(
     garment_rgb: np.ndarray,
     garment_mask: np.ndarray,
@@ -52,6 +72,8 @@ def warp_affine(
     """Global 6-DOF Affine transform fitted to semantic torso landmarks."""
     t0 = time.perf_counter()
     h, w = target_hw
+    if _points_are_degenerate(matched.garment_points) or _points_are_degenerate(matched.body_points):
+        return _identity_fallback(target_hw, "affine", (time.perf_counter() - t0) * 1000.0)
     alpha_src = _ensure_soft_alpha(garment_mask, garment_alpha)
 
     # Fit least-squares affine matrix over all 12 semantic points (falls back to 3-pt)
@@ -114,12 +136,14 @@ def warp_perspective(
     """Global 8-DOF Perspective (Homography) transform across the torso quad."""
     t0 = time.perf_counter()
     h, w = target_hw
+    if _points_are_degenerate(matched.garment_points) or _points_are_degenerate(matched.body_points):
+        return _identity_fallback(target_hw, "perspective", (time.perf_counter() - t0) * 1000.0)
     alpha_src = _ensure_soft_alpha(garment_mask, garment_alpha)
 
     H_mat, _ = cv2.findHomography(
         matched.garment_points, matched.body_points, method=cv2.RANSAC, ransacReprojThreshold=12.0
     )
-    if H_mat is None:
+    if H_mat is None or not np.all(np.isfinite(H_mat)) or abs(float(np.linalg.det(H_mat))) < 1e-7:
         src4 = np.array(
             [
                 matched.garment_dict["shoulder_left"],
@@ -138,7 +162,11 @@ def warp_perspective(
             ],
             dtype=np.float32,
         )
+        if _points_are_degenerate(src4) or _points_are_degenerate(dst4):
+            return warp_affine(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
         H_mat = cv2.getPerspectiveTransform(src4, dst4)
+        if not np.all(np.isfinite(H_mat)) or abs(float(np.linalg.det(H_mat))) < 1e-7:
+            return warp_affine(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
 
     warped_rgb = cv2.warpPerspective(
         garment_rgb, H_mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0)
@@ -211,6 +239,8 @@ def warp_piecewise_affine(
     """Piecewise Affine warping over Delaunay triangulation of semantic landmarks."""
     t0 = time.perf_counter()
     h, w = target_hw
+    if _points_are_degenerate(matched.garment_points) or _points_are_degenerate(matched.body_points):
+        return _identity_fallback(target_hw, "piecewise_affine", (time.perf_counter() - t0) * 1000.0)
     alpha_src = _ensure_soft_alpha(garment_mask, garment_alpha)
     bin_src = ((garment_mask > 127).astype(np.uint8)) * 255
 
@@ -355,6 +385,8 @@ def warp_tps(
     """
     t0 = time.perf_counter()
     h, w = target_hw
+    if _points_are_degenerate(matched.garment_points) or _points_are_degenerate(matched.body_points):
+        return _identity_fallback(target_hw, "tps", (time.perf_counter() - t0) * 1000.0)
     alpha_src = _ensure_soft_alpha(garment_mask, garment_alpha)
     bin_src = ((garment_mask > 127).astype(np.uint8)) * 255
 

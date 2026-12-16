@@ -1,14 +1,19 @@
-"""Garment segmentation module supporting classical DIP baselines & Mini U-Net.
+"""Garment segmentation module supporting Auto-Alpha, classical DIP baselines & Mini U-Net.
 
 Provides:
-1. Classical non-AI baselines / fallbacks:
-   - Alpha channel extraction (for transparent PNGs)
-   - Otsu automatic thresholding (with border-aware polarity detection)
-   - HSV background-distance color segmentation
-   - GrabCut iterative graph-cut segmentation
-2. Deep Learning segmentation (Mini U-Net):
-   - ONNX Runtime CPU backend (DEFAULT — zero PyTorch dependency at runtime!)
-   - PyTorch CPU/GPU backend (optional, lazily imported for benchmarking)
+1. Auto mode (`auto`):
+   - Rejects all-zero transparent PNGs with an actionable `InputValidationError`
+   - Prioritizes embedded PNG alpha when it meaningfully separates garment & background
+     (keeping binary mask separate from soft alpha matte)
+   - Routes all-opaque (alpha==255) or non-alpha images directly to Mini U-Net ONNX FP32
+2. Classical non-AI baselines / fallbacks:
+   - Alpha channel extraction (`alpha`)
+   - Otsu automatic thresholding (`otsu`)
+   - HSV background-distance color segmentation (`hsv`)
+   - GrabCut iterative graph-cut segmentation (`grabcut`)
+3. Deep Learning segmentation (Mini U-Net):
+   - ONNX Runtime CPU backend (`mini_unet_onnx`, `mini_unet_int8` — ZERO PyTorch dependency!)
+   - PyTorch CPU/GPU backend (`mini_unet_torch`, lazily imported for benchmarking)
 """
 
 from __future__ import annotations
@@ -16,13 +21,15 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional
 
 import cv2
 import numpy as np
 
-from config import ONNX_FP32_PATH, ONNX_INT8_PATH, BEST_PT_CHECKPOINT
+from config import BEST_PT_CHECKPOINT, ONNX_FP32_PATH, ONNX_INT8_PATH
 from processing.preprocessing import (
+    InputValidationError,
+    analyze_alpha_channel,
     apply_gaussian_denoise,
     preprocess_for_unet,
     unletterbox_prob_map,
@@ -37,6 +44,8 @@ class SegmentationResult:
     binary_mask: np.ndarray  # uint8 {0, 255}, shape (H, W)
     method_used: str
     elapsed_ms: float
+    soft_alpha: Optional[np.ndarray] = None  # Preserved PNG soft alpha [0, 1] when source is alpha
+    from_alpha_channel: bool = False
     note: str = ""
 
 
@@ -52,46 +61,51 @@ def _border_pixels(image: np.ndarray, margin: int = 8) -> np.ndarray:
 
 
 def segment_alpha_channel(
-    image_rgb: np.ndarray, alpha_channel: Optional[np.ndarray]
+    image_rgb: np.ndarray,
+    alpha_channel: Optional[np.ndarray],
+    threshold: float = 0.5,
 ) -> SegmentationResult:
-    """Use embedded PNG alpha channel directly when available."""
+    """Extract garment mask & separate soft alpha matte from an informative PNG alpha channel."""
     t0 = time.perf_counter()
-    if alpha_channel is not None and alpha_channel.min() < 250 and alpha_channel.max() > 5:
-        prob = alpha_channel.astype(np.float32) / 255.0
-        binary = ((prob >= 0.5).astype(np.uint8)) * 255
+    alpha_state = analyze_alpha_channel(alpha_channel)
+
+    if alpha_state == "all_transparent":
+        raise InputValidationError(
+            "Ảnh trang phục có kênh alpha toàn 0 (trong suốt hoàn toàn), không có vùng áo hiển thị. "
+            "Vui lòng tải lên ảnh trang phục có vùng áo rõ ràng."
+        )
+
+    if alpha_state == "informative" and alpha_channel is not None:
+        soft_alpha = np.clip(alpha_channel.astype(np.float32) / 255.0, 0.0, 1.0)
+        binary = ((soft_alpha >= threshold).astype(np.uint8)) * 255
         return SegmentationResult(
-            prob_map=prob,
+            prob_map=soft_alpha,
             binary_mask=binary,
             method_used="alpha",
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-            note="Extracted from PNG alpha channel.",
+            soft_alpha=soft_alpha,
+            from_alpha_channel=True,
+            note="Trích xuất trực tiếp từ kênh PNG alpha (tách riêng mask nhị phân & soft alpha).",
         )
-    # Fallback to Otsu when image has no transparency
+
+    # All-opaque (255 everywhere) or missing alpha -> fall back to Otsu with clear note
     res = segment_otsu(image_rgb)
-    res.note = "No transparent alpha channel found; fell back to Otsu thresholding."
+    reason = "kênh alpha toàn 255 (không tách nền)" if alpha_state == "all_opaque" else "không có kênh alpha"
+    res.note = f"Ảnh {reason}; tự động chuyển sang Otsu thresholding."
     return res
 
 
 def segment_otsu(image_rgb: np.ndarray) -> SegmentationResult:
-    """Classical Otsu thresholding in perceptual color-distance + luminance space.
-
-    Pure grayscale Otsu fails when a garment is very light (e.g. white shirt on
-    light gray background) or dark on dark. We compute per-pixel Euclidean
-    distance in CIELAB from the estimated border background color, blur lightly
-    with a Gaussian filter, and apply Otsu's optimal between-class variance
-    threshold.
-    """
+    """Classical Otsu thresholding in perceptual LAB border-distance space."""
     t0 = time.perf_counter()
     denoised = apply_gaussian_denoise(image_rgb, kernel_size=5)
     lab = cv2.cvtColor(denoised, cv2.COLOR_RGB2LAB).astype(np.float32)
     border = _border_pixels(lab, margin=10)
     bg_median = np.median(border, axis=0)
 
-    # Distance from background color in perceptual LAB space
     dist = np.linalg.norm(lab - bg_median[None, None, :], axis=2)
     max_dist = float(np.percentile(dist, 99.5))
     if max_dist < 1e-5:
-        # Degenerate uniform image -> fallback to grayscale Otsu
         gray = cv2.cvtColor(denoised, cv2.COLOR_RGB2GRAY)
         _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
         prob = binary.astype(np.float32) / 255.0
@@ -100,7 +114,6 @@ def segment_otsu(image_rgb: np.ndarray) -> SegmentationResult:
         thresh_val, binary = cv2.threshold(
             dist_u8, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
         )
-        # Ensure foreground is not the border itself
         border_fg_ratio = float(
             np.mean(
                 np.concatenate(
@@ -111,9 +124,12 @@ def segment_otsu(image_rgb: np.ndarray) -> SegmentationResult:
         )
         if border_fg_ratio > 0.65:
             binary = cv2.bitwise_not(binary)
-        prob = np.clip(dist_u8.astype(np.float32) / max(1.0, float(thresh_val) * 2.0), 0.0, 1.0)
-        # Keep binary consistent with probability >= 0.5
-        prob = np.where(binary > 127, np.maximum(prob, 0.55), np.minimum(prob, 0.45)).astype(np.float32)
+        prob = np.clip(
+            dist_u8.astype(np.float32) / max(1.0, float(thresh_val) * 2.0), 0.0, 1.0
+        )
+        prob = np.where(
+            binary > 127, np.maximum(prob, 0.55), np.minimum(prob, 0.45)
+        ).astype(np.float32)
 
     return SegmentationResult(
         prob_map=prob,
@@ -134,17 +150,14 @@ def segment_hsv(image_rgb: np.ndarray) -> SegmentationResult:
     bg_med = np.median(border, axis=0)
     bg_std = np.std(border, axis=0)
 
-    # Circular Hue difference in [0, 90] (OpenCV Hue is [0, 179])
     dh = np.abs(hsv[:, :, 0] - bg_med[0])
     dh = np.minimum(dh, 180.0 - dh) / 90.0
     ds = np.abs(hsv[:, :, 1] - bg_med[1]) / 255.0
     dv = np.abs(hsv[:, :, 2] - bg_med[2]) / 255.0
 
-    # Down-weight Hue when background is near-achromatic (low saturation, e.g. white/gray)
     hue_weight = float(np.clip(bg_med[1] / 60.0, 0.05, 1.0))
     score = hue_weight * dh + 0.9 * ds + 0.9 * dv
 
-    # Adaptive threshold based on border background spread
     border_noise = float(
         hue_weight * (bg_std[0] / 90.0)
         + 0.9 * (bg_std[1] / 255.0)
@@ -169,11 +182,7 @@ def segment_grabcut(
     iterations: int = 5,
     max_work_dim: int = 384,
 ) -> SegmentationResult:
-    """Classical GrabCut segmentation initialized with border-aware mask/rectangle.
-
-    Runs on a scaled working copy (<= max_work_dim) for fast CPU latency and
-    upsamples the foreground mask cleanly back to input resolution.
-    """
+    """Classical GrabCut segmentation initialized with border-aware rectangle."""
     t0 = time.perf_counter()
     orig_h, orig_w = image_rgb.shape[:2]
     scale = min(1.0, max_work_dim / float(max(orig_h, orig_w)))
@@ -184,7 +193,6 @@ def segment_grabcut(
         cv2.COLOR_RGB2BGR,
     )
 
-    # Seed GrabCut with an inner rectangle (margins of 4% around border)
     mx = max(2, int(round(work_w * 0.04)))
     my = max(2, int(round(work_h * 0.04)))
     rect = (mx, my, max(4, work_w - 2 * mx), max(4, work_h - 2 * my))
@@ -207,7 +215,6 @@ def segment_grabcut(
             (gc_mask == cv2.GC_FGD) | (gc_mask == cv2.GC_PR_FGD), 255, 0
         ).astype(np.uint8)
     except cv2.error:
-        # Fallback cleanly to Otsu if GrabCut encounters degenerate color GMM
         res = segment_otsu(image_rgb)
         res.note = "GrabCut GMM degenerated; fell back to Otsu."
         return res
@@ -253,7 +260,6 @@ class MiniUNetONNXSegmenter:
         self.input_name = self.session.get_inputs()[0].name
         self.output_name = self.session.get_outputs()[0].name
 
-        # Auto-detect fixed input spatial resolution if baked into the ONNX graph
         in_shape = self.session.get_inputs()[0].shape
         if len(in_shape) == 4 and isinstance(in_shape[2], int):
             self.input_size = int(in_shape[2])
@@ -268,7 +274,6 @@ class MiniUNetONNXSegmenter:
         thresh = self.prob_threshold if threshold is None else threshold
         tensor, meta = preprocess_for_unet(image_rgb, input_size=self.input_size)
         logits = self.session.run([self.output_name], {self.input_name: tensor})[0]
-        # Numerically stable sigmoid in NumPy
         logits_2d = np.clip(logits[0, 0].astype(np.float32), -30.0, 30.0)
         prob_small = 1.0 / (1.0 + np.exp(-logits_2d))
         prob_map = unletterbox_prob_map(prob_small, meta)
@@ -369,18 +374,49 @@ class GarmentSegmenter:
             self._cache[key] = MiniUNetTorchSegmenter(checkpoint_path=path)
         return self._cache[key]  # type: ignore[return-value]
 
+    def _segment_mini_unet_default(
+        self, image_rgb: np.ndarray, threshold: float
+    ) -> SegmentationResult:
+        seg = self._get_onnx(self.onnx_fp32_path)
+        if seg is not None:
+            return seg.segment(image_rgb, threshold=threshold)
+        tseg = self._get_torch(self.torch_ckpt_path)
+        if tseg is not None:
+            res = tseg.segment(image_rgb, threshold=threshold)
+            res.note = "ONNX chưa được xuất; sử dụng PyTorch Mini U-Net."
+            return res
+        res = segment_grabcut(image_rgb)
+        res.note = "Không tìm thấy trọng số Mini U-Net; chuyển sang GrabCut dự phòng."
+        return res
+
     def segment(
         self,
         image_rgb: np.ndarray,
-        method: str = "mini_unet_onnx",
+        method: str = "auto",
         alpha_channel: Optional[np.ndarray] = None,
         threshold: float = 0.5,
     ) -> SegmentationResult:
-        """Segment garment foreground using the selected method with safe fallback."""
+        """Segment garment foreground using the selected method with alpha & fallback guards."""
         m = method.lower().strip()
+        alpha_state = analyze_alpha_channel(alpha_channel)
+
+        # Always catch all-zero transparent images regardless of segmentation mode
+        if alpha_state == "all_transparent":
+            raise InputValidationError(
+                "Ảnh trang phục có kênh alpha toàn 0 (trong suốt hoàn toàn), không có vùng áo hiển thị. "
+                "Vui lòng kiểm tra lại ảnh PNG đầu vào."
+            )
+
+        if m == "auto":
+            if alpha_state == "informative":
+                return segment_alpha_channel(image_rgb, alpha_channel, threshold=threshold)
+            res = self._segment_mini_unet_default(image_rgb, threshold=threshold)
+            if alpha_state == "all_opaque":
+                res.note = f"PNG alpha toàn 255 (không tách nền) → chạy {res.method_used}."
+            return res
 
         if m == "alpha":
-            return segment_alpha_channel(image_rgb, alpha_channel)
+            return segment_alpha_channel(image_rgb, alpha_channel, threshold=threshold)
         if m == "otsu":
             return segment_otsu(image_rgb)
         if m == "hsv":
@@ -389,18 +425,7 @@ class GarmentSegmenter:
             return segment_grabcut(image_rgb)
 
         if m in ("mini_unet_onnx", "mini_unet", "onnx"):
-            seg = self._get_onnx(self.onnx_fp32_path)
-            if seg is not None:
-                return seg.segment(image_rgb, threshold=threshold)
-            # Try PyTorch checkpoint before falling back to GrabCut
-            tseg = self._get_torch(self.torch_ckpt_path)
-            if tseg is not None:
-                res = tseg.segment(image_rgb, threshold=threshold)
-                res.note = "ONNX not exported yet; used PyTorch Mini U-Net."
-                return res
-            res = segment_grabcut(image_rgb)
-            res.note = "No trained Mini U-Net found; fell back to GrabCut."
-            return res
+            return self._segment_mini_unet_default(image_rgb, threshold=threshold)
 
         if m in ("mini_unet_int8", "onnx_int8"):
             seg = self._get_onnx(self.onnx_int8_path)
@@ -409,10 +434,10 @@ class GarmentSegmenter:
             seg_fp32 = self._get_onnx(self.onnx_fp32_path)
             if seg_fp32 is not None:
                 res = seg_fp32.segment(image_rgb, threshold=threshold)
-                res.note = "INT8 ONNX not found; used FP32 ONNX."
+                res.note = "INT8 ONNX không tồn tại; sử dụng FP32 ONNX."
                 return res
             res = segment_grabcut(image_rgb)
-            res.note = "No ONNX checkpoint found; fell back to GrabCut."
+            res.note = "Không tìm thấy mô hình ONNX; chuyển sang GrabCut."
             return res
 
         if m in ("mini_unet_torch", "pytorch"):
@@ -420,10 +445,10 @@ class GarmentSegmenter:
             if tseg is not None:
                 return tseg.segment(image_rgb, threshold=threshold)
             res = segment_grabcut(image_rgb)
-            res.note = "No PyTorch checkpoint found; fell back to GrabCut."
+            res.note = "Không tìm thấy checkpoint PyTorch; chuyển sang GrabCut."
             return res
 
-        raise ValueError(
-            f"Unknown segmentation method '{method}'. Choose from: "
-            "mini_unet_onnx, mini_unet_int8, mini_unet_torch, otsu, hsv, grabcut, alpha."
+        raise InputValidationError(
+            f"Phương pháp phân đoạn không hợp lệ '{method}'. Chọn một trong: "
+            "auto, mini_unet_onnx, mini_unet_int8, mini_unet_torch, otsu, hsv, grabcut, alpha."
         )

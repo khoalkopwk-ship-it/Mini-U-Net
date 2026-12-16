@@ -287,12 +287,29 @@ def match_garment_to_body(
     }
 
     body_dict: Dict[str, Tuple[float, float]] = {}
+    img_h, img_w = pose.image_shape
+    # Safe bounds allow slight off-canvas garment extension while catching wild/NaN overrides
+    min_x, max_x = -0.35 * img_w, 1.35 * img_w
+    min_y, max_y = -0.35 * img_h, 1.35 * img_h
+
     for name in LANDMARK_ORDER:
         pt = raw_body[name] + shift
         if adj.point_overrides and name in adj.point_overrides:
-            body_dict[name] = adj.point_overrides[name]
+            ox, oy = adj.point_overrides[name]
+            if np.isfinite(ox) and np.isfinite(oy):
+                px = float(np.clip(ox, min_x, max_x))
+                py = float(np.clip(oy, min_y, max_y))
+                body_dict[name] = (px, py)
+            else:
+                body_dict[name] = (
+                    float(np.clip(pt[0], min_x, max_x)),
+                    float(np.clip(pt[1], min_y, max_y)),
+                )
         else:
-            body_dict[name] = (float(pt[0]), float(pt[1]))
+            body_dict[name] = (
+                float(np.clip(pt[0], min_x, max_x)),
+                float(np.clip(pt[1], min_y, max_y)),
+            )
 
     garment_arr = np.array(
         [garment_dict[n] for n in LANDMARK_ORDER], dtype=np.float32
@@ -300,6 +317,18 @@ def match_garment_to_body(
     body_arr = np.array(
         [body_dict[n] for n in LANDMARK_ORDER], dtype=np.float32
     )
+
+    # Guard against degenerate collapsed target landmarks (e.g. user clicked every point identically)
+    span_x = float(body_arr[:, 0].max() - body_arr[:, 0].min())
+    span_y = float(body_arr[:, 1].max() - body_arr[:, 1].min())
+    if span_x < 10.0 or span_y < 10.0:
+        for name in LANDMARK_ORDER:
+            pt = raw_body[name]
+            body_dict[name] = (
+                float(np.clip(pt[0], min_x, max_x)),
+                float(np.clip(pt[1], min_y, max_y)),
+            )
+        body_arr = np.array([body_dict[n] for n in LANDMARK_ORDER], dtype=np.float32)
 
     return MatchedLandmarks(
         names=list(LANDMARK_ORDER),
