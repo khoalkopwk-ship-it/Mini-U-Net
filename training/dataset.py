@@ -53,6 +53,8 @@ class GarmentSegmentationDataset(Dataset):
         dataset_root: Path = DATASET_DIR,
         image_size: int = 256,
         split: str = "train",
+        aug_mode: str = "v3_near_color",
+        train_bg_dir: Optional[Path] = None,
         seed: int = 42,
     ) -> None:
         self.records = records
@@ -60,7 +62,13 @@ class GarmentSegmentationDataset(Dataset):
         self.image_size = int(image_size)
         self.split = split
         self.augmentor = (
-            GarmentTrainAugmentor(seed=seed) if split == "train" else None
+            GarmentTrainAugmentor(
+                aug_mode=aug_mode,
+                train_bg_dir=train_bg_dir,
+                seed=seed,
+            )
+            if split == "train"
+            else None
         )
 
     def __len__(self) -> int:
@@ -114,8 +122,10 @@ def load_splits(splits_path: Path = DATASET_DIR / "splits.json") -> Dict[str, Li
 def build_dataloaders(
     dataset_root: Path = DATASET_DIR,
     image_size: int = 256,
-    batch_size: int = 8,
+    batch_size: int = 4,
     num_workers: int = 0,
+    aug_mode: str = "v3_near_color",
+    train_bg_dir: Optional[Path] = None,
     seed: int = 42,
 ) -> Dict[str, DataLoader]:
     """Create Train, Validation, and Test DataLoaders with deterministic shuffling."""
@@ -125,7 +135,13 @@ def build_dataloaders(
     generator.manual_seed(seed)
 
     train_ds = GarmentSegmentationDataset(
-        splits["train"], dataset_root=dataset_root, image_size=image_size, split="train", seed=seed
+        splits["train"],
+        dataset_root=dataset_root,
+        image_size=image_size,
+        split="train",
+        aug_mode=aug_mode,
+        train_bg_dir=train_bg_dir,
+        seed=seed,
     )
     val_ds = GarmentSegmentationDataset(
         splits["val"], dataset_root=dataset_root, image_size=image_size, split="val", seed=seed

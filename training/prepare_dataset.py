@@ -141,13 +141,30 @@ def download_viton_hd_subset(
             sample_id = f"viton_{row_idx:05d}.jpg"
             tasks.append((cloth_info["src"], images_dir / sample_id))
             tasks.append((mask_info["src"], masks_dir / sample_id))
-
-            if len(sample_tasks) < num_person_samples * 2 and row.get("image"):
-                sample_tasks.append((row["image"]["src"], SAMPLES_DIR / "persons" / sample_id))
-                sample_tasks.append((cloth_info["src"], SAMPLES_DIR / "garments" / sample_id))
             collected += 1
 
         offset += len(rows)
+
+    # Only collect demo samples AFTER the main dataset rows so demo garments NEVER overlap train!
+    demo_offset = offset
+    if num_person_samples > 0:
+        demo_url = (
+            f"{HF_ROWS_API}?dataset={HF_DATASET}&config=default&split=train"
+            f"&offset={demo_offset}&length={num_person_samples}"
+        )
+        try:
+            req = urllib.request.Request(demo_url, headers={"User-Agent": "LightweightVTON-V3/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                demo_payload = json.loads(resp.read().decode("utf-8"))
+            for item in demo_payload.get("rows", []):
+                row_idx = int(item["row_idx"])
+                row = item["row"]
+                if row.get("image") and row.get("cloth"):
+                    sample_id = f"demo_{row_idx:05d}.jpg"
+                    sample_tasks.append((row["image"]["src"], SAMPLES_DIR / "persons" / sample_id))
+                    sample_tasks.append((row["cloth"]["src"], SAMPLES_DIR / "garments" / sample_id))
+        except Exception as exc:
+            print(f"[Dataset] Warning: could not fetch disjoint demo rows: {exc}")
 
     print(f"[Dataset] Downloading {collected} garment images + masks ({len(tasks)} files, workers={max_workers})...")
     ok = 0
