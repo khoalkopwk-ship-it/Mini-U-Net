@@ -121,6 +121,11 @@ class ProcessingConfig:
     color_correction_method: str = "lab_hybrid"  # lab | histogram | lab_hybrid | none
     color_strength: float = 0.45
     enable_occlusion: bool = True
+    human_parsing_backend: str = "auto"  # auto | fashn_onnx | schp_atr_onnx | schp_lip_onnx | none
+    garment_type: str = "short_sleeve"  # short_sleeve | long_sleeve | dress
+    fit_preset: str = "follow_product"  # match_old_garment | follow_product
+    enable_old_garment_restore: bool = True
+    restore_method: str = "opencv"  # opencv | auto | lama_onnx | none
     blending_method: str = "alpha"  # alpha | poisson_normal | poisson_mixed
     feather_radius: int = 5
     use_morphology: bool = True

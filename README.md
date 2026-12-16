@@ -254,6 +254,37 @@ Toàn bộ kết quả đo kiểm mới được lưu riêng tại [`outputs/upg
 
 ---
 
+### Thí nghiệm nâng cấp V3 End-to-End (Giai đoạn 0–6: Human Parsing, 22–26 Điểm, Kéo Thả SVG & Khôi Phục Áo Cũ)
+
+Báo cáo đầy đủ và ảnh đối chứng trước/sau lưu tại:
+- Baseline chẩn đoán lỗi cổ/vai (Giai đoạn 0): [`outputs/upgrade_v3_stage0_baseline/stage0_baseline_report.json`](outputs/upgrade_v3_stage0_baseline/stage0_baseline_report.json)
+- Benchmark kiểm chứng A → B → C → D trên 7 ca thử đồ cuối (Giai đoạn 6): [`outputs/upgrade_v3_final/ablation_abcd_tryon_report.json`](outputs/upgrade_v3_final/ablation_abcd_tryon_report.json) và [`outputs/upgrade_v3_final/figures/`](outputs/upgrade_v3_final/figures/)
+
+**Môi trường đo thực tế**: Windows 11, Intel64 CPU, RAM hệ thống `15.86 GB`, GPU `NVIDIA GeForce RTX 3060 (12288 MiB VRAM, driver 610.88)`, Python `3.11.18`, `onnxruntime 1.32.0` (`CPUExecutionProvider`, không nạp PyTorch), `mediapipe 0.10.21`, `gradio 6.33.1`, độ phân giải xử lý `576×768` (`max_dim=768`).
+
+| Ca kiểm thử (A → B → C → D) | A: Baseline 12đ | B: +FASHN Parsing & Occlusion | C: +Schema 22–26đ & Preset | D: +Khôi phục áo cũ (OpenCV DIP) | Ghi nhận chính |
+|---|---|---|---|---|---|
+| **1a. Áo hồng → Áo đỏ (`match_old_garment`)** | 654 px hồng (Stage 0 gốc: 2,975 px) | 654 px (sửa đục lỗ cổ/tay) | 959 px (cổ/vai/tay khớp áo cũ) | **`58 px` hồng** (-98.1% vs Stage 0), 0 flips, MAE ngoài ROI `0.0000` | Loại sạch viền hồng ở cổ, vai, cửa tay (sọc trắng biến mất) |
+| **1b. Áo hồng → Áo đỏ (`follow_product`)** | 654 px | 654 px | 2,366 px (giữ cổ rộng & gấu thả của sản phẩm) | **`96 px` hồng** (-95.9% vs C), 0 flips | Phục hồi da cổ sạch bên trong cổ rộng áo đỏ |
+| **2. Dài tay → Ngắn tay (`00006 → 00017`)** | 20.82% áo cũ lộ | 20.82% | 16.59% | **16.59%** + tái tạo ước lượng da tay theo pose (`14,160 px`) | Tránh xóa mất cánh tay thành bàn tay lơ lửng |
+| **3. Áo phông + Quần → Váy liền (`dress`)** | 34.27% (9,009 px hồng) | 34.16% (9,008 px) | 13.08% (5,023 px, `hem_y=716.9`) | **`68 px` hồng** (-98.6%), bàn tay giữ trên váy (`hands_leak=0.030`) | Không kéo gấu váy về gấu áo phông cũ |
+| **4a. Tay đan trước eo (`00069 → 00017`)** | `hands_leak=0.317`, `hair_leak=0.185` | **`hands_leak=0.027`**, **`hair_leak=0.010`** | `hands_leak=0.032`, `hair_leak=0.000` | **`hands_leak=0.032`**, `out_mae=0.0000` | Bàn tay & cổ tay giữ nguyên phía trước áo |
+| **4b. Tóc dài phủ ngực (`00057 → 00017`)** | `hair_leak=0.606` (mất 60% tóc) | **`hair_leak=0.018`** (giữ 98.2% tóc) | `hair_leak=0.015`, lộ giảm 18.4% → 9.6% | **`hair_leak=0.015`**, `out_mae=0.0000` | Tóc dài rủ tự nhiên trên bề mặt áo mới |
+| **5. Áo có logo/chữ VANS (`00013 → 00055`)** | 10.36% (4,463 px hồng) | 10.36% (4,463 px) | 3.52% (1,407 px) | **`53 px` hồng** (-98.8%), 0 flips | Chữ VANS sắc nét, tay áo khớp sạch |
+
+**Thời gian & RAM đo kiểm trên Windows CPU (không PyTorch, `576×768`)**:
+
+| Chế độ đo | Warmup / Runs | Median (ms) | Mean ± Std (ms) | Peak RAM tiến trình |
+|---|---:|---:|---:|---:|
+| Pipeline CPU cơ bản (không Human Parser) | 2 / 6 | **494.16 ms** | `492.72 ± 14.27 ms` | `1,471.7 MB` |
+| Pipeline V3 đầy đủ (+FASHN ONNX chưa cache) | 1 / 5 | **1,942.22 ms** | `1,947.68 ± 25.17 ms` | `2,495.8 MB` |
+| Kéo/thả node TPS (dùng cache, không chạy lại Seg/Pose/Parser) | 2 / 8 | **513.74 ms** | `517.02 ± 19.58 ms` | `2,483.2 MB` |
+| Kéo/thả node Contour Mesh (dùng cache) | 2 / 8 | **487.37 ms** | `499.94 ± 31.37 ms` | `2,483.3 MB` |
+
+![Ablation A-D Pink to Red](outputs/upgrade_v3_final/figures/ablation_case1_pink_to_red_match.png)
+
+---
+
 ## 7. Cấu trúc thư mục & Hướng dẫn chạy
 
 ```text
@@ -297,33 +328,41 @@ e:\v2\
 └── outputs/                             # Biểu đồ thực nghiệm, bảng JSON benchmark & kết quả thử áo
 ```
 
-### Cài đặt & Sử dụng (đã cài sẵn môi trường cục bộ trong `.venv`)
+### Cài đặt & Sử dụng (PowerShell trên Windows — CPU mặc định, tùy chọn ONNX / GPU)
 
-Toàn bộ thư viện đã được cài đặt cô lập hoàn toàn bên trong `e:\v2\.venv\`.
+Toàn bộ thư viện runtime được cài đặt cô lập trong `.venv` (Python 3.11, **không cần PyTorch** cho `python main.py`).
 
 ```powershell
 # 1. Kích hoạt môi trường ảo cục bộ trong thư mục dự án (PowerShell)
 .\.venv\Scripts\Activate.ps1
 
-# 2. Chạy ứng dụng Web Gradio (1 lệnh duy nhất, chạy trên Windows CPU không cần PyTorch)
+# 2. Chạy ứng dụng Web Gradio 6 (CPU cơ bản bằng Mini U-Net ONNX; tự nhận FASHN Human Parser ONNX nếu có)
 python main.py
+# Hoặc chỉ định cổng / không tự mở trình duyệt:
+python main.py --host 127.0.0.1 --port 7860 --no-browser
 
-# 3. Chuẩn bị lại dataset (nếu cần tải mới hoặc dùng thư mục ảnh cục bộ)
+# 3. Chạy kiểm thử tự động (24 passed, 1 torch-only skipped trên môi trường CPU không PyTorch)
+python -m pytest -v tests/test_processing.py tests/test_onnx_and_ui.py tests/test_upgrade_v3.py tests/test_upgrade_v3_pipeline.py
+
+# 4. Tái lập chẩn đoán Baseline Giai đoạn 0 & Benchmark đối chứng A-D Giai đoạn 6
+python -m evaluation.stage0_baseline
+python -m evaluation.stage6_ablation
+
+# 5. (Tùy chọn) Chuẩn bị dataset / Huấn luyện Mini U-Net / Xuất ONNX (cần cài thêm requirements-train.txt)
 python -m training.prepare_dataset --num-samples 600 --seed 42
-
-# 4. Huấn luyện Mini U-Net cục bộ (hoặc dùng notebooks/train_mini_unet_colab_kaggle.ipynb trên Colab/Kaggle)
-python -m training.train --image-size 256 --batch-size 8 --epochs 35 --lr 0.001
-
-# 5. Xuất mô hình ONNX FP32/INT8 và benchmark PyTorch vs ONNX
+python -m training.train --image-size 256 --batch-size 4 --epochs 25 --lr 0.0005
 python -m training.export_onnx
-
-# 6. Kiểm toán dữ liệu & chạy bộ thực nghiệm nâng cấp A-D
-python -m training.audit_dataset
-python -m evaluation.upgrade_v3_benchmark --stage full
-
-# 7. Chạy bộ 7 nhóm thực nghiệm tổng quát ban đầu
-python -m evaluation.experiments
-
-# 8. Chạy kiểm thử tự động (21/21 passed, gồm hồi quy PNG alpha & ONNX không import PyTorch)
-pytest -v tests/
 ```
+
+#### Cách chọn Backend & Cấu hình phần cứng
+
+- **Luồng CPU cơ bản (RAM 7–14 GB, không cần GPU / không cần PyTorch)**: chọn `Human Parsing = Tắt (none)` hoặc giữ `Tự động (auto)` — nếu chưa có checkpoint `checkpoints/human_parsing/fashn/onnx/model_quantized.onnx`, ứng dụng tự lùi về đường CPU cơ bản (`~494 ms/ảnh`).
+- **Luồng V3 chuẩn với FASHN Human Parser ONNX (mặc định khi có checkpoint `63.7 MB`)**: tự động tách 18 lớp người trên CPU (`~1.9 s` lần đầu, `~487–513 ms` khi kéo thả điểm nhờ cache), bật sẵn `OpenCV Context-Aware Restore` cho vùng áo cũ lộ.
+- **Tùy chọn LaMa ONNX (`checkpoints/inpainting/lama_fp32.onnx`, Apache-2.0)**: chọn `Thuật toán khôi phục = LaMa ONNX` trong UI khi cần đối chứng vùng hở lớn (`~2.6–6.1 s` CPU).
+- **Tùy chọn sinh ảnh GPU (CatVTON / FASHN VTON v1.5 — Bước E)**: cần môi trường PyTorch CUDA + Diffusers cài tách riêng trên máy có GPU NVIDIA (khuyến nghị VRAM ≥ 8–12 GB, batch 1); không nhập vào luồng mặc định `python main.py`.
+
+#### Lưu ý bản quyền các mô hình tham khảo / tùy chọn
+- **Mini U-Net & toàn bộ mã xử lý ảnh số / giao diện SVG**: mã nguồn tự triển khai trong kho dự án.
+- **FitDiT (`BoyuanJiang/FitDiT`)**: chỉ tham khảo thiết kế phân tách chức năng (**CC BY-NC-SA 4.0**, phi thương mại).
+- **FASHN Human Parser (`fashn-ai/fashn-human-parser` / ONNX)**: **NVIDIA SegFormer Source Code License** (nghiên cứu / phi thương mại).
+- **LaMa ONNX (`Carve/LaMa-ONNX`) & MediaPipe Pose**: **Apache-2.0**.

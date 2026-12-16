@@ -1,0 +1,81 @@
+{
+  "pair": {
+    "person": "dataset\\samples\\persons\\00013_00.jpg",
+    "garment": "dataset\\samples\\garments\\00017_00.jpg",
+    "description": "Pink adidas short-sleeve T-shirt -> Red short-sleeve T-shirt (VITON-HD unseen demo pair)"
+  },
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "ram_total_gb": 15.86,
+    "gpu_nvidia_smi": "NVIDIA GeForce RTX 3060, 12288 MiB, 610.88",
+    "python": "3.11.18",
+    "onnxruntime": "1.32.0",
+    "ort_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "mediapipe": "0.10.21",
+    "cv2": "4.11.0",
+    "gradio": "6.33.1",
+    "process_rss_mb": 451.45
+  },
+  "default_config": {
+    "segmentation_method": "auto",
+    "actual_seg_method": "mini_unet_onnx (mini_unet.onnx)",
+    "enable_guided_filter": true,
+    "guided_filter_radius": 8,
+    "guided_filter_eps": 0.001,
+    "warp_method": "tps",
+    "enable_occlusion": true,
+    "blending_method": "alpha",
+    "color_correction_method": "lab_hybrid"
+  },
+  "timings_ms": {
+    "preprocessing": 14.91,
+    "segmentation": 24.5,
+    "guided_filter": 116.61,
+    "morphology": 12.5,
+    "pose_detection": 38.86,
+    "landmark_matching": 3.47,
+    "occlusion": 46.85,
+    "warping": 21.76,
+    "color_correction": 31.15,
+    "blending": 59.46
+  },
+  "total_ms": 373.26,
+  "diagnosis_full_old_pink_shirt": {
+    "total_px": 50723,
+    "exposed_eff_alpha_lt_0_5_px": 2975,
+    "exposed_ratio": 0.0587,
+    "outside_warped_mask_px": 2501,
+    "outside_warped_mask_ratio": 0.0493,
+    "inside_warp_suppressed_by_occ_px": 605,
+    "inside_warp_suppressed_by_occ_ratio": 0.0119,
+    "suppressed_by_hair_neck_px": 414,
+    "suppressed_by_face_px": 0,
+    "suppressed_by_arm_px": 191,
+    "soft_alpha_leak_px": 634,
+    "soft_alpha_leak_ratio": 0.0125,
+    "fully_covered_px": 46983,
+    "fully_covered_ratio": 0.9263
+  },
+  "diagnosis_upper_collar_shoulder_band": {
+    "total_px": 25035,
+    "exposed_eff_alpha_lt_0_5_px": 2834,
+    "exposed_ratio": 0.1132,
+    "outside_warped_mask_px": 2429,
+    "outside_warped_mask_ratio": 0.097,
+    "inside_warp_suppressed_by_occ_px": 414,
+    "inside_warp_suppressed_by_occ_ratio": 0.0165,
+    "suppressed_by_hair_neck_px": 414,
+    "suppressed_by_face_px": 0,
+    "suppressed_by_arm_px": 0,
+    "soft_alpha_leak_px": 490,
+    "soft_alpha_leak_ratio": 0.0196,
+    "fully_covered_px": 21702,
+    "fully_covered_ratio": 0.8669
+  },
+  "armpit_y_px": 347,
+  "reproduce_command": ".\\.venv\\Scripts\\python.exe -m evaluation.stage0_baseline"
+}

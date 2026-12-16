@@ -121,9 +121,16 @@ def match_histogram_controlled(
     g_lab = cv2.cvtColor(warped_garment_rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
     p_lab = cv2.cvtColor(person_rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
 
-    matched_L = _luminance_cdf_match(g_lab[:, :, 0], p_lab[:, :, 0], fg, fg)
-    # Limit max per-pixel shift so dark/white prints retain authentic tone
-    delta = np.clip(matched_L - g_lab[:, :, 0], -35.0, 35.0)
+    # Use ambient ring around the garment (NOT old shirt pixels inside fg, which may
+    # be pitch-black or have bright logos that distort histogram matching!)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))
+    dilated = cv2.dilate((fg.astype(np.uint8) * 255), kernel, iterations=1) > 127
+    ring = dilated & (~fg)
+    ref_region = ring if ring.sum() >= 100 else fg
+
+    matched_L = _luminance_cdf_match(g_lab[:, :, 0], p_lab[:, :, 0], fg, ref_region)
+    # Limit max per-pixel shift so dark/white prints & logos retain authentic tone
+    delta = np.clip(matched_L - g_lab[:, :, 0], -22.0, 22.0)
     g_lab[:, :, 0][fg] = np.clip(g_lab[:, :, 0][fg] + strength * delta[fg], 0.0, 255.0)
 
     return cv2.cvtColor(g_lab.astype(np.uint8), cv2.COLOR_LAB2RGB)

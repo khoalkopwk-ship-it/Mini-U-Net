@@ -9,3 +9,7 @@ dataset/raw/
 outputs/tryon_results/
 *.tmp
 *.log
+
+# Large ONNX model files
+/checkpoints/human_parsing/fashn/onnx/model_quantized.onnx
+/checkpoints/inpainting/lama_fp32.onnx

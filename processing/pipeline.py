@@ -23,20 +23,31 @@ Zero PyTorch imports in the default ONNX CPU path.
 
 from __future__ import annotations
 
+import hashlib
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Optional, Union
+from typing import Dict, Optional, Tuple, Union
 
 import cv2
 import numpy as np
 from PIL import Image
 
 from config import ProcessingConfig
-from processing.blending import blend_garment_onto_person, make_before_after_comparison
+from processing.blending import (
+    _refine_effective_alpha,
+    blend_garment_onto_person,
+    make_before_after_comparison,
+)
 from processing.color_correction import correct_garment_color
-from processing.geometric_transform import warp_garment
+from processing.geometric_transform import MeshValidationResult, warp_garment
 from processing.guided_filter import refine_prob_with_guided_filter
+from processing.human_parsing import (
+    HumanParser,
+    HumanParsingResult,
+    visualize_human_parsing,
+)
 from processing.landmark_matching import (
     ManualAdjustments,
     MatchedLandmarks,
@@ -50,6 +61,12 @@ from processing.occlusion import (
     visualize_occlusion_masks,
 )
 from processing.pose_detection import PoseDetector, PoseResult, draw_pose_landmarks
+from processing.restore import (
+    OldGarmentRestorer,
+    RestoreResult,
+    compute_restore_regions,
+    visualize_restore_regions,
+)
 from processing.preprocessing import (
     InputValidationError,
     decontaminate_alpha_fringe,
@@ -84,38 +101,73 @@ class TryOnOutput:
     timings_ms: Dict[str, float] = field(default_factory=dict)
     total_ms: float = 0.0
     notes: str = ""
+    human_parsing: Optional[HumanParsingResult] = None
+    human_parsing_vis: Optional[np.ndarray] = None
+    effective_alpha: Optional[np.ndarray] = None
+    warp_validation: Optional[MeshValidationResult] = None
+    warped_alpha: Optional[np.ndarray] = None
+    restore_result: Optional[RestoreResult] = None
+    restore_vis: Optional[np.ndarray] = None
+
+
+@dataclass
+class PreparedTryOnContext:
+    """Cached preprocessing, segmentation, pose, and human parsing outputs.
+
+    Interactive node drags and slider updates reuse this context directly so
+    Mini U-Net, Guided Filter, MediaPipe Pose, and Human Parsing are NEVER
+    re-executed on drag/release.
+    """
+
+    person_sig: str
+    garment_sig: str
+    person_rgb: np.ndarray
+    garment_rgb: np.ndarray
+    garment_for_warp: np.ndarray
+    raw_mask: np.ndarray
+    refined_mask: np.ndarray
+    soft_alpha: np.ndarray
+    segmentation_info: SegmentationResult
+    pose: PoseResult
+    human_parsing: HumanParsingResult
+    human_parsing_vis: np.ndarray
+    timings_ms: Dict[str, float] = field(default_factory=dict)
+    extra_notes: list[str] = field(default_factory=list)
 
 
 class VirtualTryOnPipeline:
-    """Stateful CPU-friendly virtual try-on pipeline with cached ONNX/MediaPipe sessions."""
+    """Stateful CPU-friendly virtual try-on pipeline with cached ONNX/MediaPipe/Parsing sessions."""
 
-    def __init__(self, config: Optional[ProcessingConfig] = None) -> None:
+    def __init__(self, config: Optional[ProcessingConfig] = None, max_cache: int = 6) -> None:
         self.config = config or ProcessingConfig()
         self.segmenter = GarmentSegmenter()
         self.pose_detector = PoseDetector(model_complexity=1, enable_segmentation=True)
+        self.human_parser = HumanParser()
+        self.restorer = OldGarmentRestorer()
+        self._max_cache = max(1, int(max_cache))
+        self._person_cache: "OrderedDict[str, tuple]" = OrderedDict()
+        self._garment_cache: "OrderedDict[str, tuple]" = OrderedDict()
 
-    def run(
+    @staticmethod
+    def _array_sig(arr: np.ndarray) -> str:
+        return f"{arr.shape[0]}x{arr.shape[1]}::{hashlib.sha1(arr.tobytes()).hexdigest()[:16]}"
+
+    def prepare_context(
         self,
         person_source: Union[str, Path, np.ndarray, Image.Image],
         garment_source: Union[str, Path, np.ndarray, Image.Image],
         config: Optional[ProcessingConfig] = None,
-        adjustments: Optional[ManualAdjustments] = None,
-    ) -> TryOnOutput:
-        """Execute full dual-branch virtual try-on pipeline with input & mask guards."""
+    ) -> PreparedTryOnContext:
+        """Run (or retrieve from cache) preprocessing, garment seg, pose, and human parsing."""
         cfg = config or self.config
         timings: Dict[str, float] = {}
-        extra_notes = []
-        t_start = time.perf_counter()
+        extra_notes: list[str] = []
 
-        # ---------------------------------------------------------------------
-        # 1. Validated Preprocessing (Person & Garment + PNG Alpha Preservation)
-        # ---------------------------------------------------------------------
         t0 = time.perf_counter()
         person_raw = load_image_rgb(person_source, label="Ảnh người")
         garment_raw, garment_alpha_ch = load_image_with_alpha(
             garment_source, label="Ảnh trang phục"
         )
-
         person_rgb = resize_max_dim(person_raw, max_dim=cfg.max_image_dim)
         garment_rgb = resize_max_dim(garment_raw, max_dim=cfg.max_image_dim)
         if garment_alpha_ch is not None and garment_alpha_ch.shape[:2] != garment_rgb.shape[:2]:
@@ -126,97 +178,176 @@ class VirtualTryOnPipeline:
             )
         timings["preprocessing"] = (time.perf_counter() - t0) * 1000.0
 
-        # ---------------------------------------------------------------------
-        # 2. Garment Branch: Segmentation -> Optional Guided Filter -> Morphology
-        # ---------------------------------------------------------------------
-        seg_res = self.segmenter.segment(
-            garment_rgb,
-            method=cfg.segmentation_method,
-            alpha_channel=garment_alpha_ch,
-            threshold=cfg.morphology.prob_threshold,
+        p_sig = self._array_sig(person_rgb)
+        g_sig = self._array_sig(garment_rgb)
+        if garment_alpha_ch is not None:
+            g_sig += f"::a{hashlib.sha1(garment_alpha_ch.tobytes()).hexdigest()[:8]}"
+
+        # Garment branch cache key includes segmentation + GF + morphology settings
+        g_key = (
+            f"{g_sig}|{cfg.segmentation_method}|{cfg.enable_guided_filter}|"
+            f"{cfg.guided_filter_radius}|{cfg.guided_filter_eps}|{cfg.use_morphology}|"
+            f"{cfg.morphology.prob_threshold}"
         )
-        timings["segmentation"] = seg_res.elapsed_ms
-
-        prob_for_post = seg_res.prob_map
-        # Guided Filter sits strictly BEFORE thresholding & Morphology (skip if from clean PNG alpha)
-        if cfg.enable_guided_filter and not seg_res.from_alpha_channel:
-            prob_for_post, gf_ms = refine_prob_with_guided_filter(
-                garment_rgb,
-                prob_for_post,
-                radius=cfg.guided_filter_radius,
-                eps=cfg.guided_filter_eps,
-                use_color_guide=cfg.guided_filter_color,
-            )
-            timings["guided_filter"] = gf_ms
-        else:
+        if g_key in self._garment_cache:
+            self._garment_cache.move_to_end(g_key)
+            seg_res, refined_mask, soft_alpha, garment_for_warp, g_notes = self._garment_cache[g_key]
+            timings["segmentation"] = 0.0
             timings["guided_filter"] = 0.0
-
-        t0 = time.perf_counter()
-        if seg_res.from_alpha_channel and seg_res.soft_alpha is not None:
-            # Keep binary mask (for morphology/landmarks) strictly separate from PNG soft alpha
-            if cfg.use_morphology:
-                refined_mask, _, _ = refine_garment_mask(prob_for_post, config=cfg.morphology)
-            else:
-                refined_mask = seg_res.binary_mask.copy()
-            # Preserve smooth PNG anti-aliased edge while zeroing pixels removed by morphology
-            dilated_bin = cv2.dilate(
-                refined_mask,
-                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
-                iterations=1,
-            )
-            soft_alpha = np.where(dilated_bin > 127, seg_res.soft_alpha, 0.0).astype(np.float32)
-            # Decontaminate semi-transparent RGB border fringe before warping!
-            garment_for_warp = decontaminate_alpha_fringe(garment_rgb, soft_alpha)
+            timings["morphology"] = 0.0
+            extra_notes.extend(g_notes)
         else:
-            if cfg.use_morphology:
-                refined_mask, soft_alpha, _ = refine_garment_mask(
-                    prob_for_post, config=cfg.morphology
-                )
-            else:
-                refined_mask = (
-                    ((prob_for_post >= cfg.morphology.prob_threshold).astype(np.uint8)) * 255
-                )
-                soft_alpha = feather_mask_boundary(refined_mask, sigma=cfg.morphology.feather_sigma)
-            garment_for_warp = garment_rgb
+            g_notes = []
+            seg_res = self.segmenter.segment(
+                garment_rgb,
+                method=cfg.segmentation_method,
+                alpha_channel=garment_alpha_ch,
+                threshold=cfg.morphology.prob_threshold,
+            )
+            timings["segmentation"] = seg_res.elapsed_ms
 
-        # Empty-mask recovery guard: if segmentation produced an empty mask, fall back safely
-        min_fg_px = max(32, int(refined_mask.size * 0.002))
-        if int((refined_mask > 127).sum()) < min_fg_px:
-            if int((seg_res.binary_mask > 127).sum()) >= min_fg_px:
-                refined_mask = seg_res.binary_mask.copy()
-                soft_alpha = feather_mask_boundary(refined_mask, sigma=cfg.morphology.feather_sigma)
-                extra_notes.append("Mask sau hậu xử lý quá nhỏ; khôi phục mask thô.")
+            prob_for_post = seg_res.prob_map
+            if cfg.enable_guided_filter and not seg_res.from_alpha_channel:
+                prob_for_post, gf_ms = refine_prob_with_guided_filter(
+                    garment_rgb,
+                    prob_for_post,
+                    radius=cfg.guided_filter_radius,
+                    eps=cfg.guided_filter_eps,
+                    use_color_guide=cfg.guided_filter_color,
+                )
+                timings["guided_filter"] = gf_ms
             else:
-                fb = segment_grabcut(garment_rgb)
-                if int((fb.binary_mask > 127).sum()) >= min_fg_px:
+                timings["guided_filter"] = 0.0
+
+            t0 = time.perf_counter()
+            if seg_res.from_alpha_channel and seg_res.soft_alpha is not None:
+                if cfg.use_morphology:
+                    refined_mask, _, _ = refine_garment_mask(prob_for_post, config=cfg.morphology)
+                else:
+                    refined_mask = seg_res.binary_mask.copy()
+                dilated_bin = cv2.dilate(
+                    refined_mask,
+                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
+                    iterations=1,
+                )
+                soft_alpha = np.where(dilated_bin > 127, seg_res.soft_alpha, 0.0).astype(np.float32)
+                garment_for_warp = decontaminate_alpha_fringe(garment_rgb, soft_alpha)
+            else:
+                if cfg.use_morphology:
                     refined_mask, soft_alpha, _ = refine_garment_mask(
-                        fb.prob_map, config=cfg.morphology
-                    )
-                    extra_notes.append(
-                        "Không phát hiện được vùng áo với phương pháp đã chọn; tự động dự phòng bằng GrabCut."
+                        prob_for_post, config=cfg.morphology
                     )
                 else:
-                    raise InputValidationError(
-                        "Không tìm thấy vùng áo hợp lệ trong ảnh trang phục (mask rỗng). "
-                        "Hãy thử giảm ngưỡng xác suất hoặc chuyển phương pháp phân đoạn sang GrabCut/Otsu."
+                    refined_mask = (
+                        ((prob_for_post >= cfg.morphology.prob_threshold).astype(np.uint8)) * 255
                     )
-        timings["morphology"] = (time.perf_counter() - t0) * 1000.0
+                    soft_alpha = feather_mask_boundary(refined_mask, sigma=cfg.morphology.feather_sigma)
+                garment_for_warp = garment_rgb
 
-        # ---------------------------------------------------------------------
-        # 3. Person Branch: MediaPipe Pose -> Landmark Matching -> Occlusion
-        # ---------------------------------------------------------------------
-        pose = self.pose_detector.detect(person_rgb)
-        timings["pose_detection"] = pose.elapsed_ms
+            min_fg_px = max(32, int(refined_mask.size * 0.002))
+            if int((refined_mask > 127).sum()) < min_fg_px:
+                if int((seg_res.binary_mask > 127).sum()) >= min_fg_px:
+                    refined_mask = seg_res.binary_mask.copy()
+                    soft_alpha = feather_mask_boundary(refined_mask, sigma=cfg.morphology.feather_sigma)
+                    g_notes.append("Mask sau hậu xử lý quá nhỏ; khôi phục mask thô.")
+                else:
+                    fb = segment_grabcut(garment_rgb)
+                    if int((fb.binary_mask > 127).sum()) >= min_fg_px:
+                        refined_mask, soft_alpha, _ = refine_garment_mask(
+                            fb.prob_map, config=cfg.morphology
+                        )
+                        g_notes.append(
+                            "Không phát hiện được vùng áo với phương pháp đã chọn; tự động dự phòng bằng GrabCut."
+                        )
+                    else:
+                        raise InputValidationError(
+                            "Không tìm thấy vùng áo hợp lệ trong ảnh trang phục (mask rỗng). "
+                            "Hãy thử giảm ngưỡng xác suất hoặc chuyển phương pháp phân đoạn sang GrabCut/Otsu."
+                        )
+            timings["morphology"] = (time.perf_counter() - t0) * 1000.0
+            extra_notes.extend(g_notes)
+
+            self._garment_cache[g_key] = (seg_res, refined_mask, soft_alpha, garment_for_warp, g_notes)
+            while len(self._garment_cache) > self._max_cache:
+                self._garment_cache.popitem(last=False)
+
+        # Person branch cache key includes human_parsing_backend
+        p_key = f"{p_sig}|{cfg.human_parsing_backend}"
+        if p_key in self._person_cache:
+            self._person_cache.move_to_end(p_key)
+            pose, parsing, parsing_vis = self._person_cache[p_key]
+            timings["pose_detection"] = 0.0
+            timings["human_parsing"] = 0.0
+        else:
+            pose = self.pose_detector.detect(person_rgb)
+            timings["pose_detection"] = pose.elapsed_ms
+            parsing = self.human_parser.parse(person_rgb, backend=cfg.human_parsing_backend)
+            timings["human_parsing"] = parsing.elapsed_ms
+            parsing_vis = visualize_human_parsing(person_rgb, parsing)
+            self._person_cache[p_key] = (pose, parsing, parsing_vis)
+            while len(self._person_cache) > self._max_cache:
+                self._person_cache.popitem(last=False)
+
+        return PreparedTryOnContext(
+            person_sig=p_sig,
+            garment_sig=g_sig,
+            person_rgb=person_rgb,
+            garment_rgb=garment_rgb,
+            garment_for_warp=garment_for_warp,
+            raw_mask=seg_res.binary_mask,
+            refined_mask=refined_mask,
+            soft_alpha=soft_alpha,
+            segmentation_info=seg_res,
+            pose=pose,
+            human_parsing=parsing,
+            human_parsing_vis=parsing_vis,
+            timings_ms=timings,
+            extra_notes=extra_notes,
+        )
+
+    def render_from_context(
+        self,
+        ctx: PreparedTryOnContext,
+        config: Optional[ProcessingConfig] = None,
+        adjustments: Optional[ManualAdjustments] = None,
+        legacy_12_mode: bool = False,
+    ) -> TryOnOutput:
+        """Fast re-render using cached segmentation, pose, and human parsing."""
+        cfg = config or self.config
+        timings = dict(ctx.timings_ms)
+        extra_notes = list(ctx.extra_notes)
+        t_start = time.perf_counter()
+
+        person_rgb = ctx.person_rgb
+        garment_rgb = ctx.garment_rgb
+        refined_mask = ctx.refined_mask
+        soft_alpha = ctx.soft_alpha
+        pose = ctx.pose
+        parsing = ctx.human_parsing
 
         t0 = time.perf_counter()
         matched = match_garment_to_body(
-            refined_mask, pose, adjustments=adjustments
+            refined_mask,
+            pose,
+            adjustments=adjustments,
+            garment_type=cfg.garment_type,
+            fit_preset=cfg.fit_preset,
+            parsing=parsing if parsing.available else None,
+            legacy_12_mode=legacy_12_mode,
         )
         timings["landmark_matching"] = (time.perf_counter() - t0) * 1000.0
+        if matched.warning:
+            extra_notes.append(matched.warning)
 
         t0 = time.perf_counter()
         if cfg.enable_occlusion:
-            occ_masks = build_occlusion_masks(person_rgb, pose, matched)
+            occ_masks = build_occlusion_masks(
+                person_rgb,
+                pose,
+                matched,
+                parsing=parsing if parsing.available else None,
+                garment_type=cfg.garment_type,
+            )
             occ_combined = occ_masks.combined_mask
             occ_vis = visualize_occlusion_masks(person_rgb, occ_masks)
         else:
@@ -225,11 +356,8 @@ class VirtualTryOnPipeline:
             occ_vis = person_rgb.copy()
         timings["occlusion"] = (time.perf_counter() - t0) * 1000.0
 
-        # ---------------------------------------------------------------------
-        # 4. Geometric Warping (Synchronized RGB + Binary Mask + Soft Alpha)
-        # ---------------------------------------------------------------------
         warp_res = warp_garment(
-            garment_for_warp,
+            ctx.garment_for_warp,
             refined_mask,
             soft_alpha,
             matched,
@@ -238,9 +366,6 @@ class VirtualTryOnPipeline:
         )
         timings["warping"] = warp_res.elapsed_ms
 
-        # ---------------------------------------------------------------------
-        # 5. Color / Illumination Harmonization
-        # ---------------------------------------------------------------------
         t0 = time.perf_counter()
         if cfg.enable_color_correction and cfg.color_correction_method != "none":
             corrected_garment = correct_garment_color(
@@ -255,11 +380,59 @@ class VirtualTryOnPipeline:
         timings["color_correction"] = (time.perf_counter() - t0) * 1000.0
 
         # ---------------------------------------------------------------------
-        # 6. Blending & Postprocessing
+        # 5.5 Exposed Old-Garment Restoration (Stage 4: M_restore)
         # ---------------------------------------------------------------------
+        eff_alpha_no_occ = _refine_effective_alpha(
+            warp_res.warped_alpha,
+            warp_res.warped_mask,
+            occlusion_mask=None,
+            feather_radius=cfg.feather_radius,
+        )
+        restore_regions = compute_restore_regions(
+            person_shape=person_rgb.shape[:2],
+            warped_mask=warp_res.warped_mask,
+            warped_alpha_no_occ=eff_alpha_no_occ,
+            occlusion_masks=occ_masks,
+            parsing=parsing if parsing.available else None,
+            matched=matched,
+            garment_type=cfg.garment_type,
+        )
+        if cfg.enable_old_garment_restore and cfg.restore_method != "none":
+            restore_res = self.restorer.restore(
+                person_rgb,
+                restore_regions,
+                method=cfg.restore_method,
+                pose=pose,
+                parsing=parsing if parsing.available else None,
+                matched=matched,
+            )
+            base_person_for_blend = restore_res.restored_person_rgb
+            timings["old_garment_restore"] = restore_res.elapsed_ms
+            if restore_res.note:
+                extra_notes.append(restore_res.note)
+        else:
+            restore_res = RestoreResult(
+                restored_person_rgb=person_rgb,
+                regions=restore_regions,
+                method_used="none",
+                elapsed_ms=0.0,
+                note="Khôi phục áo cũ tắt.",
+            )
+            base_person_for_blend = person_rgb
+            timings["old_garment_restore"] = 0.0
+        restore_vis = visualize_restore_regions(
+            person_rgb, restore_regions, method_used=restore_res.method_used
+        )
+
         t0 = time.perf_counter()
+        eff_alpha = _refine_effective_alpha(
+            warp_res.warped_alpha,
+            warp_res.warped_mask,
+            occlusion_mask=occ_combined,
+            feather_radius=cfg.feather_radius,
+        )
         result_rgb = blend_garment_onto_person(
-            person_rgb,
+            base_person_for_blend,
             corrected_garment,
             warp_res.warped_mask,
             warp_res.warped_alpha,
@@ -267,17 +440,37 @@ class VirtualTryOnPipeline:
             method=cfg.blending_method,
             feather_radius=cfg.feather_radius,
         )
+        # Strictly preserve pixels outside editable ROI (warped garment + contact shadow + restore ROI)
+        k_sh = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
+        garment_roi = cv2.dilate(warp_res.warped_mask, k_sh, iterations=1) > 127
+        edit_roi = garment_roi | (restore_regions.m_editable_roi > 127)
+        result_rgb = np.where(edit_roi[:, :, None], result_rgb, person_rgb)
         timings["blending"] = (time.perf_counter() - t0) * 1000.0
 
-        total_ms = (time.perf_counter() - t_start) * 1000.0
+        render_ms = (time.perf_counter() - t_start) * 1000.0
+        total_ms = sum(timings.values()) if any(ctx.timings_ms.get(k, 0.0) > 0 for k in ("segmentation", "pose_detection", "human_parsing")) else render_ms
 
-        # Diagnostic visualizations for UI & academic inspection
+        bad_pts = (
+            warp_res.validation.bad_point_names
+            if (warp_res.validation and not warp_res.validation.is_valid)
+            else None
+        )
+        if warp_res.validation and warp_res.validation.warning:
+            extra_notes.append(f"Cảnh báo lưới warp: {warp_res.validation.warning}")
+
         garment_lm_vis = draw_landmarks_overlay(
-            garment_rgb, matched.garment_dict, title="Garment Landmarks (12 pts)"
+            garment_rgb,
+            matched.garment_dict,
+            title=f"Garment ({len(matched.names)} pts: {matched.garment_type})",
+            garment_type=matched.garment_type,
         )
         pose_vis = draw_pose_landmarks(person_rgb, pose)
         body_lm_vis = draw_landmarks_overlay(
-            pose_vis, matched.body_dict, title="Target Body Landmarks"
+            pose_vis,
+            matched.body_dict,
+            title=f"Target ({matched.fit_preset})",
+            garment_type=matched.garment_type,
+            bad_points=bad_pts,
         )
         warped_preview = np.where(
             warp_res.warped_mask[:, :, None] > 127,
@@ -287,13 +480,13 @@ class VirtualTryOnPipeline:
         comparison_rgb = make_before_after_comparison(person_rgb, result_rgb)
 
         notes = " | ".join(
-            part for part in (seg_res.note, pose.note, *extra_notes) if part
+            part for part in (ctx.segmentation_info.note, pose.note, parsing.note, *extra_notes) if part
         )
 
         return TryOnOutput(
             person_rgb=person_rgb,
             garment_rgb=garment_rgb,
-            raw_mask=seg_res.binary_mask,
+            raw_mask=ctx.raw_mask,
             refined_mask=refined_mask,
             soft_alpha=soft_alpha,
             garment_landmarks_vis=garment_lm_vis,
@@ -306,9 +499,34 @@ class VirtualTryOnPipeline:
             comparison_rgb=comparison_rgb,
             matched_landmarks=matched,
             pose=pose,
-            segmentation_info=seg_res,
+            segmentation_info=ctx.segmentation_info,
             occlusion_masks=occ_masks,
             timings_ms=timings,
             total_ms=total_ms,
             notes=notes,
+            human_parsing=parsing,
+            human_parsing_vis=ctx.human_parsing_vis,
+            effective_alpha=eff_alpha,
+            warp_validation=warp_res.validation,
+            warped_alpha=warp_res.warped_alpha,
+            restore_result=restore_res,
+            restore_vis=restore_vis,
+        )
+
+    def run(
+        self,
+        person_source: Union[str, Path, np.ndarray, Image.Image],
+        garment_source: Union[str, Path, np.ndarray, Image.Image],
+        config: Optional[ProcessingConfig] = None,
+        adjustments: Optional[ManualAdjustments] = None,
+        legacy_12_mode: bool = False,
+    ) -> TryOnOutput:
+        """Execute full dual-branch virtual try-on pipeline with session & context caching."""
+        cfg = config or self.config
+        ctx = self.prepare_context(person_source, garment_source, config=cfg)
+        return self.render_from_context(
+            ctx,
+            config=cfg,
+            adjustments=adjustments,
+            legacy_12_mode=legacy_12_mode,
         )

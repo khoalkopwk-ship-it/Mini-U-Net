@@ -13,6 +13,10 @@ Tài liệu lý thuyết tự đọc (self-contained) phục vụ báo cáo và 
 5. [Biến đổi hình học, ánh sáng và ghép ảnh](#5-biến-đổi-hình-học-ánh-sáng-và-ghép-ảnh)
 6. [Đánh giá, ví dụ tính tay và giới hạn hệ thống](#6-đánh-giá-ví-dụ-tính-tay-và-giới-hạn-hệ-thống)
 7. [Bảng tổng hợp trạng thái các phương pháp trong repo](#7-bảng-tổng-hợp-trạng-thái-các-phương-pháp-trong-repo)
+8. [Phân đoạn người đa lớp và sửa lỗi che khuất (Nâng cấp V3)](#8-phân-đoạn-người-đa-lớp-và-sửa-lỗi-che-khuất-nâng-cấp-v3)
+9. [Hệ tọa độ điểm đặc trưng, ánh xạ ngược, kéo thả đồng bộ và Contour Mesh Warp](#9-hệ-tọa-độ-điểm-đặc-trưng-ánh-xạ-ngược-kéo-thả-đồng-bộ-và-contour-mesh-warp)
+10. [Phân rã 4 vùng và khôi phục trang phục cũ còn lộ](#10-phân-rã-4-vùng-và-khôi-phục-trang-phục-cũ-còn-lộ)
+11. [Các chỉ số đầu ra thử đồ cuối, tham khảo FitDiT và giới hạn từng backend](#11-các-chỉ-số-đầu-ra-thử-đồ-cuối-tham-khảo-fitdit-và-giới-hạn-từng-backend)
 
 ---
 
@@ -364,9 +368,147 @@ Giả sử tại một điểm ảnh gần vùng cổ tay $(x, y)$:
 | **Hậu xử lý xác suất** | Color Guided Filter ($r=8, \varepsilon=10^{-3}$, trước Threshold) | **Mặc định** *(chốt qua thực nghiệm D)* | [`processing/guided_filter.py`](../processing/guided_filter.py): `guided_filter_color` |
 | **Hậu xử lý xác suất** | Grayscale Guided Filter ($r=6, \varepsilon=10^{-3}$) | **Tùy chọn** | [`processing/guided_filter.py`](../processing/guided_filter.py): `guided_filter_gray` |
 | **Hình thái học** | Threshold `0.55` → Open `3` → Close `5` → Largest CC → Bounded Hole-Fill `5%` → Feather `1.8` | **Mặc định** | [`processing/morphology.py`](../processing/morphology.py): `refine_garment_mask` |
-| **Biến dạng hình học** | Thin Plate Spline (TPS, 12 điểm ngữ nghĩa, inverse remap) | **Mặc định** | [`processing/geometric_transform.py`](../processing/geometric_transform.py): `warp_tps` |
+| **Biến dạng hình học** | Thin Plate Spline (TPS, 22–26 điểm theo loại đồ, inverse remap + kiểm tra Jacobian) | **Mặc định** | [`processing/geometric_transform.py`](../processing/geometric_transform.py): `warp_tps` |
+| **Biến dạng hình học** | Contour Mesh (topology cố định theo biên áo, kiểm soát cục bộ) | **Tùy chọn** | [`processing/geometric_transform.py`](../processing/geometric_transform.py): `warp_mesh`, `validate_warp_mesh` |
 | **Biến dạng hình học** | Piecewise Affine (Delaunay), Perspective, Affine | **Tùy chọn** | [`processing/geometric_transform.py`](../processing/geometric_transform.py): `warp_piecewise_affine`, `warp_perspective`, `warp_affine` |
-| **Hiệu chỉnh ánh sáng** | `lab_hybrid` (CIELAB $L^*$ + Controlled CDF Histogram) | **Mặc định** | [`processing/color_correction.py`](../processing/color_correction.py): `correct_garment_color` |
+| **Phân đoạn người** | FASHN Human Parser ONNX (`model_quantized.onnx`, 18 lớp, LRU cache) + dự phòng CPU | **Tự động (tùy chọn)** | [`processing/human_parsing.py`](../processing/human_parsing.py): `HumanParser.parse` |
+| **Che khuất** | Semantic Occlusion (Mặt/Tóc/Cổ trần/Bàn tay/Tay vắt trước ngực — loại trừ áo cũ) | **Mặc định** | [`processing/occlusion.py`](../processing/occlusion.py): `build_occlusion_masks` |
+| **Khôi phục áo cũ lộ** | Context-Aware OpenCV Telea + Collar-Skin + Pose-Guided Arm DIP | **Mặc định** | [`processing/restore.py`](../processing/restore.py): `OldGarmentRestorer.restore` |
+| **Khôi phục áo cũ lộ** | LaMa FP32 ONNX (`lama_fp32.onnx`, 512×512 context crop) | **Tùy chọn** | [`processing/restore.py`](../processing/restore.py): `OldGarmentRestorer._run_lama_onnx` |
+| **Chỉnh điểm tương tác** | Dual-SVG Drag-and-Drop Gradio 6 + đồng bộ 2 chiều $T_{\text{global}}$ / $\Delta_{\text{local}}$ | **Mặc định (UI)** | [`ui/interactive_canvas.py`](../ui/interactive_canvas.py), [`ui/landmark_state.py`](../ui/landmark_state.py) |
+| **Hiệu chỉnh ánh sáng** | `lab_hybrid` (CIELAB $L^*$ + Controlled CDF Histogram lấy chuẩn vòng biên ngoài) | **Mặc định** | [`processing/color_correction.py`](../processing/color_correction.py): `correct_garment_color` |
 | **Hiệu chỉnh ánh sáng** | `lab`, `histogram`, `none` | **Tùy chọn** | [`processing/color_correction.py`](../processing/color_correction.py) |
-| **Phối trộn ảnh** | Opaque-Core Feathered Alpha Blending + Contact Shadow | **Mặc định** | [`processing/blending.py`](../processing/blending.py): `alpha_blend` |
+| **Phối trộn ảnh** | Opaque-Core Feathered Alpha Blending + Contact Shadow + khóa cứng ngoài ROI | **Mặc định** | [`processing/blending.py`](../processing/blending.py): `alpha_blend` |
 | **Phối trộn ảnh** | Poisson Blending (`poisson_normal`, `poisson_mixed`) | **Tùy chọn** | [`processing/blending.py`](../processing/blending.py): `poisson_blend` |
+
+---
+
+## 8. Phân đoạn người đa lớp và sửa lỗi che khuất (Nâng cấp V3)
+
+### 8.1 Phân đoạn người đa lớp (Multi-class Human Parsing)
+
+Triển khai thống nhất tại [`processing/human_parsing.py`](../processing/human_parsing.py) (`HumanParser`, `_FashnOnnxRunner`, `_SchpOnnxRunner`).
+
+Cho ảnh người đầu vào $I_p \in \{0,\dots,255\}^{H_p \times W_p \times 3}$ (RGB), backend FASHN Human Parser ONNX (SegFormer-B4, $K = 18$ lớp chuẩn thời trang: `background`, `face`, `hair`, `top`, `dress`, `skirt`, `pants`, `belt`, `bag`, `hat`, `scarf`, `glasses`, `arms`, `hands`, `legs`, `feet`, `torso`, `jewelry`) thực hiện:
+
+1. **Chuẩn hóa đầu vào** về $(H_{\text{in}}, W_{\text{in}}) = (576, 384)$ bằng nội suy LANCZOS:
+   $$\tilde{X}_{c, u, v} = \frac{I_p^{\text{resize}}(u, v, c)/255 - \mu_c}{\sigma_c}, \qquad \boldsymbol{\mu} = (0.485, 0.456, 0.406),\; \boldsymbol{\sigma} = (0.229, 0.224, 0.225)$$
+2. **Nội suy logits và gán nhãn rời rạc**: mạng xuất tensor logits $Z \in \mathbb{R}^{K \times 144 \times 96}$. Mỗi kênh $Z_k$ được phóng song tuyến lên $(576, 384)$ thành $\hat{Z}_k$, sau đó lấy nhãn:
+   $$L_{\text{net}}(u, v) = \arg\max_{k \in \{0,\dots,K-1\}} \hat{Z}_k(u, v) \in \{0, \dots, 17\}$$
+3. **Chiếu về hệ tọa độ gốc bằng Nearest-Neighbor**:
+   $$L_p(y, x) = \text{Resize}_{\text{NN}}\big(L_{\text{net}}, (W_p, H_p)\big)$$
+   *Ý nghĩa ký hiệu*: $L_p(y, x)$ là mã lớp nguyên tại pixel $(y, x)$; phép `cv2.INTER_NEAREST` đảm bảo tuyệt đối không sinh nhãn trung gian sai ngữ nghĩa giữa các lớp liền kề.
+4. **Mặt nạ lớp nhị phân & vùng trang phục cũ cần thay** (`HumanParsingResult.get_old_garment_mask`):
+   $$M_k(y, x) = \mathbb{1}[L_p(y, x) = k] \cdot 255$$
+   - Với `short_sleeve` / `long_sleeve`: $M_{\text{old}} = M_{\text{top}} \cup M_{\text{dress}}$.
+   - Với `dress`: $M_{\text{old}} = M_{\text{top}} \cup M_{\text{dress}} \cup \big((M_{\text{pants}} \cup M_{\text{skirt}} \cup M_{\text{belt}}) \cap R_{y < y_{\text{hem}}}\big)$ (phần quần sau váy bị váy che trực tiếp; không xóa nhầm ống quần bên dưới gấu váy ngắn).
+5. **Bộ nhớ đệm theo nội dung ảnh (`HumanParser._result_cache`)**: lưu cache LRU theo khóa `(SHA1(I_p), shape, backend)` để khi kéo thả điểm ở giao diện UI không chạy lại parser.
+
+### 8.2 Sửa lỗi che khuất vùng cổ, tóc và tay
+
+Triển khai tại [`processing/occlusion.py`](../processing/occlusion.py) (`build_occlusion_masks`, `_build_from_human_parsing`, `_build_heuristic_fallback`).
+
+- **Nguyên nhân lỗi ở baseline (Stage 0)**: ở phiên bản cũ, vòm tóc và hình thang cổ lấy giao với toàn bộ silhouette người (`person_fg`), dẫn đến bảo vệ nhầm 414 px cổ áo hồng cũ ngay bên trong mặt nạ áo mới (và 191 px tay áo), đục khuyết `effective_alpha`.
+- **Công thức mặt nạ bảo vệ V3**:
+  $$M_{\text{face}} = \big(M_{\text{face\_cls}} \cup M_{\text{glasses}} \cup M_{\text{hat}} \cup M_{\text{jewelry}}\big) \setminus M_{\text{old}}$$
+  $$M_{\text{hair\_neck}} = \big(M_{\text{hair}} \cup (M_{\text{torso\_skin}} \cap R_{\text{neck\_band}})\big) \setminus M_{\text{old}}$$
+  $$M_{\text{arm\_hand}} = \big(M_{\text{hands}} \cup (M_{\text{arms}} \cap R_{\text{torso\_interior}}) \cup M_{\text{lower\_forearm\_if\_short}}\big) \setminus M_{\text{old}}$$
+  $$m_{\text{occ}} = G_{\sigma} * \mathbb{1}\big[M_{\text{face}} \cup M_{\text{hair\_neck}} \cup M_{\text{arm\_hand}}\big], \qquad \sigma \le 1.5\text{ px}$$
+  *Ý nghĩa*: thành phần $\setminus M_{\text{old}}$ đảm bảo pixel áo cũ **không bao giờ** bị đưa vào lớp bảo vệ; tóc dài rủ qua ngực ($M_{\text{hair}}$) và tay khoanh/đan trước thân ($M_{\text{hands}} \cup (M_{\text{arms}} \cap R_{\text{torso\_interior}})$) được giữ sắc nét trên áo mới; cánh tay xuôi dọc thân khi mặc áo dài tay được phép để tay áo mới che tự nhiên trong khi bàn tay vẫn giữ nguyên.
+
+---
+
+## 9. Hệ tọa độ điểm đặc trưng, ánh xạ ngược, kéo thả đồng bộ và Contour Mesh Warp
+
+### 9.1 Bộ điểm ngữ nghĩa theo loại trang phục và hai Preset minh bạch
+
+Triển khai tại [`processing/landmark_matching.py`](../processing/landmark_matching.py) (`SCHEMAS`, `detect_garment_landmarks_v2`, `match_garment_to_body`):
+
+- **Schema điểm có ID ổn định, vùng cơ thể, cặp trái/phải và tương thích ngược 12 điểm cũ**:
+  - `short_sleeve` (**22 điểm**): 5 điểm đường cổ (`collar_left_peak`, `collar_left`, `collar_center`, `collar_right`, `collar_right_peak`), 2 đầu vai, 4 góc cửa tay (`cuff_outer_*`, `cuff_inner_*`), 2 nách thực, 4 sườn thân (`side_upper_*`, `waist_*`) và 5 điểm gấu (`hem_left`, `hem_mid_left`, `hem_center`, `hem_mid_right`, `hem_right`).
+  - `long_sleeve` (**26 điểm**): bổ sung 4 điểm khuỷu tay (`elbow_outer_*`, `elbow_inner_*`) và ánh xạ cửa tay xuống cổ tay theo trục `shoulder → elbow → wrist`.
+  - `dress` (**26 điểm**): bổ sung 4 điểm hông và giữa thân váy (`hip_*`, `skirt_mid_*`); khi gấu váy dự kiến vượt đáy ảnh ($y_{\text{hem}} > H_p - 4$), cờ `hem_clipped = True` phát cảnh báo rõ phần bị cắt thay vì kéo gấu váy về gấu áo phông cũ.
+- **Quy ước trái/phải thống nhất theo hệ tọa độ ảnh**: `*_left` luôn ứng với $x$ nhỏ hơn bên trái ảnh, `*_right` ứng với $x$ lớn hơn bên phải ảnh (`PoseResult.get_image_ordered_torso`), tránh lật ngang trên ảnh lật hoặc xoay nhẹ.
+- **Hai Preset rõ ràng**:
+  1. `match_old_garment` (*Khớp dáng áo cũ*): trích contour trực tiếp từ $M_{\text{old}}$ của human parsing và ổn định hóa bằng pose (`_compute_match_old_garment_body_points`).
+  2. `follow_product` (*Theo phom sản phẩm*): giữ tỉ lệ dài/rộng, chiều dài tay và độ xòe gấu của sản phẩm trên hệ trục trực chuẩn cơ thể $(\mathbf{u}_x, \mathbf{u}_y)$ từ MediaPipe Pose (`_compute_follow_product_body_points`).
+
+### 9.2 Hệ tọa độ chuẩn hóa, chuyển đổi Letterbox và tách $T_{\text{global}}$ / $\Delta_{\text{local}}$
+
+Triển khai tại [`ui/landmark_state.py`](../ui/landmark_state.py) (`compute_letterbox_rect`, `client_to_image_norm`, `LandmarkEditorState`) và [`processing/landmark_matching.py`](../processing/landmark_matching.py) (`apply_global_transform_point`, `invert_global_transform_point`).
+
+1. **Chuyển đổi tọa độ khung hiển thị có Letterbox, Zoom $z$ và Pan $(p_x, p_y)$**:
+   Cho ảnh kích thước $(W, H)$ nằm trong khung chứa $(C_w, C_h)$:
+   $$s_{\text{base}} = \min\!\left(\frac{C_w}{W},\; \frac{C_h}{H}\right), \qquad r_w = W s_{\text{base}} z,\quad r_h = H s_{\text{base}} z$$
+   $$r_x = \frac{C_w - r_w}{2} + p_x, \qquad r_y = \frac{C_h - r_h}{2} + p_y$$
+   Tọa độ chuẩn hóa $(u, v) \in [0, 1]^2$ và tọa độ pixel gốc $(x, y)$ từ con trỏ $(x_c, y_c)$:
+   $$u = \frac{x_c - r_x}{r_w}, \qquad v = \frac{y_c - r_y}{r_h}, \qquad (x, y) = (u W,\; v H)$$
+   Các điểm nằm trong vùng đệm letterbox ($u \notin [0,1]$ hoặc $v \notin [0,1]$) bị loại khi chọn hoặc kẹp biên khi kéo. Trên trình duyệt ([`ui/interactive_canvas.py`](../ui/interactive_canvas.py)), SVG dùng ma trận biến đổi gốc `svg.getScreenCTM().inverse()` cho phép quy đổi chính xác qua cả resize, cuộn trang và thu phóng trình duyệt.
+
+2. **Mô hình trạng thái tách biến đổi toàn lưới khỏi chỉnh từng điểm**:
+   Gọi $\mathbf{p}_k^{\text{auto}} = (x_k^0, y_k^0)$ là điểm tự động, $\Delta_k^{\text{local}} = (\delta_{x,k}, \delta_{y,k})$ là độ dời cục bộ của điểm $k$, $\mathbf{c} = (c_x, c_y)$ là tâm lưới, và các tham số toàn cục $\theta = (d_x, d_y, s_x, s_y, h_{\text{sh}}, h_{\text{hem}})$ với phần bù vùng $b_k(\theta) \in \{h_{\text{sh}}, h_{\text{hem}}, 0.55 h_{\text{hem}}, 0\}$:
+   $$\mathbf{p}_k^{\text{display}} = T_{\text{global}}\big(\mathbf{p}_k^{\text{auto}} + \Delta_k^{\text{local}}\big) = \begin{bmatrix} c_x + s_x\,(x_k^0 + \delta_{x,k} - c_x) + d_x \\ c_y + s_y\,(y_k^0 + \delta_{y,k} - c_y) + d_y + b_k(\theta) \end{bmatrix}$$
+   Khi người dùng kéo điểm $k$ tới vị trí hiển thị mới $\mathbf{p}_k^{\text{new}} = (x_k', y_k')$, độ dời cục bộ được cập nhật qua **ánh xạ ngược giải tích** $T_{\text{global}}^{-1}$ mà **không làm thay đổi bất kỳ slider toàn cục nào**:
+   $$\Delta_k^{\text{local}} = T_{\text{global}}^{-1}(\mathbf{p}_k^{\text{new}}) - \mathbf{p}_k^{\text{auto}} = \begin{bmatrix} c_x + \dfrac{x_k' - d_x - c_x}{s_x} - x_k^0 \\[8pt] c_y + \dfrac{y_k' - d_y - b_k(\theta) - c_y}{s_y} - y_k^0 \end{bmatrix}$$
+   Ngược lại, khi chỉnh $d_x$ thêm $+20\text{ px}$, mọi điểm (kể cả điểm vai đã kéo tay trước đó) đồng loạt dịch thêm đúng $+20\text{ px}$.
+
+### 9.3 Contour-Constrained Mesh Warp và kiểm định hợp lệ lưới
+
+Triển khai tại [`processing/geometric_transform.py`](../processing/geometric_transform.py) (`build_anatomical_mesh`, `warp_mesh`, `validate_warp_mesh`, `warp_tps`):
+
+- **Lưới tam giác topology cố định theo contour (`build_anatomical_mesh`, `warp_mesh`)**: dựng tập tam giác cố định $\mathcal{T} = \{(i, j, k)\}$ có cạnh trùng khớp đường viền cổ, vai, cửa tay, nách, sườn, eo/hông và gấu áo, bổ sung các đỉnh trục giữa nội suy tuyến tính. Với mỗi tam giác $\Delta_m \in \mathcal{T}$, tính ma trận affine ngược $\mathbf{M}_m^{-1}: \mathbf{t} \mapsto \mathbf{s}$ ghi vào bản đồ tọa độ duy nhất $(\text{map}_x, \text{map}_y)$ rồi gọi một lượt `cv2.remap` đồng bộ (`INTER_LINEAR` cho RGB/alpha, `INTER_NEAREST` cho mask nhị phân). Nhờ đó, chỉnh cửa tay trái chỉ tác động tới 2 tam giác tay trái (`0 px` sang nửa phải), chỉnh gấu không làm lệch cổ (`0 px` trên nách).
+- **Kiểm tra suy biến và lật lưới (`validate_warp_mesh`)**:
+  - Diện tích có dấu của tam giác nguồn và đích:
+    $$A_{\text{signed}}(\mathbf{p}_0, \mathbf{p}_1, \mathbf{p}_2) = (x_1 - x_0)(y_2 - y_0) - (y_1 - y_0)(x_2 - x_0)$$
+    Tam giác bị **đảo hướng (flip)** khi $A_{\text{signed}}^{\text{src}} \cdot A_{\text{signed}}^{\text{dst}} < 0$; **suy biến** khi $|A_{\text{signed}}^{\text{dst}}| < 2.0$.
+  - Kiểm tra **tự cắt cạnh biên** bằng phép thử giao hai đoạn thẳng định hướng (`_segments_intersect`), **điểm trùng** ($\|\mathbf{t}_i - \mathbf{t}_j\|_2 < 2\text{ px}$), và **tỉ lệ kéo giãn cục bộ chuẩn hóa** $\max \frac{\|\mathbf{t}_u - \mathbf{t}_v\|_2}{\|\mathbf{s}_u - \mathbf{s}_v\|_2 \cdot s_{\text{global}}} \le 6.5$.
+  - Trên **TPS (`warp_tps`)**, kiểm tra thêm định thức Jacobian trên lưới đánh giá:
+    $$\det J(x, y) = \frac{\partial u}{\partial x}\frac{\partial v}{\partial y} - \frac{\partial u}{\partial y}\frac{\partial v}{\partial x} \le 0$$
+    để đo tỉ lệ gập trường biến dạng (`tps_fold_ratio`). Khi lưới không hợp lệ, UI giữ preview hợp lệ gần nhất và tô đỏ đúng các điểm gây lỗi (`bad_point_names`).
+
+---
+
+## 10. Phân rã 4 vùng và khôi phục trang phục cũ còn lộ
+
+Triển khai tại [`processing/restore.py`](../processing/restore.py) (`compute_restore_regions`, `OldGarmentRestorer`) và [`processing/pipeline.py`](../processing/pipeline.py).
+
+1. **Bốn vùng tường minh và tách biệt lỗi che khuất**:
+   - $M_{\text{old\_to\_replace}}$: vùng trang phục cũ cần thay (theo `garment_type` từ human parsing).
+   - $M_{\text{new\_coverage}} = \mathbb{1}[M_{\text{warp}} > 127 \;\land\; \alpha_{\text{no\_occ}} \ge 0.85]$: vùng phủ tin cậy của áo mới.
+   - $M_{\text{protect}}$: vùng danh tính & tiền cảnh cần bảo vệ (`face`, `hair`, `hands`, `crossing_arms`, phụ kiện).
+   - **Vùng phục hồi**:
+     $$M_{\text{restore}} = \text{Dilate}_3\!\big(M_{\text{old\_to\_replace}} \;\land\; \neg M_{\text{new\_coverage}} \;\land\; \neg M_{\text{protect}}\big) \;\land\; M_{\text{ROI}}$$
+     trong đó $M_{\text{ROI}} = \text{Dilate}_5(M_{\text{old\_to\_replace}}) \;\land\; \neg M_{\text{protect}}$ giới hạn chặt phạm vi sửa.
+   - **Đo riêng lỗi lộ qua che khuất** (tránh dùng inpainting che lỗi thứ tự ghép lớp):
+     $$M_{\text{occlusion\_leaked}} = M_{\text{old\_to\_replace}} \;\land\; M_{\text{new\_coverage}} \;\land\; \mathbb{1}[m_{\text{occ}} > 0.2]$$
+
+2. **Loại trừ nguồn màu áo cũ & hai cơ chế phục hồi**:
+   - Khi chạy inpainting trên vùng crop chứa ngữ cảnh xung quanh $M_{\text{restore}}$, mặt nạ lỗ hổng loại bỏ toàn bộ $\text{Dilate}(M_{\text{old\_to\_replace}}) \setminus M_{\text{protect\_crisp}}$ (`_build_inpaint_hole_mask`) để thuật toán không lấy mẫu màu áo cũ (hồng/đen) tô ngược vào khe cổ hay mép tay áo.
+   - **OpenCV Context-Aware Telea + Collar-Skin + Pose-Guided Arm DIP (mặc định, ~170–240 ms CPU)**: phục hồi nhanh khe hở cổ/vai/sườn, cân chỉnh sắc độ da cổ từ $M_{\text{torso\_skin}}$ (`_refine_collar_skin_in_restore`), và với ca áo dài tay → áo ngắn tay nơi da cánh tay vốn bị che kín, ước lượng hình trụ da tay dọc đoạn `shoulder → elbow → wrist` theo phân bố màu da CIELAB thực của người (`_synthesize_arm_skin_in_restore`, ghi rõ là vùng da ước lượng).
+   - **LaMa FP32 ONNX (tùy chọn, Apache-2.0)**: chạy trên crop ngữ cảnh $512 \times 512$ rồi ghép chặt trong $M_{\text{restore}}$.
+   - **Thứ tự ghép và bảo toàn tuyệt đối ngoài ROI**: ghép áo đã warp & hài hòa sáng lên ảnh nền đã phục hồi $I_p^{\text{restored}}$ bằng $\alpha_{\text{eff}} = \alpha_{\text{base}}(1 - m_{\text{occ}})$, sau đó khóa cứng toàn bộ pixel ngoài $M_{\text{edit\_ROI}}$ về đúng $I_p$ gốc ($\text{MAE}_{\text{outside\_ROI}} = 0.0000$).
+
+---
+
+## 11. Các chỉ số đầu ra thử đồ cuối, tham khảo FitDiT và giới hạn từng backend
+
+### 11.1 Các chỉ số định lượng đầu ra cuối ([`evaluation/stage6_ablation.py`](../evaluation/stage6_ablation.py))
+
+1. **Tỉ lệ trang phục cũ còn lộ**:
+   $$R_{\text{exposed}} = \frac{|M_{\text{old\_to\_replace}} \cap \{\alpha_{\text{eff}} < 0.5\}|}{|M_{\text{old\_to\_replace}}|}$$
+2. **Sai lệch vị trí cổ / vai / gấu** theo tập điểm tham chiếu $\mathbf{r}_k$ từ contour áo cũ:
+   $$E_{\text{lm}}(G) = \frac{1}{|G|} \sum_{k \in G} \|\mathbf{t}_k - \mathbf{r}_k\|_2$$
+3. **Độ lệch màu vải trong lõi áo** ($\Delta E_{76}$ trong không gian CIELAB giữa áo sau warp gốc và ảnh kết quả) và **SSIM vùng họa tiết/logo** trong lõi $\alpha_{\text{eff}} \ge 0.95$.
+4. **Mức rò rỉ trên vùng bảo vệ** ($\bar{\alpha}_{\text{face}}, \bar{\alpha}_{\text{hair}}, \bar{\alpha}_{\text{hands}}$, lý tưởng $= 0$) và **sai lệch ngoài ROI**:
+   $$\text{MAE}_{\text{outside}} = \frac{1}{|\Omega_{\text{out}}|} \sum_{(y,x) \in \Omega_{\text{out}}} \frac{1}{3}\|I_{\text{out}}(y,x) - I_p(y,x)\|_1$$
+
+### 11.2 Tách bạch phần tham khảo FitDiT, phần tự triển khai và giới hạn từng backend
+
+| Thành phần | Nguồn / Giấy phép | Vai trò trong repo | Giới hạn đã xác minh |
+|---|---|---|---|
+| **FitDiT** (`BoyuanJiang/FitDiT`) | Tham khảo thiết kế (**CC BY-NC-SA 4.0**, phi thương mại) | Tham khảo phân nhánh áo trên / thân dưới / váy liền (`src/utils_mask.py`) và kiến trúc tách human parsing khỏi warp | **Không nhập** mã nguồn, CLIP hay SD3 MMDiT vào app mặc định; Frequency Distance Loss chỉ phù hợp mô hình sinh ảnh, không gắn vào Mini U-Net |
+| **Mini U-Net B + Guided Filter + Morphology + Landmarks + TPS/Mesh + OpenCV DIP** | Tự triển khai trong repo | Pipeline chính chạy thuần **Windows CPU** (`~494 ms` không parser, `0` PyTorch) | Giới hạn hình học 2D không tự sinh nếp nhăn 3D mới; da tay bị che hoàn toàn ở ca dài tay → ngắn tay chỉ là ước lượng hình học |
+| **MediaPipe Pose** (`0.10.21`) | Apache-2.0 | Khung xương 33 điểm + độ sâu $z$ (`~38 ms` CPU, 12/12 mẫu đạt) | Suy giảm khi tư thế xoay nghiêng quá mạnh ($>45^\circ$) hoặc bị cắt khung dưới gối |
+| **FASHN Human Parser ONNX** (`fashn-ai/fashn-human-parser` → `faisal-shohag/fashn-human-parser-onnx`) | **NVIDIA SegFormer Source Code License** (nghiên cứu / phi thương mại) | Tùy chọn tự nhận (`63.7 MB`, 18 lớp, `~1.0 s` lần đầu, `0 ms` khi cache) | Tốn thêm `~1.0 s` lần chạy đầu tiên mỗi ảnh người và `~1 GB` RAM đỉnh khi nạp ONNX |
+| **LaMa FP32 ONNX** (`Carve/LaMa-ONNX`) | **Apache-2.0** | Tùy chọn khôi phục vùng hở lớn (`198.4 MB`, `~2.6–6.1 s` CPU) | Chậm hơn OpenCV DIP `13–35×` trên CPU và có thể xóa mất cánh tay nếu không kết hợp ước lượng da tay theo pose |
+| **CatVTON / FASHN VTON v1.5 (Bước E sinh ảnh)** | CatVTON: **CC BY-NC-SA 4.0**; FASHN VTON v1.5: **Apache-2.0** | Đối chứng sinh ảnh tùy chọn ngoài luồng mặc định | Đòi hỏi môi trường PyTorch CUDA + Diffusers riêng và tải checkpoint nhiều GB (~4–8 GB); không bám chính xác từng node kéo tay |

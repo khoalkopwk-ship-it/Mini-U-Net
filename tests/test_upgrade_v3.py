@@ -32,7 +32,6 @@ from processing.preprocessing import (
 )
 from processing.segmentation import GarmentSegmenter
 from training.augmentation import GarmentTrainAugmentor
-from training.losses import CombinedSegmentationLoss
 
 
 def _make_rgba_garment(h: int = 240, w: int = 200) -> np.ndarray:
@@ -179,7 +178,8 @@ def test_boundary_iou_semantics_and_empty_masks():
 
 
 def test_v3_near_color_augmentation_and_single_sigmoid_loss():
-    import torch
+    torch = pytest.importorskip("torch")
+    from training.losses import CombinedSegmentationLoss
 
     img = np.full((256, 256, 3), 245, dtype=np.uint8)
     mask = np.zeros((256, 256), dtype=np.uint8)

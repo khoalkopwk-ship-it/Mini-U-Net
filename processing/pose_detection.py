@@ -33,6 +33,8 @@ class PoseResult:
     detected: bool = True
     elapsed_ms: float = 0.0
     note: str = ""
+    depths: Dict[str, float] = field(default_factory=dict)  # Relative z (smaller = closer to camera)
+    backend: str = "mediapipe"
 
     def get(self, name: str) -> Optional[Tuple[float, float]]:
         return self.landmarks.get(name)
@@ -52,19 +54,27 @@ class PoseResult:
         re = self.landmarks["right_elbow"]
         lw = self.landmarks["left_wrist"]
         rw = self.landmarks["right_wrist"]
+        lk = self.landmarks.get("left_knee")
+        rk = self.landmarks.get("right_knee")
+        la = self.landmarks.get("left_ankle")
+        ra = self.landmarks.get("right_ankle")
 
         if rs[0] <= ls[0]:
             img_left_shoulder, img_right_shoulder = rs, ls
             img_left_hip, img_right_hip = rh, lh
             img_left_elbow, img_right_elbow = re, le
             img_left_wrist, img_right_wrist = rw, lw
+            img_left_knee, img_right_knee = rk, lk
+            img_left_ankle, img_right_ankle = ra, la
         else:
             img_left_shoulder, img_right_shoulder = ls, rs
             img_left_hip, img_right_hip = lh, rh
             img_left_elbow, img_right_elbow = le, re
             img_left_wrist, img_right_wrist = lw, rw
+            img_left_knee, img_right_knee = lk, rk
+            img_left_ankle, img_right_ankle = la, ra
 
-        return {
+        out = {
             "shoulder_left": img_left_shoulder,
             "shoulder_right": img_right_shoulder,
             "hip_left": img_left_hip,
@@ -74,6 +84,13 @@ class PoseResult:
             "wrist_left": img_left_wrist,
             "wrist_right": img_right_wrist,
         }
+        if img_left_knee is not None and img_right_knee is not None:
+            out["knee_left"] = img_left_knee
+            out["knee_right"] = img_right_knee
+        if img_left_ankle is not None and img_right_ankle is not None:
+            out["ankle_left"] = img_left_ankle
+            out["ankle_right"] = img_right_ankle
+        return out
 
 
 # MediaPipe BlazePose 33-landmark indices
@@ -97,6 +114,10 @@ _MP_INDICES: Dict[str, int] = {
     "right_index": 20,
     "left_hip": 23,
     "right_hip": 24,
+    "left_knee": 25,
+    "right_knee": 26,
+    "left_ankle": 27,
+    "right_ankle": 28,
 }
 
 
@@ -154,6 +175,10 @@ class PoseDetector:
             "left_index": (w * 0.73, h * 0.69),
             "right_hip": (w * 0.36, h * 0.68),
             "left_hip": (w * 0.64, h * 0.68),
+            "right_knee": (w * 0.37, h * 0.88),
+            "left_knee": (w * 0.63, h * 0.88),
+            "right_ankle": (w * 0.38, h * 0.98),
+            "left_ankle": (w * 0.62, h * 0.98),
         }
         vis = {k: 0.0 for k in landmarks}
         return PoseResult(
@@ -183,12 +208,14 @@ class PoseDetector:
         lm_list = results.pose_landmarks.landmark
         landmarks: Dict[str, Tuple[float, float]] = {}
         visibility: Dict[str, float] = {}
+        depths: Dict[str, float] = {}
         for name, idx in _MP_INDICES.items():
             lm = lm_list[idx]
             x = float(np.clip(lm.x * w, 0.0, w - 1.0))
             y = float(np.clip(lm.y * h, 0.0, h - 1.0))
             landmarks[name] = (x, y)
             visibility[name] = float(lm.visibility)
+            depths[name] = float(lm.z)
 
         # Estimate hips if upper-body portrait crops out hips (low visibility)
         ls = np.array(landmarks["left_shoulder"])
@@ -226,6 +253,8 @@ class PoseDetector:
             detected=True,
             elapsed_ms=elapsed_ms,
             note="MediaPipe Pose detected successfully.",
+            depths=depths,
+            backend="mediapipe",
         )
 
 
