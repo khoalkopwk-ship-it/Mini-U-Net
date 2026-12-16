@@ -1,19 +1,24 @@
 """End-to-end Lightweight Virtual Try-On V3 inference pipeline.
 
-Dual-branch architecture (Section 4):
+Dual-branch architecture:
   Garment branch:
-    Preprocessing -> Garment Segmentation (Mini U-Net ONNX or Classical DIP)
-                  -> Garment Mask -> Morphology -> Garment Landmarks
+    Preprocessing (with RGBA / palette-PNG alpha preservation)
+      -> Garment Segmentation (Auto-Alpha / Mini U-Net ONNX / Classical DIP)
+      -> Optional Guided Filter (on probability map in garment RGB coordinates)
+      -> Thresholding & Morphology (separate binary mask vs preserved soft alpha)
+      -> Semi-transparent edge fringe decontamination (when alpha present)
+      -> 12 Semantic Garment Landmarks
 
   Person branch:
     Preprocessing -> MediaPipe Pose -> Body Landmarks -> Occlusion Mask
 
   Fusion branch:
-    Landmark Matching -> Geometric Warping (Affine / Perspective / Piecewise / TPS)
-                      -> Color Correction (LAB / Histogram)
-                      -> Alpha / Poisson Blending -> Postprocessing -> Output Image
+    Landmark Matching (+ Manual Override & degenerate guards)
+      -> Synchronized Geometric Warping (Affine / Perspective / Piecewise / TPS)
+      -> Illumination Harmonization (CIELAB + Controlled Histogram Matching)
+      -> Opaque-Core Alpha / Optional Poisson Blending -> Output Image
 
-This module imports ZERO PyTorch code in its default ONNX CPU path.
+Zero PyTorch imports in the default ONNX CPU path.
 """
 
 from __future__ import annotations
@@ -27,17 +32,18 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from config import MorphologyConfig, ProcessingConfig
+from config import ProcessingConfig
 from processing.blending import blend_garment_onto_person, make_before_after_comparison
 from processing.color_correction import correct_garment_color
 from processing.geometric_transform import warp_garment
+from processing.guided_filter import refine_prob_with_guided_filter
 from processing.landmark_matching import (
     ManualAdjustments,
     MatchedLandmarks,
     draw_landmarks_overlay,
     match_garment_to_body,
 )
-from processing.morphology import refine_garment_mask
+from processing.morphology import feather_mask_boundary, refine_garment_mask
 from processing.occlusion import (
     OcclusionMasks,
     build_occlusion_masks,
@@ -45,11 +51,13 @@ from processing.occlusion import (
 )
 from processing.pose_detection import PoseDetector, PoseResult, draw_pose_landmarks
 from processing.preprocessing import (
+    InputValidationError,
+    decontaminate_alpha_fringe,
     load_image_rgb,
     load_image_with_alpha,
     resize_max_dim,
 )
-from processing.segmentation import GarmentSegmenter, SegmentationResult
+from processing.segmentation import GarmentSegmenter, SegmentationResult, segment_grabcut
 
 
 @dataclass
@@ -93,17 +101,20 @@ class VirtualTryOnPipeline:
         config: Optional[ProcessingConfig] = None,
         adjustments: Optional[ManualAdjustments] = None,
     ) -> TryOnOutput:
-        """Execute full dual-branch virtual try-on pipeline."""
+        """Execute full dual-branch virtual try-on pipeline with input & mask guards."""
         cfg = config or self.config
         timings: Dict[str, float] = {}
+        extra_notes = []
         t_start = time.perf_counter()
 
         # ---------------------------------------------------------------------
-        # 1. Preprocessing (Person & Garment)
+        # 1. Validated Preprocessing (Person & Garment + PNG Alpha Preservation)
         # ---------------------------------------------------------------------
         t0 = time.perf_counter()
-        person_raw = load_image_rgb(person_source)
-        garment_raw, garment_alpha_ch = load_image_with_alpha(garment_source)
+        person_raw = load_image_rgb(person_source, label="Ảnh người")
+        garment_raw, garment_alpha_ch = load_image_with_alpha(
+            garment_source, label="Ảnh trang phục"
+        )
 
         person_rgb = resize_max_dim(person_raw, max_dim=cfg.max_image_dim)
         garment_rgb = resize_max_dim(garment_raw, max_dim=cfg.max_image_dim)
@@ -116,7 +127,7 @@ class VirtualTryOnPipeline:
         timings["preprocessing"] = (time.perf_counter() - t0) * 1000.0
 
         # ---------------------------------------------------------------------
-        # 2. Garment Branch: Segmentation -> Morphology
+        # 2. Garment Branch: Segmentation -> Optional Guided Filter -> Morphology
         # ---------------------------------------------------------------------
         seg_res = self.segmenter.segment(
             garment_rgb,
@@ -126,14 +137,69 @@ class VirtualTryOnPipeline:
         )
         timings["segmentation"] = seg_res.elapsed_ms
 
-        t0 = time.perf_counter()
-        if cfg.use_morphology:
-            refined_mask, soft_alpha, _ = refine_garment_mask(
-                seg_res.prob_map, config=cfg.morphology
+        prob_for_post = seg_res.prob_map
+        # Guided Filter sits strictly BEFORE thresholding & Morphology (skip if from clean PNG alpha)
+        if cfg.enable_guided_filter and not seg_res.from_alpha_channel:
+            prob_for_post, gf_ms = refine_prob_with_guided_filter(
+                garment_rgb,
+                prob_for_post,
+                radius=cfg.guided_filter_radius,
+                eps=cfg.guided_filter_eps,
+                use_color_guide=cfg.guided_filter_color,
             )
+            timings["guided_filter"] = gf_ms
         else:
-            refined_mask = seg_res.binary_mask.copy()
-            soft_alpha = (refined_mask > 127).astype(np.float32)
+            timings["guided_filter"] = 0.0
+
+        t0 = time.perf_counter()
+        if seg_res.from_alpha_channel and seg_res.soft_alpha is not None:
+            # Keep binary mask (for morphology/landmarks) strictly separate from PNG soft alpha
+            if cfg.use_morphology:
+                refined_mask, _, _ = refine_garment_mask(prob_for_post, config=cfg.morphology)
+            else:
+                refined_mask = seg_res.binary_mask.copy()
+            # Preserve smooth PNG anti-aliased edge while zeroing pixels removed by morphology
+            dilated_bin = cv2.dilate(
+                refined_mask,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
+                iterations=1,
+            )
+            soft_alpha = np.where(dilated_bin > 127, seg_res.soft_alpha, 0.0).astype(np.float32)
+            # Decontaminate semi-transparent RGB border fringe before warping!
+            garment_for_warp = decontaminate_alpha_fringe(garment_rgb, soft_alpha)
+        else:
+            if cfg.use_morphology:
+                refined_mask, soft_alpha, _ = refine_garment_mask(
+                    prob_for_post, config=cfg.morphology
+                )
+            else:
+                refined_mask = (
+                    ((prob_for_post >= cfg.morphology.prob_threshold).astype(np.uint8)) * 255
+                )
+                soft_alpha = feather_mask_boundary(refined_mask, sigma=cfg.morphology.feather_sigma)
+            garment_for_warp = garment_rgb
+
+        # Empty-mask recovery guard: if segmentation produced an empty mask, fall back safely
+        min_fg_px = max(32, int(refined_mask.size * 0.002))
+        if int((refined_mask > 127).sum()) < min_fg_px:
+            if int((seg_res.binary_mask > 127).sum()) >= min_fg_px:
+                refined_mask = seg_res.binary_mask.copy()
+                soft_alpha = feather_mask_boundary(refined_mask, sigma=cfg.morphology.feather_sigma)
+                extra_notes.append("Mask sau hậu xử lý quá nhỏ; khôi phục mask thô.")
+            else:
+                fb = segment_grabcut(garment_rgb)
+                if int((fb.binary_mask > 127).sum()) >= min_fg_px:
+                    refined_mask, soft_alpha, _ = refine_garment_mask(
+                        fb.prob_map, config=cfg.morphology
+                    )
+                    extra_notes.append(
+                        "Không phát hiện được vùng áo với phương pháp đã chọn; tự động dự phòng bằng GrabCut."
+                    )
+                else:
+                    raise InputValidationError(
+                        "Không tìm thấy vùng áo hợp lệ trong ảnh trang phục (mask rỗng). "
+                        "Hãy thử giảm ngưỡng xác suất hoặc chuyển phương pháp phân đoạn sang GrabCut/Otsu."
+                    )
         timings["morphology"] = (time.perf_counter() - t0) * 1000.0
 
         # ---------------------------------------------------------------------
@@ -163,7 +229,7 @@ class VirtualTryOnPipeline:
         # 4. Geometric Warping (Synchronized RGB + Binary Mask + Soft Alpha)
         # ---------------------------------------------------------------------
         warp_res = warp_garment(
-            garment_rgb,
+            garment_for_warp,
             refined_mask,
             soft_alpha,
             matched,
@@ -213,7 +279,6 @@ class VirtualTryOnPipeline:
         body_lm_vis = draw_landmarks_overlay(
             pose_vis, matched.body_dict, title="Target Body Landmarks"
         )
-        # Display warped garment on neutral light-gray canvas for clear inspection
         warped_preview = np.where(
             warp_res.warped_mask[:, :, None] > 127,
             corrected_garment,
@@ -222,7 +287,7 @@ class VirtualTryOnPipeline:
         comparison_rgb = make_before_after_comparison(person_rgb, result_rgb)
 
         notes = " | ".join(
-            part for part in (seg_res.note, pose.note) if part
+            part for part in (seg_res.note, pose.note, *extra_notes) if part
         )
 
         return TryOnOutput(

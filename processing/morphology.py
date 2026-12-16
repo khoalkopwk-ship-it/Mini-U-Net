@@ -1,14 +1,14 @@
 """Morphological post-processing and boundary refinement for garment masks.
 
-Implements classical Digital Image Processing operations:
-- Probability thresholding
-- Erosion & Dilation (elliptical structuring elements)
-- Morphological Opening (removes external speckles/noise)
-- Morphological Closing (bridges narrow gaps and smooths contour dents)
-- Hole filling (prevents bright prints/logos inside a garment from turning into holes)
-- Connected Components analysis (removes stray islands)
-- Outer-band Gaussian feathering (softens only the perimeter while keeping
-  the garment interior 100% opaque so original clothes never bleed through)
+Implements classical Digital Image Processing operations in explicit order:
+1. Probability thresholding -> binary mask {0, 255}
+2. Morphological Opening (elliptical kernel — removes isolated speckles)
+3. Morphological Closing (elliptical kernel — seals small contour notches)
+4. Optional fine Erosion / Dilation
+5. Connected Components filtering (keeps primary garment, removes stray islands)
+6. Area-bounded Hole Filling (fills small interior print/logo dropouts WITHOUT
+   filling legitimate large openings such as deep collars, sleeve loops, or cutouts!)
+7. Outer-band Gaussian Feathering (preserves strictly opaque core alpha = 1.0)
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def apply_dilation(mask: np.ndarray, kernel_size: int = 3, iterations: int = 1) 
     return cv2.dilate(mask, kernel, iterations=iterations)
 
 
-def apply_opening(mask: np.ndarray, kernel_size: int = 5) -> np.ndarray:
+def apply_opening(mask: np.ndarray, kernel_size: int = 3) -> np.ndarray:
     """Erosion followed by Dilation: removes small isolated foreground specks."""
     if kernel_size <= 1:
         return mask.copy()
@@ -61,7 +61,7 @@ def apply_opening(mask: np.ndarray, kernel_size: int = 5) -> np.ndarray:
     return cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
 
 
-def apply_closing(mask: np.ndarray, kernel_size: int = 7) -> np.ndarray:
+def apply_closing(mask: np.ndarray, kernel_size: int = 5) -> np.ndarray:
     """Dilation followed by Erosion: closes small interior gaps and contour notches."""
     if kernel_size <= 1:
         return mask.copy()
@@ -69,30 +69,54 @@ def apply_closing(mask: np.ndarray, kernel_size: int = 7) -> np.ndarray:
     return cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
 
 
-def fill_mask_holes(mask: np.ndarray) -> np.ndarray:
-    """Fill enclosed background holes inside the garment mask via border flood-fill."""
+def fill_mask_holes(
+    mask: np.ndarray,
+    max_hole_area_ratio: float = 1.0,
+) -> np.ndarray:
+    """Fill enclosed background holes inside the garment mask via border flood-fill.
+
+    When `max_hole_area_ratio < 1.0`, only enclosed holes whose area is <=
+    `max_hole_area_ratio * total_image_area` are filled — protecting valid large
+    gaps (e.g., arms-akimbo sleeve loops or large decorative cutouts) from being
+    incorrectly sealed!
+    """
     binary = ((mask > 127).astype(np.uint8)) * 255
+    if binary.max() == 0:
+        return binary
+
     h, w = binary.shape[:2]
-    # Pad by 1 pixel so border-touching garments still allow external flood-fill
     padded = np.zeros((h + 2, w + 2), dtype=np.uint8)
     padded[1:-1, 1:-1] = binary
     flood = padded.copy()
     ff_mask = np.zeros((h + 4, w + 4), dtype=np.uint8)
     cv2.floodFill(flood, ff_mask, (0, 0), 255)
     holes = cv2.bitwise_not(flood)[1:-1, 1:-1]
-    return cv2.bitwise_or(binary, holes)
+
+    if holes.max() == 0:
+        return binary
+
+    if max_hole_area_ratio >= 1.0:
+        return cv2.bitwise_or(binary, holes)
+
+    # Filter individual enclosed holes by area so large valid gaps stay open
+    max_hole_px = max(16, int(round(h * w * float(max_hole_area_ratio))))
+    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(
+        (holes > 127).astype(np.uint8), connectivity=8
+    )
+    filtered_holes = np.zeros_like(binary)
+    for idx in range(1, num_labels):
+        if int(stats[idx, cv2.CC_STAT_AREA]) <= max_hole_px:
+            filtered_holes[labels == idx] = 255
+
+    return cv2.bitwise_or(binary, filtered_holes)
 
 
 def filter_connected_components(
     mask: np.ndarray,
-    min_area_ratio: float = 0.02,
+    min_area_ratio: float = 0.015,
     keep_largest_only: bool = True,
 ) -> Tuple[np.ndarray, int]:
-    """Filter disconnected foreground islands using 8-connected component labeling.
-
-    Returns:
-        (cleaned_mask_uint8, num_components_before)
-    """
+    """Filter disconnected foreground islands using 8-connected component labeling."""
     binary = (mask > 127).astype(np.uint8)
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
     if num_labels <= 1:
@@ -119,31 +143,30 @@ def filter_connected_components(
 
 def feather_mask_boundary(
     binary_mask: np.ndarray,
-    sigma: float = 2.0,
+    sigma: float = 1.8,
 ) -> np.ndarray:
     """Create a soft alpha matte [0, 1] with Gaussian feathering ONLY along the border.
 
-    Crucial design property:
-    The interior core of the garment remains strictly 1.0 (completely opaque)
-    so the person's original shirt never leaks through, while a narrow boundary
-    band transitions smoothly to 0.0 to eliminate jagged aliasing edges.
+    The interior core stays strictly 1.0 (completely opaque) so original clothes
+    never bleed through.
     """
-    binary = ((binary_mask > 127).astype(np.float32))
+    binary = (binary_mask > 127).astype(np.float32)
     if sigma <= 0.1 or binary.max() == 0.0:
         return binary
 
     ksize = max(3, int(round(sigma * 4)) | 1)
     blurred = cv2.GaussianBlur(binary, (ksize, ksize), sigmaX=sigma)
 
-    # Erode binary mask slightly to lock the interior core at alpha = 1.0
     erode_k = max(3, int(round(sigma * 2)) | 1)
-    core = cv2.erode(
-        (binary * 255).astype(np.uint8),
-        _make_ellipse_kernel(erode_k),
-        iterations=1,
-    ).astype(np.float32) / 255.0
+    core = (
+        cv2.erode(
+            (binary * 255).astype(np.uint8),
+            _make_ellipse_kernel(erode_k),
+            iterations=1,
+        ).astype(np.float32)
+        / 255.0
+    )
 
-    # Keep blurred ramp outside core, force core strictly to 1.0, and clip to mask
     soft_alpha = np.maximum(blurred * binary, core)
     return np.clip(soft_alpha, 0.0, 1.0).astype(np.float32)
 
@@ -152,27 +175,29 @@ def refine_garment_mask(
     prob_or_mask: np.ndarray,
     config: MorphologyConfig | None = None,
 ) -> Tuple[np.ndarray, np.ndarray, Dict[str, float]]:
-    """Full morphological post-processing pipeline on a predicted mask.
+    """Full morphological post-processing pipeline on a predicted mask/prob map.
 
-    Steps:
-        1. Probability thresholding
-        2. Opening (remove isolated background speckles)
-        3. Closing (bridge small contour breaks)
-        4. Optional fine Erosion / Dilation
-        5. Connected Components filtering
-        6. Interior hole filling
-        7. Boundary-only Gaussian feathering
-
-    Returns:
-        binary_mask: uint8 {0, 255}
-        soft_alpha:  float32 [0.0, 1.0]
-        stats:       diagnostic dictionary (area ratio, components removed, etc.)
+    Order:
+        Threshold -> Opening -> Closing -> Optional Erode/Dilate
+        -> Connected Components -> Bounded Hole Filling -> Boundary Feathering
     """
     cfg = config or MorphologyConfig()
     raw_bin = threshold_probability_map(prob_or_mask, threshold=cfg.prob_threshold)
     raw_area = int((raw_bin > 127).sum())
 
+    if raw_area == 0:
+        empty = np.zeros_like(raw_bin)
+        return empty, empty.astype(np.float32), {
+            "raw_area_ratio": 0.0,
+            "refined_area_ratio": 0.0,
+            "components_before_filter": 0.0,
+        }
+
     mask = apply_opening(raw_bin, cfg.open_kernel_size)
+    # Guard: if aggressive opening wiped out a tiny garment, keep raw_bin
+    if int((mask > 127).sum()) < max(16, int(raw_area * 0.1)):
+        mask = raw_bin.copy()
+
     mask = apply_closing(mask, cfg.close_kernel_size)
 
     if cfg.erode_iterations > 0:
@@ -187,7 +212,7 @@ def refine_garment_mask(
     )
 
     if cfg.fill_holes:
-        mask = fill_mask_holes(mask)
+        mask = fill_mask_holes(mask, max_hole_area_ratio=cfg.max_hole_area_ratio)
 
     soft_alpha = feather_mask_boundary(mask, sigma=cfg.feather_sigma)
     refined_area = int((mask > 127).sum())

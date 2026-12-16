@@ -19,8 +19,11 @@ ROOT_DIR: Path = Path(__file__).resolve().parent
 DATASET_DIR: Path = ROOT_DIR / "dataset"
 SAMPLES_DIR: Path = DATASET_DIR / "samples"
 CHECKPOINT_DIR: Path = ROOT_DIR / "checkpoints"
+UPGRADE_CHECKPOINT_DIR: Path = CHECKPOINT_DIR / "upgrade_v3"
 OUTPUT_DIR: Path = ROOT_DIR / "outputs"
+UPGRADE_OUTPUT_DIR: Path = OUTPUT_DIR / "upgrade_v3"
 NOTEBOOKS_DIR: Path = ROOT_DIR / "notebooks"
+DOCS_DIR: Path = ROOT_DIR / "docs"
 
 
 def ensure_directories() -> None:
@@ -29,10 +32,14 @@ def ensure_directories() -> None:
         DATASET_DIR,
         SAMPLES_DIR,
         CHECKPOINT_DIR,
+        UPGRADE_CHECKPOINT_DIR,
         OUTPUT_DIR,
         OUTPUT_DIR / "figures",
         OUTPUT_DIR / "benchmarks",
         OUTPUT_DIR / "tryon_results",
+        UPGRADE_OUTPUT_DIR,
+        UPGRADE_OUTPUT_DIR / "figures",
+        DOCS_DIR,
     ):
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -42,7 +49,7 @@ def ensure_directories() -> None:
 # =============================================================================
 @dataclass(frozen=True)
 class ModelConfig:
-    """Mini U-Net architecture configuration (< 1M parameters)."""
+    """Mini U-Net architecture configuration (< 1M parameters; exact 450,593 bilinear)."""
 
     in_channels: int = 3
     out_channels: int = 1
@@ -55,18 +62,18 @@ class ModelConfig:
 
 @dataclass(frozen=True)
 class TrainConfig:
-    """Default training hyperparameters (starting point; tune on validation)."""
+    """Default training hyperparameters (CPU-friendly batch_size=4 for fine-tuning)."""
 
     seed: int = 42
     image_size: int = 256
-    batch_size: int = 8
-    epochs: int = 35
-    learning_rate: float = 1e-3
+    batch_size: int = 4
+    epochs: int = 25
+    learning_rate: float = 5e-4
     weight_decay: float = 1e-4
     bce_weight: float = 0.5
     dice_weight: float = 0.5
-    edge_weight: float = 0.0  # > 0 enables optional Sobel Edge Loss experiment
-    early_stopping_patience: int = 8
+    edge_weight: float = 0.0  # 0.05 enables SobelEdgeLoss experiment (Config C)
+    early_stopping_patience: int = 6
     num_workers: int = 0  # Safe default on Windows CPU
     train_ratio: float = 0.70
     val_ratio: float = 0.15
@@ -79,17 +86,23 @@ class TrainConfig:
 # =============================================================================
 @dataclass
 class MorphologyConfig:
-    """Morphological refinement parameters for garment binary masks."""
+    """Morphological refinement parameters for garment binary masks.
 
-    prob_threshold: float = 0.5
-    open_kernel_size: int = 5
-    close_kernel_size: int = 7
+    Note on hole filling:
+    Only fills small enclosed interior holes (`max_hole_area_ratio`) by default
+    so valid neckline/underarm gaps or large cutouts are not accidentally sealed!
+    """
+
+    prob_threshold: float = 0.55
+    open_kernel_size: int = 3
+    close_kernel_size: int = 5
     erode_iterations: int = 0
     dilate_iterations: int = 0
-    min_component_area_ratio: float = 0.02
+    min_component_area_ratio: float = 0.015
     keep_largest_only: bool = True
     fill_holes: bool = True
-    feather_sigma: float = 2.0
+    max_hole_area_ratio: float = 0.05  # Avoid filling valid large openings/cutouts
+    feather_sigma: float = 1.8
 
 
 @dataclass
@@ -98,7 +111,11 @@ class ProcessingConfig:
 
     max_image_dim: int = 768
     denoise_kernel_size: int = 3
-    segmentation_method: str = "mini_unet_onnx"  # mini_unet_onnx | mini_unet_torch | otsu | hsv | grabcut | alpha
+    segmentation_method: str = "auto"  # auto | mini_unet_onnx | mini_unet_int8 | mini_unet_torch | otsu | hsv | grabcut | alpha
+    enable_guided_filter: bool = True  # Validation-selected winner (Config D: +7.86% macro BIoU on test)
+    guided_filter_radius: int = 8
+    guided_filter_eps: float = 1e-3
+    guided_filter_color: bool = True
     warp_method: str = "tps"  # affine | perspective | piecewise_affine | tps
     enable_color_correction: bool = True
     color_correction_method: str = "lab_hybrid"  # lab | histogram | lab_hybrid | none
@@ -111,7 +128,7 @@ class ProcessingConfig:
 
 
 # =============================================================================
-# Default Checkpoint File Paths
+# Default Checkpoint File Paths (Legacy preserved; active ONNX updated after A-D)
 # =============================================================================
 BEST_PT_CHECKPOINT: Path = CHECKPOINT_DIR / "mini_unet_best.pt"
 BEST_PT_128_CHECKPOINT: Path = CHECKPOINT_DIR / "mini_unet_128_best.pt"
