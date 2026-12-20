@@ -1,4 +1,4 @@
-"""Entry point for Lightweight Virtual Try-On V3 Gradio application.
+"""Entry point for Mini-U-Net Virtual Try-On V5 Stage A Gradio application.
 
 Run with a single command (uses ONNX Runtime CPU — zero PyTorch required):
     python main.py
@@ -13,7 +13,7 @@ from ui.interface import build_interface
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Launch Lightweight Virtual Try-On V3 Gradio Web UI (CPU-friendly)."
+        description="Launch Mini-U-Net Virtual Try-On V5 Stage A Gradio Web UI (CPU-friendly)."
     )
     parser.add_argument("--host", type=str, default="127.0.0.1")
     parser.add_argument("--port", type=int, default=7860)

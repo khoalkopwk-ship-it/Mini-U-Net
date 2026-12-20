@@ -1,6 +1,6 @@
-"""Gradio 6 web interface for Lightweight Virtual Try-On V3.
+"""Gradio 6 web interface for Mini-U-Net Virtual Try-On V5 Stage A.
 
-Upgraded V3 interactive UI features:
+Interactive UI features retained from V3:
 - Official Gradio 6 dual-SVG drag-and-drop landmark canvas (`gr.HTML` with
   `html_template`, `css_template`, `js_on_load`, and `trigger("input", ...)`).
   Supports both mouse & touch, zoom (100/150/200%), letterbox-safe exact
@@ -34,34 +34,28 @@ from config import (
     MorphologyConfig,
     OUTPUT_DIR,
     ProcessingConfig,
-    SAMPLES_DIR,
     ensure_directories,
 )
 from processing.landmark_matching import get_landmark_order
 from processing.pipeline import PreparedTryOnContext, TryOnOutput, VirtualTryOnPipeline
 from processing.preprocessing import InputValidationError
+from processing.body_validation import validate_person_coverage
 from ui.interactive_canvas import (
     create_interactive_landmark_canvas,
     encode_rgb_to_data_uri,
     serialize_canvas_value,
 )
 from ui.landmark_state import LandmarkEditorState
+from ui.sample_images import (
+    GARMENT_CATEGORIES,
+    collect_garment_examples,
+    collect_person_examples,
+    garment_category_for_type,
+)
 
 
 def _collect_examples() -> Tuple[List[str], List[str]]:
-    persons_dir = SAMPLES_DIR / "persons"
-    garments_dir = SAMPLES_DIR / "garments"
-    persons = (
-        sorted(str(p) for p in persons_dir.glob("*.*") if p.name != "00008_00.jpg")[:6]
-        if persons_dir.exists()
-        else []
-    )
-    garments = (
-        sorted(str(p) for p in garments_dir.glob("*.*") if p.name != "00008_00.jpg")[:6]
-        if garments_dir.exists()
-        else []
-    )
-    return persons, garments
+    return collect_person_examples(), collect_garment_examples()
 
 
 def _format_timings_markdown(
@@ -108,11 +102,25 @@ def _make_landmarks_pair(out: TryOnOutput) -> np.ndarray:
 
 
 def build_interface() -> gr.Blocks:
-    """Create the Gradio 6 Blocks application for Lightweight Virtual Try-On V3."""
+    """Create the Gradio 6 Blocks application for Mini-U-Net Virtual Try-On V5."""
     ensure_directories()
     pipeline = VirtualTryOnPipeline()
-    person_examples, garment_examples = _collect_examples()
+    person_examples = collect_person_examples()
     default_cfg = DEFAULT_PROCESSING_CONFIG
+    garment_examples = collect_garment_examples(garment_category_for_type(default_cfg.garment_type))
+
+    def _select_gallery_sample(paths: List[str], evt: gr.SelectData) -> Optional[str]:
+        index = evt.index
+        if isinstance(index, (tuple, list)):
+            index = index[0] if index else -1
+        if isinstance(index, int) and 0 <= index < len(paths):
+            return paths[index]
+        return None
+
+    def _update_garment_gallery(garment_type: str):
+        category = garment_category_for_type(garment_type)
+        examples = collect_garment_examples(category)
+        return gr.update(value=examples, label=f"Mẫu {GARMENT_CATEGORIES[category]}"), examples
 
     def _build_cfg(
         seg_method: str,
@@ -161,6 +169,16 @@ def build_interface() -> gr.Blocks:
         cfg: ProcessingConfig,
         fallback_invalid: bool = True,
     ):
+        result_signature = (
+            ctx.person_sig,
+            ctx.garment_sig,
+            repr(cfg),
+        )
+        if session_cache.get("last_valid_signature") != result_signature:
+            session_cache.pop("last_valid_result", None)
+            session_cache.pop("last_valid_comparison", None)
+            session_cache["last_valid_signature"] = result_signature
+
         adj = editor_state.to_adjustments()
         out = pipeline.render_from_context(ctx, config=cfg, adjustments=adj)
 
@@ -185,6 +203,7 @@ def build_interface() -> gr.Blocks:
             if not mesh_invalid:
                 session_cache["last_valid_result"] = out.result_rgb
                 session_cache["last_valid_comparison"] = out.comparison_rgb
+                session_cache["last_valid_signature"] = result_signature
 
         # Encode background data URIs once per cached image pair
         uri_key = f"{ctx.person_sig}|{ctx.garment_sig}"
@@ -287,6 +306,9 @@ def build_interface() -> gr.Blocks:
         )
         try:
             ctx = pipeline.prepare_context(person_img, garment_img, config=cfg)
+            coverage_error = validate_person_coverage(ctx.pose, garment_type)
+            if coverage_error:
+                raise InputValidationError(coverage_error)
             # First run auto landmark detection to sync auto coordinates & schema
             base_out = pipeline.render_from_context(ctx, config=cfg, adjustments=None)
         except InputValidationError as exc:
@@ -470,13 +492,13 @@ def build_interface() -> gr.Blocks:
         gp = editor_state.global_params
         return (*packed, gp.dx, gp.dy, gp.scale_x, gp.scale_y, gp.shoulder_lift, gp.hem_extend)
 
-    with gr.Blocks(title="Lightweight Virtual Try-On V3 — HCMUTE Digital Image Processing") as demo:
+    with gr.Blocks(title="Mini-U-Net Virtual Try-On V5 (Stage A) — HCMUTE") as demo:
         editor_state_comp = gr.State(value=LandmarkEditorState())
         session_cache_comp = gr.State(value={})
 
         gr.Markdown(
             """
-            # Lightweight Virtual Try-On V3 (CPU-Friendly DIP + Mini U-Net + Human Parsing)
+            # Mini-U-Net Virtual Try-On V5 — Stage A geometry safety (CPU pipeline)
             **Đồ án Xử lý ảnh số (HCMUTE)** — Kiến trúc nhẹ tham khảo FitDiT:
             *Mini U-Net ONNX (450,593 tham số) + Guided Filter + FASHN Human Parsing ONNX (tùy chọn) + Bộ điểm theo loại trang phục (22–26 điểm) + Kéo thả SVG đồng bộ 2 chiều + TPS / Contour Mesh Warp + Khôi phục áo cũ còn lộ.*
             """
@@ -484,29 +506,50 @@ def build_interface() -> gr.Blocks:
 
         with gr.Row():
             with gr.Column(scale=1):
-                person_input = gr.Image(label="1. Ảnh Người (Person)", type="filepath", height=360)
-                if person_examples:
-                    gr.Examples(examples=[[p] for p in person_examples], inputs=[person_input], label="Mẫu ảnh người (VITON-HD)")
+                person_input = gr.Image(
+                    label="1. Ảnh Người (Person) — JPG/JPEG/PNG/WebP",
+                    type="filepath",
+                    height=360,
+                )
+                person_gallery_paths = gr.State(person_examples)
+                person_gallery = gr.Gallery(
+                    value=person_examples,
+                    label="Mẫu ảnh người (chọn ảnh đủ vùng cơ thể cần thử)",
+                    columns=3,
+                    height=260,
+                    object_fit="contain",
+                )
 
             with gr.Column(scale=1):
                 garment_input = gr.Image(
-                    label="2. Ảnh Trang Phục (Garment — hỗ trợ PNG Alpha/Palette)",
+                    label="2. Ảnh Trang Phục — JPG/JPEG/PNG/WebP (có thể tải ảnh ngoài)",
                     type="filepath",
                     image_mode=None,
                     height=360,
                 )
-                if garment_examples:
-                    gr.Examples(examples=[[g] for g in garment_examples], inputs=[garment_input], label="Mẫu áo (VITON-HD)")
+                garment_gallery_paths = gr.State(garment_examples)
+                garment_gallery = gr.Gallery(
+                    value=garment_examples,
+                    label=f"Mẫu {GARMENT_CATEGORIES[garment_category_for_type(default_cfg.garment_type)]}",
+                    columns=3,
+                    height=260,
+                    object_fit="contain",
+                )
 
             with gr.Column(scale=1):
-                gr.Markdown("### Cấu hình Pipeline V3")
+                gr.Markdown("### Cấu hình Pipeline V5 - Stage A")
                 with gr.Row():
                     garment_type = gr.Dropdown(
-                        label="Loại trang phục",
+                        label="Loại trang phục / nhóm ảnh mẫu",
                         choices=[
+                            ("Áo sát nách (18 điểm, topology armhole)", "sleeveless"),
                             ("Áo ngắn tay (22 điểm)", "short_sleeve"),
                             ("Áo dài tay (26 điểm)", "long_sleeve"),
-                            ("Váy liền (26 điểm)", "dress"),
+                            ("Quần dài", "pants"),
+                            ("Quần ngắn", "shorts"),
+                            ("Chân váy", "skirt"),
+                            ("Đầm ngắn (26 điểm)", "short_dress"),
+                            ("Đầm dài (26 điểm)", "long_dress"),
                         ],
                         value=default_cfg.garment_type,
                     )
@@ -655,6 +698,22 @@ def build_interface() -> gr.Blocks:
             blending_method, feather_radius,
         ]
         global_sliders = [dx_sl, dy_sl, sx_sl, sy_sl, sh_lift_sl, hem_ext_sl]
+
+        person_gallery.select(
+            fn=_select_gallery_sample,
+            inputs=[person_gallery_paths],
+            outputs=[person_input],
+        )
+        garment_gallery.select(
+            fn=_select_gallery_sample,
+            inputs=[garment_gallery_paths],
+            outputs=[garment_input],
+        )
+        garment_type.change(
+            fn=_update_garment_gallery,
+            inputs=[garment_type],
+            outputs=[garment_gallery, garment_gallery_paths],
+        )
 
         render_outputs = [
             editor_state_comp,
