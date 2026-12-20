@@ -22,6 +22,8 @@ Zero PyTorch imports in the default ONNX CPU path.
 """
 
 from __future__ import annotations
+from processing.coverage_refine import refine_garment_coverage
+from processing.neckline import refine_front_neckline
 
 import hashlib
 import time
@@ -29,6 +31,8 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Optional, Tuple, Union
+
+
 
 import cv2
 import numpy as np
@@ -41,7 +45,11 @@ from processing.blending import (
     make_before_after_comparison,
 )
 from processing.color_correction import correct_garment_color
-from processing.geometric_transform import MeshValidationResult, warp_garment
+from processing.geometric_transform import (
+    MeshValidationResult,
+    regularize_warp_landmarks,
+    warp_garment,
+)
 from processing.guided_filter import refine_prob_with_guided_filter
 from processing.human_parsing import (
     HumanParser,
@@ -288,6 +296,24 @@ class VirtualTryOnPipeline:
             while len(self._person_cache) > self._max_cache:
                 self._person_cache.popitem(last=False)
 
+
+        # Front Neckline Refinement
+        if (
+            cfg.garment_type == "short_sleeve"
+            and not seg_res.from_alpha_channel
+        ):
+            refined_mask, soft_alpha, removed = (
+                refine_front_neckline(
+                    garment_rgb,
+                    refined_mask,
+                    soft_alpha
+                )
+            )
+
+            extra_notes.append(
+                f"Front Neckline: {removed} px removed"
+            )
+
         return PreparedTryOnContext(
             person_sig=p_sig,
             garment_sig=g_sig,
@@ -336,6 +362,18 @@ class VirtualTryOnPipeline:
             legacy_12_mode=legacy_12_mode,
         )
         timings["landmark_matching"] = (time.perf_counter() - t0) * 1000.0
+        t0 = time.perf_counter()
+        original_matched = matched
+        matched, prewarp_validation = regularize_warp_landmarks(matched)
+        timings["geometry_safety"] = (time.perf_counter() - t0) * 1000.0
+        if matched is not original_matched:
+            extra_notes.append(
+                "Geometry Safety: reduced local landmark deformation to preserve mesh validity."
+            )
+        elif not prewarp_validation.is_valid:
+            extra_notes.append(
+                f"Geometry Safety could not regularize landmarks: {prewarp_validation.warning}"
+            )
         if matched.warning:
             extra_notes.append(matched.warning)
 
@@ -365,6 +403,66 @@ class VirtualTryOnPipeline:
             method=cfg.warp_method,
         )
         timings["warping"] = warp_res.elapsed_ms
+        for rejected_method in warp_res.fallback_history:
+            extra_notes.append(f"Warp fallback: {rejected_method}")
+        warp_rejected = (
+            warp_res.validation is None
+            or not warp_res.validation.is_valid
+            or not np.any(warp_res.warped_mask > 127)
+        )
+
+        # Refine narrow exposed old-garment seams
+        t0 = time.perf_counter()
+
+        if (
+            not warp_rejected
+            and
+            parsing.available
+            and cfg.fit_preset == "match_old_garment"
+            and cfg.garment_type == "short_sleeve"
+            and not legacy_12_mode
+            and (
+                warp_res.validation is None
+                or warp_res.validation.is_valid
+            )
+        ):
+            old_mask = parsing.get_mask("top")
+
+            # ``torso`` includes bare neck/chest/midriff skin. It is
+            # mutually exclusive with the parser's ``top`` class, so using
+            # it as a blanket protect region prevents any seam refinement
+            # on most old-shirt pixels. Preserve actual foreground layers;
+            # the semantic occlusion mask adds its confidence-weighted arms.
+            protect_mask = (
+                parsing.get_mask("face", "hair", "hands") > 127
+            ).astype(np.float32)
+
+            if occ_combined is not None:
+                protect_mask = np.maximum(
+                    protect_mask, occ_combined
+                )
+
+            (
+                warp_res.warped_rgb,
+                warp_res.warped_mask,
+                warp_res.warped_alpha,
+                filled_px
+            ) = refine_garment_coverage(
+                warp_res.warped_rgb,
+                warp_res.warped_mask,
+                warp_res.warped_alpha,
+                old_mask,
+                protect_mask,
+                max_gap=8
+            )
+
+            extra_notes.append(
+                f"Da bu mep ao: {filled_px} px"
+            )
+
+        timings["coverage_refine"] = (
+            time.perf_counter() - t0
+        ) * 1000.0
 
         t0 = time.perf_counter()
         if cfg.enable_color_correction and cfg.color_correction_method != "none":
@@ -397,7 +495,7 @@ class VirtualTryOnPipeline:
             matched=matched,
             garment_type=cfg.garment_type,
         )
-        if cfg.enable_old_garment_restore and cfg.restore_method != "none":
+        if not warp_rejected and cfg.enable_old_garment_restore and cfg.restore_method != "none":
             restore_res = self.restorer.restore(
                 person_rgb,
                 restore_regions,
@@ -440,6 +538,11 @@ class VirtualTryOnPipeline:
             method=cfg.blending_method,
             feather_radius=cfg.feather_radius,
         )
+        if warp_rejected:
+            result_rgb = person_rgb.copy()
+            extra_notes.append(
+                "Warp rejected after all validated fallbacks; original person image retained."
+            )
         # Strictly preserve pixels outside editable ROI (warped garment + contact shadow + restore ROI)
         k_sh = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
         garment_roi = cv2.dilate(warp_res.warped_mask, k_sh, iterations=1) > 127
