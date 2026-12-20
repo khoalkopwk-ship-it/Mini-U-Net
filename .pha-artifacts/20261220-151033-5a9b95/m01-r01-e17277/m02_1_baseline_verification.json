@@ -1,0 +1,1048 @@
+{
+  "git": {
+    "branch": "pha-agent-v1",
+    "head_commit": "4bba9d658d17f2d897beb354b9ba4b9a38c4493c",
+    "head_short": "4bba9d6",
+    "main_commit": "54883eaa229c2c46b2aca5e047f5f6e7e6dabf36",
+    "commits_since_main": [
+      "4bba9d6 chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06)",
+      "7998419 feat(eval): add M01 baseline evaluation and defect diagnosis suite",
+      "cf97e33 docs: add V5 architecture, theory, evaluation, and limitations documentation",
+      "c1cad08 test: add lower garment try-on and sample images test suites",
+      "3ed540f feat(ui): update Gradio interface for V5 Stage A and add sample image gallery",
+      "deb9f60 data(samples): add fullbody person and dress/lower garment sample images",
+      "9ca0525 feat(processing): add adaptive fit, neckline, coverage refinement, and pipeline integration",
+      "7a98f7b feat(processing): add multi-category parsing, body validation, and geometric warping"
+    ],
+    "working_tree_status": "",
+    "code_diff_7998419_to_HEAD": ""
+  },
+  "m01_artifact_integrity": {
+    "m01_dir": "D:\\Mini-U-Net-V4\\.pha-artifacts\\20261220-134703-2d6ce9\\m01-r06-2354c2",
+    "required_text_files_expected": 24,
+    "required_text_files_present": 24,
+    "missing_text_files": [],
+    "png_count_on_disk": 56,
+    "corrupt_pngs": []
+  },
+  "m01_geometry_baseline": {
+    "paired_gt_24__follow_product": {
+      "n_total": 24,
+      "n_valid": 18,
+      "n_rejected": 6,
+      "valid_rate_pct": 75.0,
+      "rejected_rate_pct": 25.0,
+      "valid_damped_count": 4,
+      "valid_fallback_count": 3,
+      "cases_with_flipped_triangles": 4,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 4,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.6752,
+      "valid_mask_vs_old_iou_median": 0.6866,
+      "valid_mask_vs_old_iou_min": 0.4645,
+      "valid_mask_vs_old_iou_max": 0.801,
+      "valid_max_stretch_mean": 2.169,
+      "valid_max_stretch_max": 4.0,
+      "valid_min_stretch_min": 0.535,
+      "valid_exposed_old_ratio_mean": 0.2051,
+      "valid_damping_alpha_mean": 0.935,
+      "rejected_case_ids": [
+        "paired_05_00034_00",
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_24_viton_00011"
+      ]
+    },
+    "paired_gt_24__match_old_garment": {
+      "n_total": 24,
+      "n_valid": 18,
+      "n_rejected": 6,
+      "valid_rate_pct": 75.0,
+      "rejected_rate_pct": 25.0,
+      "valid_damped_count": 12,
+      "valid_fallback_count": 6,
+      "cases_with_flipped_triangles": 6,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 4,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.8523,
+      "valid_mask_vs_old_iou_median": 0.8927,
+      "valid_mask_vs_old_iou_min": 0.6316,
+      "valid_mask_vs_old_iou_max": 0.9662,
+      "valid_max_stretch_mean": 2.224,
+      "valid_max_stretch_max": 3.999,
+      "valid_min_stretch_min": 0.2,
+      "valid_exposed_old_ratio_mean": 0.1575,
+      "valid_damping_alpha_mean": 0.7556,
+      "rejected_case_ids": [
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_21_viton_00008",
+        "paired_24_viton_00011"
+      ]
+    },
+    "unpaired_cross_24__follow_product": {
+      "n_total": 24,
+      "n_valid": 18,
+      "n_rejected": 6,
+      "valid_rate_pct": 75.0,
+      "rejected_rate_pct": 25.0,
+      "valid_damped_count": 2,
+      "valid_fallback_count": 6,
+      "cases_with_flipped_triangles": 6,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 4,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.6252,
+      "valid_mask_vs_old_iou_median": 0.5996,
+      "valid_mask_vs_old_iou_min": 0.4576,
+      "valid_mask_vs_old_iou_max": 0.7676,
+      "valid_max_stretch_mean": 2.171,
+      "valid_max_stretch_max": 4.0,
+      "valid_min_stretch_min": 0.558,
+      "valid_exposed_old_ratio_mean": 0.2084,
+      "valid_damping_alpha_mean": 0.9661,
+      "rejected_case_ids": [
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    },
+    "unpaired_cross_24__match_old_garment": {
+      "n_total": 24,
+      "n_valid": 17,
+      "n_rejected": 7,
+      "valid_rate_pct": 70.8,
+      "rejected_rate_pct": 29.2,
+      "valid_damped_count": 11,
+      "valid_fallback_count": 8,
+      "cases_with_flipped_triangles": 7,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 5,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.8303,
+      "valid_mask_vs_old_iou_median": 0.8505,
+      "valid_mask_vs_old_iou_min": 0.5778,
+      "valid_mask_vs_old_iou_max": 0.9564,
+      "valid_max_stretch_mean": 2.485,
+      "valid_max_stretch_max": 4.0,
+      "valid_min_stretch_min": 0.2,
+      "valid_exposed_old_ratio_mean": 0.151,
+      "valid_damping_alpha_mean": 0.7853,
+      "rejected_case_ids": [
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_21_viton_00008_to_viton_00009",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    },
+    "fullbody_multicat_5__follow_product": {
+      "n_total": 5,
+      "n_valid": 5,
+      "n_rejected": 0,
+      "valid_rate_pct": 100.0,
+      "rejected_rate_pct": 0.0,
+      "valid_damped_count": 3,
+      "valid_fallback_count": 0,
+      "cases_with_flipped_triangles": 0,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 0,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.5769,
+      "valid_mask_vs_old_iou_median": 0.5474,
+      "valid_mask_vs_old_iou_min": 0.4703,
+      "valid_mask_vs_old_iou_max": 0.7152,
+      "valid_max_stretch_mean": 1.91,
+      "valid_max_stretch_max": 2.216,
+      "valid_min_stretch_min": 0.2,
+      "valid_exposed_old_ratio_mean": 0.2296,
+      "valid_damping_alpha_mean": 0.836,
+      "rejected_case_ids": []
+    },
+    "all_53__follow_product": {
+      "n_total": 53,
+      "n_valid": 41,
+      "n_rejected": 12,
+      "valid_rate_pct": 77.4,
+      "rejected_rate_pct": 22.6,
+      "valid_damped_count": 9,
+      "valid_fallback_count": 9,
+      "cases_with_flipped_triangles": 10,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 8,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.6413,
+      "valid_mask_vs_old_iou_median": 0.6502,
+      "valid_mask_vs_old_iou_min": 0.4576,
+      "valid_mask_vs_old_iou_max": 0.801,
+      "valid_max_stretch_mean": 2.138,
+      "valid_max_stretch_max": 4.0,
+      "valid_min_stretch_min": 0.2,
+      "valid_exposed_old_ratio_mean": 0.2095,
+      "valid_damping_alpha_mean": 0.9366,
+      "rejected_case_ids": [
+        "paired_05_00034_00",
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_24_viton_00011",
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    },
+    "all_48__match_old_garment": {
+      "n_total": 48,
+      "n_valid": 35,
+      "n_rejected": 13,
+      "valid_rate_pct": 72.9,
+      "rejected_rate_pct": 27.1,
+      "valid_damped_count": 23,
+      "valid_fallback_count": 14,
+      "cases_with_flipped_triangles": 13,
+      "cases_with_degenerate_triangles": 0,
+      "cases_with_self_intersections": 9,
+      "cases_with_tps_fold_gt0": 0,
+      "valid_mask_vs_old_iou_mean": 0.8416,
+      "valid_mask_vs_old_iou_median": 0.8649,
+      "valid_mask_vs_old_iou_min": 0.5778,
+      "valid_mask_vs_old_iou_max": 0.9662,
+      "valid_max_stretch_mean": 2.351,
+      "valid_max_stretch_max": 4.0,
+      "valid_min_stretch_min": 0.2,
+      "valid_exposed_old_ratio_mean": 0.1543,
+      "valid_damping_alpha_mean": 0.77,
+      "rejected_case_ids": [
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_21_viton_00008",
+        "paired_24_viton_00011",
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_21_viton_00008_to_viton_00009",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    }
+  },
+  "failing_unit_test_diagnosis": {
+    "test_name": "tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized",
+    "garment_type": "short_sleeve",
+    "validation_is_valid": false,
+    "warning": "1 tam giác bị lật hướng",
+    "bad_point_names": [
+      "armpit_right",
+      "cuff_inner_right",
+      "cuff_outer_right"
+    ],
+    "flipped_details": [
+      {
+        "tri_indices": [
+          12,
+          10,
+          9
+        ],
+        "tri_names": [
+          "armpit_right",
+          "cuff_outer_right",
+          "cuff_inner_right"
+        ],
+        "src_pts": [
+          [
+            184.0,
+            130.0
+          ],
+          [
+            219.0,
+            129.0
+          ],
+          [
+            188.0,
+            129.0
+          ]
+        ],
+        "dst_pts": [
+          [
+            173.44874572753906,
+            122.4329833984375
+          ],
+          [
+            207.66815185546875,
+            147.19482421875
+          ],
+          [
+            183.3685760498047,
+            152.0547332763672
+          ]
+        ],
+        "cross_src": -31.0,
+        "cross_dst": 768.005
+      }
+    ],
+    "note": "Test calls warp_garment() directly without pipeline's regularize_warp_landmarks(), and on the rectangular synthetic T-shirt mask, source triangle (armpit_right, cuff_outer_right, cuff_inner_right) has opposite orientation vs target due to cuff_inner_right/cuff_outer_right placement."
+  },
+  "rejected_garments_source_diagnosis": [
+    {
+      "garment": "00034_00.jpg",
+      "bbox": [
+        119,
+        45,
+        337,
+        678
+      ],
+      "aspect_h_over_w": 2.012,
+      "upper_to_waist_w_ratio": 1.046,
+      "low_to_waist_w_ratio": 1.097,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "sleeveless": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "long_sleeve": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        }
+      }
+    },
+    {
+      "garment": "00057_00.jpg",
+      "bbox": [
+        53,
+        129,
+        470,
+        512
+      ],
+      "aspect_h_over_w": 1.089,
+      "upper_to_waist_w_ratio": 1.198,
+      "low_to_waist_w_ratio": 0.872,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 12,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "12 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "cuff_inner_left",
+            "cuff_inner_right",
+            "cuff_outer_left",
+            "cuff_outer_right",
+            "shoulder_left",
+            "shoulder_right",
+            "side_upper_left",
+            "side_upper_right",
+            "waist_left",
+            "waist_right"
+          ]
+        },
+        "sleeveless": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "long_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 12,
+          "source_dup_pairs": 2,
+          "source_degen_tris": 0,
+          "warning": "2 cặp điểm trùng nhau; 12 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "cuff_inner_left",
+            "cuff_inner_right",
+            "cuff_outer_left",
+            "cuff_outer_right",
+            "elbow_inner_left",
+            "elbow_inner_right",
+            "elbow_outer_left",
+            "elbow_outer_right",
+            "shoulder_left",
+            "shoulder_right",
+            "side_upper_left",
+            "waist_left"
+          ]
+        }
+      }
+    },
+    {
+      "garment": "viton_00001.jpg",
+      "bbox": [
+        52,
+        31,
+        280,
+        451
+      ],
+      "aspect_h_over_w": 1.611,
+      "upper_to_waist_w_ratio": 0.896,
+      "low_to_waist_w_ratio": 1.08,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 16,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "16 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "collar_center",
+            "collar_left",
+            "cuff_inner_left",
+            "cuff_inner_right",
+            "cuff_outer_left",
+            "cuff_outer_right",
+            "shoulder_left",
+            "side_upper_left",
+            "side_upper_right",
+            "waist_right"
+          ]
+        },
+        "sleeveless": {
+          "source_self_valid": false,
+          "source_self_intersections": 10,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "10 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "collar_center",
+            "collar_left",
+            "collar_right",
+            "collar_right_peak",
+            "shoulder_left",
+            "shoulder_right",
+            "side_upper_left",
+            "side_upper_right"
+          ]
+        },
+        "long_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 28,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "28 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "collar_center",
+            "collar_left",
+            "cuff_outer_right",
+            "elbow_inner_left",
+            "elbow_inner_right",
+            "elbow_outer_left",
+            "elbow_outer_right",
+            "hem_right",
+            "shoulder_left",
+            "shoulder_right",
+            "side_upper_left",
+            "side_upper_right",
+            "waist_left",
+            "waist_right"
+          ]
+        }
+      }
+    },
+    {
+      "garment": "viton_00003.jpg",
+      "bbox": [
+        74,
+        29,
+        232,
+        456
+      ],
+      "aspect_h_over_w": 1.966,
+      "upper_to_waist_w_ratio": 0.923,
+      "low_to_waist_w_ratio": 1.041,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 2,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "2 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "cuff_inner_left",
+            "cuff_outer_left",
+            "side_upper_left"
+          ]
+        },
+        "sleeveless": {
+          "source_self_valid": false,
+          "source_self_intersections": 2,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "2 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "collar_center",
+            "collar_right",
+            "shoulder_left"
+          ]
+        },
+        "long_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 10,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "10 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "cuff_inner_right",
+            "cuff_outer_left",
+            "cuff_outer_right",
+            "elbow_inner_left",
+            "elbow_inner_right",
+            "elbow_outer_left",
+            "hem_left",
+            "shoulder_left",
+            "side_upper_left",
+            "waist_left"
+          ]
+        }
+      }
+    },
+    {
+      "garment": "viton_00004.jpg",
+      "bbox": [
+        82,
+        31,
+        218,
+        451
+      ],
+      "aspect_h_over_w": 2.069,
+      "upper_to_waist_w_ratio": 1.037,
+      "low_to_waist_w_ratio": 0.471,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "sleeveless": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "long_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 4,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "4 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "cuff_inner_left",
+            "cuff_inner_right",
+            "cuff_outer_left",
+            "cuff_outer_right",
+            "elbow_inner_left",
+            "elbow_inner_right"
+          ]
+        }
+      }
+    },
+    {
+      "garment": "viton_00008.jpg",
+      "bbox": [
+        36,
+        52,
+        309,
+        413
+      ],
+      "aspect_h_over_w": 1.337,
+      "upper_to_waist_w_ratio": 1.334,
+      "low_to_waist_w_ratio": 1.124,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "sleeveless": {
+          "source_self_valid": true,
+          "source_self_intersections": 0,
+          "source_dup_pairs": 0,
+          "source_degen_tris": 0,
+          "warning": "",
+          "bad_points": []
+        },
+        "long_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 2,
+          "source_dup_pairs": 2,
+          "source_degen_tris": 0,
+          "warning": "2 cặp điểm trùng nhau; 2 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "cuff_inner_left",
+            "cuff_inner_right",
+            "cuff_outer_left",
+            "cuff_outer_right",
+            "elbow_inner_left",
+            "elbow_outer_left",
+            "elbow_outer_right",
+            "shoulder_right"
+          ]
+        }
+      }
+    },
+    {
+      "garment": "viton_00011.jpg",
+      "bbox": [
+        67,
+        25,
+        252,
+        460
+      ],
+      "aspect_h_over_w": 1.825,
+      "upper_to_waist_w_ratio": 0.959,
+      "low_to_waist_w_ratio": 1.182,
+      "source_schema_validation": {
+        "short_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 6,
+          "source_dup_pairs": 1,
+          "source_degen_tris": 0,
+          "warning": "1 cặp điểm trùng nhau; 6 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "collar_center",
+            "collar_left",
+            "cuff_inner_left",
+            "cuff_outer_left",
+            "side_upper_left"
+          ]
+        },
+        "sleeveless": {
+          "source_self_valid": false,
+          "source_self_intersections": 4,
+          "source_dup_pairs": 1,
+          "source_degen_tris": 0,
+          "warning": "1 cặp điểm trùng nhau; 4 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "collar_center",
+            "collar_left",
+            "collar_left_peak",
+            "shoulder_left",
+            "side_upper_left"
+          ]
+        },
+        "long_sleeve": {
+          "source_self_valid": false,
+          "source_self_intersections": 12,
+          "source_dup_pairs": 1,
+          "source_degen_tris": 0,
+          "warning": "1 cặp điểm trùng nhau; 12 cạnh biên lưới tự cắt",
+          "bad_points": [
+            "armpit_left",
+            "armpit_right",
+            "collar_center",
+            "collar_left",
+            "cuff_outer_left",
+            "elbow_inner_left",
+            "elbow_inner_right",
+            "elbow_outer_left",
+            "elbow_outer_right",
+            "hem_left",
+            "shoulder_left",
+            "shoulder_right",
+            "side_upper_left",
+            "waist_left"
+          ]
+        }
+      }
+    }
+  ],
+  "dead_code_findings": [
+    {
+      "file": "processing/landmark_matching.py",
+      "lines": "1690-1717",
+      "symbol": "refine_auto_fit (from processing/adaptive_fit.py)",
+      "issue": "refine_auto_fit is guarded by `if preset == 'match_old_garment' ...` inside the `else:` branch of `if preset == 'match_old_garment' and not legacy_12_mode:`, making it unreachable dead code."
+    }
+  ],
+  "code_module_inventory": [
+    {
+      "path": "processing/adaptive_fit.py",
+      "lines": 264,
+      "public_classes": [],
+      "public_functions": [
+        "refine_auto_fit"
+      ]
+    },
+    {
+      "path": "processing/blending.py",
+      "lines": 233,
+      "public_classes": [],
+      "public_functions": [
+        "alpha_blend",
+        "poisson_blend",
+        "blend_garment_onto_person",
+        "make_before_after_comparison"
+      ]
+    },
+    {
+      "path": "processing/body_validation.py",
+      "lines": 69,
+      "public_classes": [],
+      "public_functions": [
+        "validate_person_coverage"
+      ]
+    },
+    {
+      "path": "processing/color_correction.py",
+      "lines": 160,
+      "public_classes": [],
+      "public_functions": [
+        "correct_lighting_lab",
+        "match_histogram_controlled",
+        "correct_garment_color"
+      ]
+    },
+    {
+      "path": "processing/coverage_refine.py",
+      "lines": 87,
+      "public_classes": [],
+      "public_functions": [
+        "refine_garment_coverage"
+      ]
+    },
+    {
+      "path": "processing/geometric_transform.py",
+      "lines": 1041,
+      "public_classes": [
+        "MeshValidationResult",
+        "WarpResult"
+      ],
+      "public_functions": [
+        "build_anatomical_mesh",
+        "validate_warp_mesh",
+        "regularize_warp_landmarks",
+        "warp_affine",
+        "warp_perspective",
+        "warp_mesh",
+        "warp_piecewise_affine",
+        "warp_tps",
+        "warp_garment"
+      ]
+    },
+    {
+      "path": "processing/guided_filter.py",
+      "lines": 161,
+      "public_classes": [],
+      "public_functions": [
+        "guided_filter_gray",
+        "guided_filter_color",
+        "refine_prob_with_guided_filter"
+      ]
+    },
+    {
+      "path": "processing/human_parsing.py",
+      "lines": 536,
+      "public_classes": [
+        "HumanParsingResult",
+        "HumanParser"
+      ],
+      "public_functions": [
+        "visualize_human_parsing"
+      ]
+    },
+    {
+      "path": "processing/landmark_matching.py",
+      "lines": 1863,
+      "public_classes": [
+        "LandmarkSpec",
+        "ManualAdjustments",
+        "MatchedLandmarks"
+      ],
+      "public_functions": [
+        "get_schema",
+        "get_landmark_order",
+        "get_contour_order",
+        "apply_global_transform_point",
+        "invert_global_transform_point",
+        "compute_local_delta_from_display",
+        "detect_garment_landmarks_v2",
+        "detect_garment_landmarks",
+        "match_garment_to_body",
+        "draw_landmarks_overlay"
+      ]
+    },
+    {
+      "path": "processing/morphology.py",
+      "lines": 226,
+      "public_classes": [],
+      "public_functions": [
+        "threshold_probability_map",
+        "apply_erosion",
+        "apply_dilation",
+        "apply_opening",
+        "apply_closing",
+        "fill_mask_holes",
+        "filter_connected_components",
+        "feather_mask_boundary",
+        "refine_garment_mask"
+      ]
+    },
+    {
+      "path": "processing/neckline.py",
+      "lines": 107,
+      "public_classes": [],
+      "public_functions": [
+        "refine_front_neckline"
+      ]
+    },
+    {
+      "path": "processing/occlusion.py",
+      "lines": 430,
+      "public_classes": [
+        "OcclusionMasks"
+      ],
+      "public_functions": [
+        "build_occlusion_masks",
+        "visualize_occlusion_masks"
+      ]
+    },
+    {
+      "path": "processing/pipeline.py",
+      "lines": 635,
+      "public_classes": [
+        "TryOnOutput",
+        "PreparedTryOnContext",
+        "VirtualTryOnPipeline"
+      ],
+      "public_functions": []
+    },
+    {
+      "path": "processing/pose_detection.py",
+      "lines": 302,
+      "public_classes": [
+        "PoseResult",
+        "PoseDetector"
+      ],
+      "public_functions": [
+        "draw_pose_landmarks"
+      ]
+    },
+    {
+      "path": "processing/preprocessing.py",
+      "lines": 314,
+      "public_classes": [
+        "InputValidationError",
+        "LetterboxMeta"
+      ],
+      "public_functions": [
+        "analyze_alpha_channel",
+        "decontaminate_alpha_fringe",
+        "load_image_rgb",
+        "load_image_with_alpha",
+        "resize_max_dim",
+        "apply_gaussian_denoise",
+        "resize_binary_mask",
+        "letterbox_image",
+        "unletterbox_prob_map",
+        "preprocess_for_unet"
+      ]
+    },
+    {
+      "path": "processing/restore.py",
+      "lines": 634,
+      "public_classes": [
+        "RestoreRegions",
+        "RestoreResult",
+        "OldGarmentRestorer"
+      ],
+      "public_functions": [
+        "compute_restore_regions",
+        "visualize_restore_regions"
+      ]
+    },
+    {
+      "path": "processing/segmentation.py",
+      "lines": 454,
+      "public_classes": [
+        "SegmentationResult",
+        "MiniUNetONNXSegmenter",
+        "MiniUNetTorchSegmenter",
+        "GarmentSegmenter"
+      ],
+      "public_functions": [
+        "segment_alpha_channel",
+        "segment_otsu",
+        "segment_hsv",
+        "segment_grabcut"
+      ]
+    },
+    {
+      "path": "ui/interactive_canvas.py",
+      "lines": 459,
+      "public_classes": [],
+      "public_functions": [
+        "encode_rgb_to_data_uri",
+        "serialize_canvas_value",
+        "create_interactive_landmark_canvas"
+      ]
+    },
+    {
+      "path": "ui/interface.py",
+      "lines": 792,
+      "public_classes": [],
+      "public_functions": [
+        "build_interface"
+      ]
+    },
+    {
+      "path": "ui/landmark_state.py",
+      "lines": 423,
+      "public_classes": [
+        "GlobalTransformParams",
+        "LandmarkEditorState"
+      ],
+      "public_functions": [
+        "compute_letterbox_rect",
+        "client_to_image_norm",
+        "image_norm_to_client",
+        "norm_to_pixel",
+        "pixel_to_norm"
+      ]
+    },
+    {
+      "path": "ui/sample_images.py",
+      "lines": 86,
+      "public_classes": [],
+      "public_functions": [
+        "garment_category_for_type",
+        "classify_garment",
+        "collect_person_examples",
+        "collect_garment_examples"
+      ]
+    },
+    {
+      "path": "evaluation/experiments.py",
+      "lines": 361,
+      "public_classes": [],
+      "public_functions": [
+        "exp1_and_2_segmentation_and_morphology",
+        "exp3_input_resolution_comparison",
+        "exp4_5_6_tryon_visual_ablations",
+        "run_all_experiments"
+      ]
+    },
+    {
+      "path": "evaluation/m01_baseline.py",
+      "lines": 2095,
+      "public_classes": [
+        "SessionResourceMonitor"
+      ],
+      "public_functions": [
+        "compute_psnr",
+        "compute_ssim_map",
+        "compute_ssim",
+        "compute_l1_error",
+        "compute_delta_e_lab",
+        "run_segmentation_baseline",
+        "run_m01_baseline",
+        "main"
+      ]
+    },
+    {
+      "path": "evaluation/metrics.py",
+      "lines": 196,
+      "public_classes": [],
+      "public_functions": [
+        "compute_boundary_iou",
+        "compute_binary_segmentation_metrics",
+        "aggregate_metric_dicts",
+        "compute_paired_psnr_ssim",
+        "get_process_memory_mb",
+        "benchmark_callable"
+      ]
+    },
+    {
+      "path": "evaluation/stage0_baseline.py",
+      "lines": 271,
+      "public_classes": [],
+      "public_functions": [
+        "run_stage0_baseline"
+      ]
+    },
+    {
+      "path": "evaluation/stage6_ablation.py",
+      "lines": 477,
+      "public_classes": [],
+      "public_functions": [
+        "run_stage6_ablation"
+      ]
+    },
+    {
+      "path": "evaluation/upgrade_v3_benchmark.py",
+      "lines": 754,
+      "public_classes": [],
+      "public_functions": [
+        "load_split_domain_sets",
+        "save_augmentation_preview",
+        "predict_probs_for_domains",
+        "score_prob_cache",
+        "tune_postprocessing_on_val",
+        "plot_abcd_results_and_error_visuals",
+        "export_selected_onnx_and_verify",
+        "run_full_abcd_benchmark",
+        "main"
+      ]
+    }
+  ]
+}

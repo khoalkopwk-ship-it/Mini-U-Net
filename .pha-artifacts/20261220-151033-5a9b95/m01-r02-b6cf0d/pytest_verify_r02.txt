@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Mini-U-Net-V4
+plugins: anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 42 items
+
+tests/test_dataset_and_augmentation.py::test_train_augmentor_keeps_mask_strictly_binary PASSED [  2%]
+tests/test_dataset_and_augmentation.py::test_dataset_splits_zero_leakage_if_present PASSED [  4%]
+tests/test_lower_garment_tryon.py::test_pants_landmarks_keep_two_legs_separate_and_build_mesh PASSED [  7%]
+tests/test_lower_garment_tryon.py::test_skirt_and_shorts_have_distinct_body_landmark_schemas PASSED [  9%]
+tests/test_lower_garment_tryon.py::test_short_dress_uses_dress_geometry_and_a_knee_bounded_hem PASSED [ 11%]
+tests/test_lower_garment_tryon.py::test_pipeline_renders_lower_garment_types[pants-mask0] PASSED [ 14%]
+tests/test_lower_garment_tryon.py::test_pipeline_renders_lower_garment_types[shorts-mask1] PASSED [ 16%]
+tests/test_lower_garment_tryon.py::test_pipeline_renders_lower_garment_types[skirt-mask2] PASSED [ 19%]
+tests/test_models.py::test_mini_unet_parameter_budget_and_shapes PASSED  [ 21%]
+tests/test_models.py::test_combined_segmentation_loss_backward PASSED    [ 23%]
+tests/test_models.py::test_soft_dice_and_sobel_edge_loss PASSED          [ 26%]
+tests/test_onnx_and_ui.py::test_gradio_interface_builds_cleanly PASSED   [ 28%]
+tests/test_onnx_and_ui.py::test_onnx_inference_requires_no_pytorch_import PASSED [ 30%]
+tests/test_processing.py::test_nearest_neighbor_mask_resize_strict_binary PASSED [ 33%]
+tests/test_processing.py::test_letterbox_roundtrip PASSED                [ 35%]
+tests/test_processing.py::test_morphology_fills_holes_and_preserves_opaque_core PASSED [ 38%]
+tests/test_processing.py::test_classical_segmenters_on_clean_garment PASSED [ 40%]
+tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized FAILED [ 42%]
+tests/test_processing.py::test_color_occlusion_blending_and_pipeline PASSED [ 45%]
+tests/test_sample_images.py::test_sample_collection_supports_all_formats_and_uncapped_count PASSED [ 47%]
+tests/test_sample_images.py::test_existing_garment_names_are_classified_into_requested_groups PASSED [ 50%]
+tests/test_sample_images.py::test_repository_samples_are_discovered_without_a_six_image_limit PASSED [ 52%]
+tests/test_sample_images.py::test_person_coverage_requires_visible_feet_for_full_length_garments PASSED [ 54%]
+tests/test_sample_images.py::test_person_coverage_blocks_cropped_knees_but_allows_shirts PASSED [ 57%]
+tests/test_sample_images.py::test_external_webp_upload_can_be_loaded PASSED [ 59%]
+tests/test_upgrade_v3.py::test_png_rgba_and_palette_transparency_preserved PASSED [ 61%]
+tests/test_upgrade_v3.py::test_alpha_all_zero_raises_and_all_255_routes_to_segmenter PASSED [ 64%]
+tests/test_upgrade_v3.py::test_fringe_decontamination_removes_white_halo PASSED [ 66%]
+tests/test_upgrade_v3.py::test_missing_corrupt_and_degenerate_landmark_guards PASSED [ 69%]
+tests/test_upgrade_v3.py::test_bounded_hole_filling_preserves_large_openings PASSED [ 71%]
+tests/test_upgrade_v3.py::test_guided_filter_range_and_edge_preservation PASSED [ 73%]
+tests/test_upgrade_v3.py::test_boundary_iou_semantics_and_empty_masks PASSED [ 76%]
+tests/test_upgrade_v3.py::test_v3_near_color_augmentation_and_single_sigmoid_loss PASSED [ 78%]
+tests/test_upgrade_v3_pipeline.py::test_collar_mask_does_not_protect_old_shirt_pixels PASSED [ 80%]
+tests/test_upgrade_v3_pipeline.py::test_letterbox_coordinate_mapping_and_padding_exclusion PASSED [ 83%]
+tests/test_upgrade_v3_pipeline.py::test_bidirectional_drag_and_global_slider_sync PASSED [ 85%]
+tests/test_upgrade_v3_pipeline.py::test_dress_preset_does_not_collapse_to_old_tshirt_hem_and_warns_when_clipped PASSED [ 88%]
+tests/test_upgrade_v3_pipeline.py::test_degenerate_and_flipped_mesh_detection PASSED [ 90%]
+tests/test_upgrade_v3_pipeline.py::test_localized_mesh_edit_isolation PASSED [ 92%]
+tests/test_upgrade_v3_pipeline.py::test_stage4_restore_four_regions_and_zero_outside_roi_change PASSED [ 95%]
+tests/test_upgrade_v3_pipeline.py::test_human_parser_caching_and_nearest_neighbor_labels PASSED [ 97%]
+tests/test_upgrade_v3_pipeline.py::test_main_py_cpu_import_requires_no_pytorch PASSED [100%]
+
+================================== FAILURES ===================================
+____________ test_landmarks_and_all_four_warp_methods_synchronized ____________
+tests\test_processing.py:105: in test_landmarks_and_all_four_warp_methods_synchronized
+    assert int((wres.warped_mask > 127).sum()) > 500
+E   AssertionError: assert 0 > 500
+E    +  where 0 = int(0)
+E    +    where 0 = <built-in method sum of numpy.ndarray object at 0x00000152113F61F0>()
+E    +      where <built-in method sum of numpy.ndarray object at 0x00000152113F61F0> = array([[0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       ...,\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0]], dtype=uint8) > 127.sum
+E    +        where array([[0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       ...,\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0]], dtype=uint8) = WarpResult(warped_rgb=array([[[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0]],\n\n       [[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0]],\n\n       [[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0]],\n\n       ...,\n\n       [[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0]],\n\n       [[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0]],\n\n       [[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0]]], dtype=uint8), warped_mask=array([[0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       ...,\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0],\n       [0, 0, 0, ..., 0, 0, 0]], dtype=uint8), warped_alpha=array([[0., 0., 0., ..., 0., 0., 0.],\n       [0., 0., 0., ..., 0., 0., 0.],\n       [0., 0., 0., ..., 0., 0., 0.],\n       ...,\n       [0., 0., 0., ..., 0., 0., 0.],\n       [0., 0., 0., ..., 0., 0., 0.],\n       [0., 0., 0., ..., 0., 0., 0.]], dtype=float32), method_used='affine_degenerate_fallback', elapsed_ms=0.0, validation=MeshValidationResult(is_valid=False, flipped_triangles=[(12, 10, 9)], degenerate_triangles=[], duplicate_point_pairs=[], self_intersections=[], max_stretch=3.492, min_stretch=0.329, tps_fold_ratio=0.04459, bad_point_names=['armpit_right', 'cuff_inner_right', 'cuff_outer_right'], warning='1 tam giác bị lật hướng; TPS fold-over (4.459% ROI); All warp candidates rejected; original person image retained'), fallback_history=['affine: rejected (1 tam giác bị lật hướng)', 'perspective: rejected (1 tam giác bị lật hướng)', 'mesh: rejected (1 tam giác bị lật hướng)', 'piecewise_affine: rejected (1 tam giác bị lật hướng; piecewise triangulation: 2 flipped, 5 degenerate)', 'tps: rejected (1 tam giác bị lật hướng; TPS fold-over (4.459% ROI))']).warped_mask
+=========================== short test summary info ===========================
+FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+======================== 1 failed, 41 passed in 26.20s ========================

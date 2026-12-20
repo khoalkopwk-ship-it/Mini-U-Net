@@ -1,0 +1,117 @@
+{
+  "module": "M02.2 - Garment Classification & Compatibility Gate",
+  "product_classification_n27": {
+    "category": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "garment_type": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "sleeve": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "shoulder": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "collar": {
+      "correct": 23,
+      "total": 27,
+      "accuracy": 0.8519
+    },
+    "body": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    }
+  },
+  "person_classification_n25": {
+    "category": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "garment_type": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "sleeve": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "shoulder": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "collar": {
+      "correct": 17,
+      "total": 25,
+      "accuracy": 0.68
+    },
+    "body": {
+      "correct": 24,
+      "total": 25,
+      "accuracy": 0.96
+    }
+  },
+  "compatibility_cases_total": 63,
+  "group_summary": {
+    "focus": {
+      "total": 6,
+      "same_category_true": 6,
+      "structurally_compatible_true": 1,
+      "auto_fit": 1,
+      "manual_edit_required": 2,
+      "reject": 3
+    },
+    "paired_gt": {
+      "total": 24,
+      "same_category_true": 24,
+      "structurally_compatible_true": 21,
+      "auto_fit": 21,
+      "manual_edit_required": 3,
+      "reject": 0
+    },
+    "unpaired_cross": {
+      "total": 24,
+      "same_category_true": 24,
+      "structurally_compatible_true": 5,
+      "auto_fit": 5,
+      "manual_edit_required": 4,
+      "reject": 15
+    },
+    "multicat_and_edge": {
+      "total": 9,
+      "same_category_true": 5,
+      "structurally_compatible_true": 1,
+      "auto_fit": 1,
+      "manual_edit_required": 3,
+      "reject": 5
+    }
+  },
+  "m01_baseline_comparison": {
+    "m01_auto_classification_supported": false,
+    "m01_hardcoded_garment_type_viton48": "short_sleeve (only 10/24 products actually short_sleeve = 41.7% type match)",
+    "m02_2_product_garment_type_accuracy_n27": 1.0,
+    "m02_2_person_garment_type_accuracy_n25": 1.0,
+    "m01_incompatible_pairs_blocked": 0,
+    "m02_2_focus_incompatible_caught": "4/4",
+    "m02_2_unpaired_cross_24_gated": "19/24 (reject=15, manual=4, auto_fit=5)"
+  },
+  "compatibility_check_latency_ms": {
+    "mean": 21.56,
+    "median": 18.89,
+    "max": 34.16
+  },
+  "exported_png_count": 67
+}

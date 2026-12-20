@@ -1,0 +1,11 @@
+region,r1_obs,r1_inf,r1_obs_pct,r1_obs_contour_err_px,r2_obs,r2_inf,r2_obs_pct,r2_obs_contour_err_px,r2_obs_contour_med_px,synth_indep_gt_semantic_err_obs_px,synth_indep_gt_semantic_err_inf_px,r2_top_inferred_reasons
+armpit,13,39,25.0,2.67,10,42,19.2,0.6,1.0,5.37,3.51,sleeve_merged_with_torso:22; arm_occluded:16; pose_inferred:3; hair_occluded:1
+collar,94,36,72.3,0.75,92,38,70.8,0.82,0.43,1.94,5.97,hair_occluded:24; unclear_boundary:12; far_from_observed_contour:2
+hem,10,120,7.7,1.83,20,110,15.4,0.61,0.25,0.0,0.0,tucked_in_waistband:88; arm_occluded:16; unclear_boundary:5; far_from_observed_contour:1
+lower_body,8,6,57.1,0.0,8,6,57.1,0.21,0.0,1.52,,top_occludes_waistband:4; unclear_boundary:2
+shoulder,40,12,76.9,0.08,36,16,69.2,0.09,0.0,14.48,18.95,hair_occluded:7; unclear_boundary:6; topology_adjusted:2; pose_inferred:1
+side_left,9,17,34.6,4.81,7,19,26.9,0.0,0.0,0.22,2.0,arm_occluded:14; far_from_observed_contour:4; unclear_boundary:1
+side_right,9,17,34.6,4.01,7,19,26.9,0.0,0.0,0.22,2.0,arm_occluded:15; far_from_observed_contour:2; hair_occluded:1; unclear_boundary:1
+sleeve_left,21,37,36.2,5.42,13,45,22.4,0.94,0.53,7.81,7.46,arm_occluded:16; sleeve_merged_with_torso:12; pose_inferred:8; topology_adjusted:6
+sleeve_right,20,38,34.5,9.68,8,50,13.8,1.06,0.9,7.81,7.46,arm_occluded:18; sleeve_merged_with_torso:13; pose_inferred:8; topology_adjusted:7
+waist,14,38,26.9,2.29,12,40,23.1,0.53,0.0,0.55,0.0,arm_occluded:31; far_from_observed_contour:5; pose_inferred:2; unclear_boundary:2

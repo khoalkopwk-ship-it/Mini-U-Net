@@ -1,0 +1,69 @@
+=== M02.3 ROUND 5 — TARGET GEOMETRY EXTRACTION R3 -> R4 -> R5 REPORT ===
+Artifact Dir: D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m03-r05-b1e1e5
+Geometry Validation V5 modified: False | Elapsed: 55.53s
+
+[1] REAL COMPATIBLE BENCHMARK (n=27 exact same M02.2 auto_fit pairs: R3 -> R4 -> R5)
+  V5 Valid / Invalid     : 26/27 (1 inv) -> 26/27 (1 inv) -> 26/27 (1 inv) | Leaked: 0
+  Routing (M02.3)        : auto 18->17->17 | manual 9->10->10
+  Mesh Errors (R5)       : flipped=0 deg=0 dup=0 self-X=0
+  Poly IoU (unoccluded)  : 0.8794 -> 0.9043 -> 0.9135
+  Poly IoU (raw)         : 0.8447 -> 0.8677 -> 0.8773
+  Obs Contour Error (px) : 0.49 -> 0.57 -> 0.55 px (NME: 0.0031)
+  Sleeve-to-Arm Drift    : 27.83 -> 19.23 -> 21.95 px (max-norm: 0.2204->0.1641->0.1771 sh)
+  Target Obs / Inf Ratio : 36.0% -> 36.0% -> 37.0% (221/598)
+  Tucked-In Audit (n=26) : 26/26 (FP=0, FN=0)
+  GT Leakage (27 pairs)  : pixel_leaks=0 | landmark_leaks=0
+
+[2] PER-REGION R3 -> R4 -> R5 (Observed %, Contour Err, Independent-GT Semantic Err)
+  armpit      : obs%  19.2-> 17.3-> 17.3% | cerr 0.60->0.56->0.56px | indepGT_obs  1.73-> 2.18-> 1.51px | indepGT_inf  3.51-> 1.41-> 1.41px
+  collar      : obs%  67.7-> 67.7-> 72.3% | cerr 0.73->0.73->0.75px | indepGT_obs  1.06->  1.1-> 1.06px | indepGT_inf  1.82-> 1.82-> 1.82px
+  hem         : obs%  15.4-> 15.4-> 15.4% | cerr 0.61->0.36->0.41px | indepGT_obs   0.0->  0.0->  0.0px | indepGT_inf   0.0->  0.0->  0.0px
+  lower_body  : obs%  57.1-> 57.1-> 71.4% | cerr 0.21->0.21->0.81px | indepGT_obs  2.62-> 7.04-> 0.14px | indepGT_inf      ->     ->     px
+  shoulder    : obs%  63.5-> 63.5-> 65.4% | cerr 0.10->0.10->0.07px | indepGT_obs  7.89-> 7.89-> 2.32px | indepGT_inf   6.0->  6.0-> 1.41px
+  side_left   : obs%  34.6-> 15.4-> 15.4% | cerr 0.00->0.00->0.00px | indepGT_obs  0.71->  1.0->  0.2px | indepGT_inf   2.0->  0.0->  0.0px
+  side_right  : obs%  26.9-> 15.4-> 15.4% | cerr 0.00->0.00->0.00px | indepGT_obs  0.71->  1.0->  0.2px | indepGT_inf   2.0->  0.0->  0.0px
+  sleeve_left : obs%  25.9-> 37.9-> 36.2% | cerr 0.67->0.86->0.64px | indepGT_obs  2.76-> 2.57-> 3.08px | indepGT_inf  2.65-> 2.39-> 3.09px
+  sleeve_right: obs%  19.0-> 32.8-> 29.3% | cerr 0.54->0.59->0.31px | indepGT_obs  2.76-> 2.57-> 3.08px | indepGT_inf  2.65-> 2.39-> 3.09px
+  waist       : obs%  26.9-> 15.4-> 15.4% | cerr 0.00->0.00->0.00px | indepGT_obs  0.76-> 0.51-> 0.17px | indepGT_inf   0.4->  0.0->  0.0px
+
+[3] INDEPENDENT-GT SYNTHETIC SUITE (n=8)
+  V5 Valid / Invalid     : 8/8 (0 inv)
+  M02.3 Standalone Route : auto=7/8, manual=1/8
+  Indep-GT Semantic Err  : obs 1.91->2.53->1.18 px | inf 2.65->1.45->1.01 px
+  GT Exclusion Audit     : pixel_leaks=0 | landmark_leaks=0
+
+[4] INDEPENDENT BRIDGE VERIFICATION (Arm-split + Hair-split)
+  Arm bridge  : raw_cc=2 -> clean_cc=1 | bridged_px=3808 | obs_valid_leaks=0 | obs_bound_leaks=0
+  Hair bridge : bridged_px=1904 | collar_opening_leaks=0 | obs_valid_leaks=0
+
+[5] BILATERAL 00013_00 & HAIR-OCCLUDED SHOULDER-SLEEVE AUDIT
+  - paired_02_00008_00 (long_sleeve): st=extracted_ok obs=11/26 iou=0.864 apL=(158.0,388.7)[inferred/sleeve_merged_with_torso] apR=(362.0,360.4)[inferred/sleeve_merged_with_torso] coL=(83.4,683.5)[observed] coR=(378.8,674.9)[inferred] sh_cutL=15.26px sh_cutR=24.15px
+  - paired_03_00013_00 (short_sleeve): st=extracted_ok obs=8/22 iou=0.9536 apL=(191.0,391.0)[inferred/arm_occluded] apR=(364.0,392.0)[inferred/arm_occluded] coL=(152.0,377.0)[observed] coR=(433.0,369.0)[observed] sh_cutL=11.74px sh_cutR=12.6px
+  - paired_04_00017_00 (short_sleeve): st=manual_edit_required obs=4/22 iou=0.8728 apL=(140.5,358.8)[inferred/sleeve_merged_with_torso] apR=(379.5,363.1)[inferred/sleeve_merged_with_torso] coL=(92.2,401.0)[inferred] coR=(521.5,390.0)[inferred] sh_cutL=8.29px sh_cutR=5.82px
+  - paired_07_00055_00 (short_sleeve): st=extracted_ok obs=9/22 iou=0.9585 apL=(138.7,313.0)[inferred/arm_occluded] apR=(396.3,345.0)[inferred/arm_occluded] coL=(86.0,313.0)[observed] coR=(430.0,343.0)[observed] sh_cutL=8.08px sh_cutR=16.86px
+  - paired_08_00057_00 (short_sleeve): st=manual_edit_required obs=3/22 iou=0.9282 apL=(158.5,344.9)[inferred/sleeve_merged_with_torso] apR=(391.5,371.1)[inferred/hair_occluded] coL=(63.0,399.0)[inferred] coR=(436.5,376.6)[inferred] sh_cutL=10.22px sh_cutR=0.0px
+  - paired_09_00064_00 (long_sleeve): st=manual_edit_required obs=3/26 iou=0.776 apL=(243.0,497.0)[observed/] apR=(438.5,388.5)[inferred/sleeve_merged_with_torso] coL=(149.3,588.4)[inferred] coR=(542.9,718.5)[inferred] sh_cutL=30.32px sh_cutR=37.54px
+  - paired_19_viton_00006 (long_sleeve): st=manual_edit_required obs=5/26 iou=0.943 apL=(132.0,262.7)[inferred/sleeve_merged_with_torso] apR=(270.0,252.5)[inferred/sleeve_merged_with_torso] coL=(81.4,445.5)[inferred] coR=(290.7,458.4)[inferred] sh_cutL=10.68px sh_cutR=13.03px
+  - cross_03_00013_00_to_00017_00 (short_sleeve): st=extracted_ok obs=8/22 iou=0.9536 apL=(191.0,391.0)[inferred/arm_occluded] apR=(364.0,392.0)[inferred/arm_occluded] coL=(152.0,377.0)[observed] coR=(433.0,369.0)[observed] sh_cutL=11.74px sh_cutR=12.6px
+  - cross_07_00055_00_to_00057_00 (short_sleeve): st=extracted_ok obs=9/22 iou=0.9585 apL=(138.7,313.0)[inferred/arm_occluded] apR=(396.3,345.0)[inferred/arm_occluded] coL=(86.0,313.0)[observed] coR=(430.0,343.0)[observed] sh_cutL=8.08px sh_cutR=16.86px
+  - 32_synth_hair_occlusion (short_sleeve): st=manual_edit_required obs=19/22 iou=0.9435 apL=(98.0,179.0)[observed] apR=(222.0,179.0)[observed] coL=(74.0,183.0)[observed] coR=(246.0,183.0)[observed] sh_cutL=22.49px sh_cutR=22.49px
+
+[6] R4 -> R5 REGRESSION / TRADE-OFF AUDIT (27 PAIRS)
+  - paired_03_00013_00 (extracted_ok): sleeve_drift 15.4->21.9px (+6.5px)
+  - paired_04_00017_00 (manual_edit_required): iou_unocc 0.8830->0.8728 (-0.0102); sleeve_drift 52.2->55.3px (+3.1px)
+  - paired_07_00055_00 (extracted_ok): sleeve_drift 30.1->35.4px (+5.3px)
+  - paired_08_00057_00 (manual_edit_required): iou_unocc 0.9445->0.9282 (-0.0163); sleeve_drift 27.7->33.1px (+5.4px)
+  - paired_12_00071_00 (extracted_ok): sleeve_drift 25.0->37.5px (+12.5px)
+  - paired_15_viton_00002 (extracted_ok): sleeve_drift 10.6->13.0px (+2.4px)
+  - paired_22_viton_00009 (extracted_ok): sleeve_drift 14.3->19.6px (+5.2px)
+  - cross_03_00013_00_to_00017_00 (extracted_ok): sleeve_drift 15.4->21.9px (+6.5px)
+  - cross_07_00055_00_to_00057_00 (extracted_ok): sleeve_drift 30.1->35.4px (+5.3px)
+
+[7] COMPARISON OVERLAYS (R4 BEFORE vs R5 AFTER)
+  - compare_r04_vs_r05_case04_paired03_00013.png
+  - compare_r04_vs_r05_case10_paired10_00067.png
+  - compare_r04_vs_r05_case12_paired12_00071.png
+  - compare_r04_vs_r05_case21_paired22_viton00009.png
+  - compare_r04_vs_r05_case25_cross03_00013_to_00017.png
+  - compare_r04_vs_r05_case32_synth_hair_occlusion.png
+  - compare_r04_vs_r05_case35_synth_narrow_pants.png

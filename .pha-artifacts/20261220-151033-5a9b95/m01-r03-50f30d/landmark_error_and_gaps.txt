@@ -1,0 +1,43 @@
+=== M02.1 ROUND 3 — LANDMARK ERROR MEASUREMENT AUDIT & MISSING ITEMS FOR M02 ===
+
+[1] LANDMARK ALIGNMENT ERROR STATUS: NOT MEASURED IN V5 STAGE A OR M01
+Direct codebase & artifact audit proof:
+- Audited all 13 CSV files in canonical M01 directory:
+    D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r06-2354c2
+  Try-on CSVs (tryon_paired_gt_24_cold_warm.csv, tryon_cross_24_cold_warm.csv,
+  tryon_fullbody_multicat_cold_warm.csv) each have 69 columns.
+  ONLY landmark-related column is timing: `t_landmark_ms`.
+  Spatial alignment proxies recorded in M01 are mask/bbox-level only:
+    `mask_vs_old_iou`, `top_y_shift_px`, `bottom_y_shift_px`,
+    `width_ratio_vs_old`, `exposed_old_ratio`,
+    `flipped_triangles`, `degenerate_triangles`, `self_intersections`,
+    `max_stretch`, `min_stretch`, `tps_fold_ratio`.
+- Audited all 7 Python files in evaluation/ (experiments.py, m01_baseline.py, metrics.py,
+  stage0_baseline.py, stage6_ablation.py, upgrade_v3_benchmark.py, __init__.py):
+  ZERO implementations of landmark Euclidean error (px), shoulder-normalized NME,
+  PCK, or per-region landmark alignment error (collar, shoulder, armpit, sleeve, torso, hem).
+
+[2] M01 ARTIFACT INTEGRITY & BASELINE NUMBERS (RE-VERIFIED DIRECTLY IN ROUND 3)
+- Canonical M01 dir : D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r06-2354c2
+- Disk verification : 24/24 non-PNG files valid (0 empty, all JSON parse cleanly); 56/56 PNGs valid (PNG header + IEND intact, 0 corrupt).
+- Recomputed from raw cold CSVs:
+    follow_product   : 41/53 valid (77.4%), 12/53 rejected (22.6%), valid mask_vs_old_iou mean = 0.6413, flipped_cases = 10, self_intersect_cases = 8
+    match_old_garment: 35/48 valid (72.9%), 13/48 rejected (27.1%), valid mask_vs_old_iou mean = 0.8416, flipped_cases = 13, self_intersect_cases = 9
+- Segmentation test90 (Mini U-Net ONNX FP32): studio IoU=0.9531, near_color=0.8951, cluttered=0.8192, Macro-3 IoU=0.8891 (BIoU=0.6674).
+- Resource peaks (M01 profile): OS Peak Working Set = 1714.62 MiB (1.674 GiB <= 14 GB budget); Process VRAM = 0.0 MiB (CPU-only .venv).
+
+[3] MISSING ITEMS REQUIRED FOR M02 (GEOMETRY FIRST — SAME-CATEGORY FITTING)
+1. Automatic garment & worn-clothing category/style classifier + same-category compatibility checker (Req 3):
+   - Classify both product (from mask/geometry) and person worn garment (from Human Parsing + Pose) into category (top/dress/bottom) & style (sleeveless/short_sleeve/long_sleeve/short_dress/long_dress/pants/shorts/skirt).
+   - Gate auto-fitting to compatible same-category pairs (M01 hardcoded `short_sleeve` for all 24 VITON/VITON-HD pairs).
+2. Old-garment contour & semantic landmark extraction + design-preserving target mapping (Req 4, 5, 7):
+   - Fix dead-code `refine_auto_fit()` in `processing/landmark_matching.py:1697-1717`.
+   - Fix source-contour self-intersection/duplicate bugs causing 4/6 rejected garments and the 1-px inverted right-sleeve triangle failing `tests/test_processing.py:105`.
+   - Map source landmarks to compatible old-garment targets while preserving collar shape, sleeve length, print aspect ratio, and garment structure (avoid 92% blind snap collapse).
+3. Geometry-only stage separation & M02 diagnostic bundle (Req 9, 10):
+   - Decouple pure geometry output (raw warped garment RGB + mask + alpha + validation) from `coverage_refine`, `color_correction`, `old_garment_restore`, and `blending`.
+   - Expose unified diagnostic overlay: old/product masks, source landmarks, target landmarks, contours, and raw warped garment.
+4. Landmark alignment error & M02 geometry benchmark (Acceptance Criteria):
+   - Implement landmark error metrics: mean/median px error & shoulder-normalized NME (overall + per-region: collar, shoulder, armpit, sleeve, torso, hem), design-feature preservation error, compatible-target IoU, and mesh failure count.
+   - Produce before-vs-after M02 geometry-only comparison on compatible same-category cases (including `match_old_garment` on `fullbody_multicat_5` which M01 omitted).
+5. Note on environment: `.venv\Scripts\python.exe` launcher is broken; run via `C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe` with `PYTHONPATH=D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages`.

@@ -1,0 +1,671 @@
+{
+  "garment_type": "long_sleeve",
+  "blocked_by_compatibility": false,
+  "compatibility_decision": "auto_fit",
+  "extraction_status": "extracted_ok",
+  "requires_manual_edit": false,
+  "manual_edit_reasons": [],
+  "same_category": true,
+  "structurally_compatible": true,
+  "source_observed": 26,
+  "source_inferred": 0,
+  "source_gt_valid": 26,
+  "source_valid_topology": true,
+  "source_flags": [],
+  "target_observed": 15,
+  "target_inferred": 11,
+  "target_gt_valid": 15,
+  "target_valid_topology": true,
+  "target_flags": [
+    "tucked_in_hem_detected"
+  ],
+  "target_errors": [],
+  "tucked_in_detected": true,
+  "tucked_in_ratio": 0.9716,
+  "arm_occlusion_detected": false,
+  "arm_occlusion_ratio": 0.0057,
+  "hair_occlusion_detected": false,
+  "hair_occlusion_ratio": 0.0,
+  "unclear_boundary_detected": false,
+  "boundary_clarity_score": 1.0,
+  "hem_border_clipped": false,
+  "split_components_count": 1,
+  "v5_is_valid": true,
+  "v5_flipped_triangles": 0,
+  "v5_degenerate_triangles": 0,
+  "v5_duplicate_pairs": 0,
+  "v5_self_intersections": 0,
+  "v5_max_stretch": 1.659,
+  "v5_min_stretch": 0.278,
+  "v5_warning": "",
+  "v5_bad_points": [],
+  "metrics": {
+    "poly_iou_raw_target": 0.9319,
+    "poly_iou_unoccluded_target": 0.9399,
+    "mean_obs_boundary_err_px": 0.28,
+    "median_obs_boundary_err_px": 0.0,
+    "obs_boundary_nme": 0.0014,
+    "mean_sleeve_arm_drift_px": 7.92,
+    "max_sleeve_arm_drift_px": 15.5,
+    "max_sleeve_arm_drift_norm": 0.0762,
+    "shoulder_width_px": 203.3,
+    "target_observed_ratio": 0.5769,
+    "region_observed_inferred": {
+      "collar": {
+        "observed": 5,
+        "inferred": 0
+      },
+      "shoulder": {
+        "observed": 2,
+        "inferred": 0
+      },
+      "sleeve_left": {
+        "observed": 2,
+        "inferred": 2
+      },
+      "sleeve_right": {
+        "observed": 3,
+        "inferred": 1
+      },
+      "armpit": {
+        "observed": 1,
+        "inferred": 1
+      },
+      "side_left": {
+        "observed": 0,
+        "inferred": 1
+      },
+      "side_right": {
+        "observed": 1,
+        "inferred": 0
+      },
+      "waist": {
+        "observed": 1,
+        "inferred": 1
+      },
+      "hem": {
+        "observed": 0,
+        "inferred": 5
+      }
+    }
+  },
+  "elapsed_ms": 277.02,
+  "source_landmarks": {
+    "collar_left_peak": {
+      "name": "collar_left_peak",
+      "region": "collar",
+      "x": 187.0,
+      "y": 74.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.41
+    },
+    "collar_left": {
+      "name": "collar_left",
+      "region": "collar",
+      "x": 234.0,
+      "y": 150.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "collar_center": {
+      "name": "collar_center",
+      "region": "collar",
+      "x": 281.0,
+      "y": 144.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "collar_right": {
+      "name": "collar_right",
+      "region": "collar",
+      "x": 328.0,
+      "y": 142.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "collar_right_peak": {
+      "name": "collar_right_peak",
+      "region": "collar",
+      "x": 375.0,
+      "y": 74.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 2.24
+    },
+    "shoulder_left": {
+      "name": "shoulder_left",
+      "region": "shoulder",
+      "x": 96.0,
+      "y": 124.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "shoulder_right": {
+      "name": "shoulder_right",
+      "region": "shoulder",
+      "x": 467.0,
+      "y": 123.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "elbow_outer_left": {
+      "name": "elbow_outer_left",
+      "region": "sleeve_left",
+      "x": 51.0,
+      "y": 478.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 9.0
+    },
+    "elbow_inner_left": {
+      "name": "elbow_inner_left",
+      "region": "sleeve_left",
+      "x": 120.0,
+      "y": 478.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 9.0
+    },
+    "elbow_inner_right": {
+      "name": "elbow_inner_right",
+      "region": "sleeve_right",
+      "x": 444.0,
+      "y": 473.5,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.12
+    },
+    "elbow_outer_right": {
+      "name": "elbow_outer_right",
+      "region": "sleeve_right",
+      "x": 514.0,
+      "y": 473.5,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.12
+    },
+    "cuff_outer_left": {
+      "name": "cuff_outer_left",
+      "region": "sleeve_left",
+      "x": 60.0,
+      "y": 672.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "cuff_inner_left": {
+      "name": "cuff_inner_left",
+      "region": "sleeve_left",
+      "x": 117.0,
+      "y": 672.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.0
+    },
+    "cuff_inner_right": {
+      "name": "cuff_inner_right",
+      "region": "sleeve_right",
+      "x": 464.0,
+      "y": 667.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.0
+    },
+    "cuff_outer_right": {
+      "name": "cuff_outer_right",
+      "region": "sleeve_right",
+      "x": 520.0,
+      "y": 667.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "armpit_left": {
+      "name": "armpit_left",
+      "region": "armpit",
+      "x": 148.0,
+      "y": 278.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.0
+    },
+    "armpit_right": {
+      "name": "armpit_right",
+      "region": "armpit",
+      "x": 413.0,
+      "y": 274.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.0
+    },
+    "side_upper_left": {
+      "name": "side_upper_left",
+      "region": "side_left",
+      "x": 163.0,
+      "y": 388.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "side_upper_right": {
+      "name": "side_upper_right",
+      "region": "side_right",
+      "x": 399.0,
+      "y": 388.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "waist_left": {
+      "name": "waist_left",
+      "region": "waist",
+      "x": 146.0,
+      "y": 517.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "waist_right": {
+      "name": "waist_right",
+      "region": "waist",
+      "x": 426.0,
+      "y": 517.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "hem_left": {
+      "name": "hem_left",
+      "region": "hem",
+      "x": 125.0,
+      "y": 668.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.41
+    },
+    "hem_mid_left": {
+      "name": "hem_mid_left",
+      "region": "hem",
+      "x": 203.25,
+      "y": 678.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.25
+    },
+    "hem_center": {
+      "name": "hem_center",
+      "region": "hem",
+      "x": 281.5,
+      "y": 677.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.5
+    },
+    "hem_mid_right": {
+      "name": "hem_mid_right",
+      "region": "hem",
+      "x": 359.75,
+      "y": 675.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.25
+    },
+    "hem_right": {
+      "name": "hem_right",
+      "region": "hem",
+      "x": 438.0,
+      "y": 666.0,
+      "status": "observed",
+      "confidence": 0.92,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.0
+    }
+  },
+  "target_landmarks": {
+    "collar_left_peak": {
+      "name": "collar_left_peak",
+      "region": "collar",
+      "x": 269.0,
+      "y": 264.0,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "collar_left": {
+      "name": "collar_left",
+      "region": "collar",
+      "x": 296.5,
+      "y": 302.0,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.5
+    },
+    "collar_center": {
+      "name": "collar_center",
+      "region": "collar",
+      "x": 324.0,
+      "y": 306.0,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "collar_right": {
+      "name": "collar_right",
+      "region": "collar",
+      "x": 360.0,
+      "y": 298.0,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "collar_right_peak": {
+      "name": "collar_right_peak",
+      "region": "collar",
+      "x": 396.0,
+      "y": 263.0,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "shoulder_left": {
+      "name": "shoulder_left",
+      "region": "shoulder",
+      "x": 218.0,
+      "y": 283.0,
+      "status": "observed",
+      "confidence": 0.89,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "shoulder_right": {
+      "name": "shoulder_right",
+      "region": "shoulder",
+      "x": 451.0,
+      "y": 283.0,
+      "status": "observed",
+      "confidence": 0.89,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "elbow_outer_left": {
+      "name": "elbow_outer_left",
+      "region": "sleeve_left",
+      "x": 182.6,
+      "y": 484.42,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.73
+    },
+    "elbow_inner_left": {
+      "name": "elbow_inner_left",
+      "region": "sleeve_left",
+      "x": 211.86,
+      "y": 488.81,
+      "status": "inferred",
+      "confidence": 0.65,
+      "occlusion_reason": "sleeve_merged_with_torso",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "elbow_inner_right": {
+      "name": "elbow_inner_right",
+      "region": "sleeve_right",
+      "x": 410.55,
+      "y": 489.6,
+      "status": "observed",
+      "confidence": 0.85,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.68
+    },
+    "elbow_outer_right": {
+      "name": "elbow_outer_right",
+      "region": "sleeve_right",
+      "x": 467.23,
+      "y": 489.6,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.46
+    },
+    "cuff_outer_left": {
+      "name": "cuff_outer_left",
+      "region": "sleeve_left",
+      "x": 163.57,
+      "y": 648.49,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.66
+    },
+    "cuff_inner_left": {
+      "name": "cuff_inner_left",
+      "region": "sleeve_left",
+      "x": 190.13,
+      "y": 645.97,
+      "status": "inferred",
+      "confidence": 0.6,
+      "occlusion_reason": "gt_excluded_boundary",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "cuff_inner_right": {
+      "name": "cuff_inner_right",
+      "region": "sleeve_right",
+      "x": 415.34,
+      "y": 662.36,
+      "status": "inferred",
+      "confidence": 0.6,
+      "occlusion_reason": "gt_excluded_boundary",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "cuff_outer_right": {
+      "name": "cuff_outer_right",
+      "region": "sleeve_right",
+      "x": 446.07,
+      "y": 668.81,
+      "status": "observed",
+      "confidence": 0.88,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.2
+    },
+    "armpit_left": {
+      "name": "armpit_left",
+      "region": "armpit",
+      "x": 217.0,
+      "y": 392.9,
+      "status": "inferred",
+      "confidence": 0.65,
+      "occlusion_reason": "sleeve_merged_with_torso",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "armpit_right": {
+      "name": "armpit_right",
+      "region": "armpit",
+      "x": 404.0,
+      "y": 453.0,
+      "status": "observed",
+      "confidence": 0.86,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 1.0
+    },
+    "side_upper_left": {
+      "name": "side_upper_left",
+      "region": "side_left",
+      "x": 227.0,
+      "y": 440.0,
+      "status": "inferred",
+      "confidence": 0.64,
+      "occlusion_reason": "sleeve_merged_with_torso",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "side_upper_right": {
+      "name": "side_upper_right",
+      "region": "side_right",
+      "x": 403.0,
+      "y": 478.0,
+      "status": "observed",
+      "confidence": 0.87,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "waist_left": {
+      "name": "waist_left",
+      "region": "waist",
+      "x": 217.0,
+      "y": 488.0,
+      "status": "inferred",
+      "confidence": 0.64,
+      "occlusion_reason": "sleeve_merged_with_torso",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "waist_right": {
+      "name": "waist_right",
+      "region": "waist",
+      "x": 403.0,
+      "y": 503.0,
+      "status": "observed",
+      "confidence": 0.87,
+      "occlusion_reason": "",
+      "is_ground_truth_valid": true,
+      "boundary_dist_px": 0.0
+    },
+    "hem_left": {
+      "name": "hem_left",
+      "region": "hem",
+      "x": 213.0,
+      "y": 541.0,
+      "status": "inferred",
+      "confidence": 0.62,
+      "occlusion_reason": "tucked_in_waistband",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "hem_mid_left": {
+      "name": "hem_mid_left",
+      "region": "hem",
+      "x": 261.25,
+      "y": 545.0,
+      "status": "inferred",
+      "confidence": 0.62,
+      "occlusion_reason": "tucked_in_waistband",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "hem_center": {
+      "name": "hem_center",
+      "region": "hem",
+      "x": 309.5,
+      "y": 553.0,
+      "status": "inferred",
+      "confidence": 0.62,
+      "occlusion_reason": "tucked_in_waistband",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "hem_mid_right": {
+      "name": "hem_mid_right",
+      "region": "hem",
+      "x": 357.75,
+      "y": 549.0,
+      "status": "inferred",
+      "confidence": 0.62,
+      "occlusion_reason": "tucked_in_waistband",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    },
+    "hem_right": {
+      "name": "hem_right",
+      "region": "hem",
+      "x": 406.0,
+      "y": 531.0,
+      "status": "inferred",
+      "confidence": 0.62,
+      "occlusion_reason": "tucked_in_waistband",
+      "is_ground_truth_valid": false,
+      "boundary_dist_px": null
+    }
+  },
+  "pixel_leaks": 0,
+  "lm_leaks": []
+}

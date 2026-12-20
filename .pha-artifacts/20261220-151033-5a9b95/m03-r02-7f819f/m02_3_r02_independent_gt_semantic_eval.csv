@@ -1,0 +1,9 @@
+case,garment_type,v5_valid,extraction_status,requires_manual_edit,observed,inferred,gt_valid,poly_iou_unoccluded,obs_contour_err_px,indep_gt_semantic_err_obs_px,indep_gt_semantic_err_inf_px,max_sleeve_arm_drift_norm,gt_pixel_leak_count,occluded_landmark_gt_leak_count,tucked_in,arm_occ,hair_occ,unclear_edge,clarity
+28_synth_clean_short_sleeve,short_sleeve,True,manual_edit_required,True,20,2,20,0.9485,0.34,3.02,9.26,0.0377,0,0,False,False,False,False,1.0
+29_synth_arm_occlusion,short_sleeve,True,manual_edit_required,True,16,6,16,0.941,0.3,3.85,4.37,0.0431,0,0,False,True,False,False,1.0
+30_synth_tucked_in_hem,short_sleeve,True,manual_edit_required,True,15,7,15,0.9354,0.46,4.25,2.65,0.0377,0,0,True,False,False,False,1.0
+31_synth_untucked_over_pants,short_sleeve,True,manual_edit_required,True,20,2,20,0.9485,0.34,3.02,9.26,0.0377,0,0,False,False,False,False,1.0
+32_synth_hair_occlusion,short_sleeve,True,manual_edit_required,True,18,4,18,0.9589,0.44,3.75,18.31,0.0377,0,0,False,False,True,False,1.0
+33_synth_unclear_boundary,short_sleeve,True,manual_edit_required,True,0,22,0,0.9704,,,3.59,0.0377,0,0,False,False,False,True,0.0829
+34_synth_long_sleeve_arm_aligned,long_sleeve,True,manual_edit_required,True,22,4,22,0.9412,0.23,4.87,3.76,0.03,0,0,False,False,False,False,1.0
+35_synth_narrow_pants,pants,True,blocked_incompatible,False,14,0,14,0.7901,2.26,1.52,,,0,0,False,False,False,False,1.0

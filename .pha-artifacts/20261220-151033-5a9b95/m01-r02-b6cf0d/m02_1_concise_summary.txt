@@ -1,0 +1,66 @@
+=== M02.1 ROUND 2 — CONCISE BASELINE VERIFICATION (V5 STAGE A & M01) ===
+Policy: Read-only audit from existing M01 artifacts + live pytest on HEAD; NO code changes; NO full baseline re-run; visual=False.
+
+[1] GIT VERIFICATION (verbatim proof: git_verification.txt)
+- Branch         : pha-agent-v1
+- HEAD commit    : 4bba9d658d17f2d897beb354b9ba4b9a38c4493c (chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06))
+- Eval commit    : 79984198d8ef84216624dd636d2dbf81bd7ffbda (feat(eval): add M01 baseline evaluation and defect diagnosis suite)
+- Base main      : 54883eaa229c2c46b2aca5e047f5f6e7e6dabf36
+- Unchanged scope: git diff --stat = EMPTY (0 tracked edits); git diff 7998419..HEAD on processing/, ui/, models/, config.py, main.py, tests/, evaluation/ = EMPTY (zero code drift).
+
+[2] ARTIFACT RECONCILIATION & INTEGRITY (full SHA-256 audit: artifact_integrity_audit.csv)
+- Canonical M01 dir : D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r06-2354c2
+- Report/CSV/JSON   : 24/24 OK (0 missing, 0 corrupt)
+- Visual PNGs (M01) : 56/56 OK (53 case strips + 3 contact sheets; valid PNG signature+IHDR+IEND, 0 corrupt)
+- Input-Case-Output : 52 inputs (25 persons + 27 garments) <-> 53 cases (24 paired_gt + 24 unpaired_cross + 5 fullbody) <-> 56 PNGs
+- Checkpoints/Data  : 3/3 ONNX checkpoints OK; dataset/images=600, dataset/masks=600, samples=25+27
+- Metric cross-check: Raw CSV recomputation vs M01 summary CSV/JSON -> mismatches=0 (100% consistent).
+
+[3] PYTEST SUMMARY (verbatim log: pytest_verify_r02.txt)
+- Live run on HEAD 4bba9d6: 41 PASSED, 1 FAILED (total 42) — exact match with M01 pytest_baseline.txt.
+- Failing test : tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+- Root cause   : Direct warp_garment() call on synthetic 320x240 T-shirt mask hits 1-px vertical inversion on right sleeve -> 1 flipped triangle (12,10,9) -> all 5 warp candidates rejected -> returns empty mask (sum=0 <= 500).
+
+[4] TARGET IoU BY MODE & MESH FAILURES / TOTAL CASES (recomputed: m02_1_baseline_metrics_recomputed.csv)
+- follow_product (all_53):
+    Valid=41/53 (77.4%), Rejected/Failed=12/53 (22.6%)
+    Target IoU (mask_vs_old_iou): VALID mean=0.6413 (med=0.6502, min=0.4576, max=0.801) | ALL_53 mean=0.4961
+    Mesh errors (out of 53): flipped_tri=10, self_intersect=8, degen_tri=0, stretch_viol=4, tps_fold_notes=16 (valid_damped=9/41, valid_fallback=9/41)
+- match_old_garment (all_48; paired_24 + cross_24):
+    Valid=35/48 (72.9%), Rejected/Failed=13/48 (27.1%)
+    Target IoU (mask_vs_old_iou): VALID mean=0.8416 (med=0.8649, min=0.5778, max=0.9662) | ALL_48 mean=0.6137
+    Mesh errors (out of 48): flipped_tri=13, self_intersect=9, degen_tri=0, stretch_viol=8, tps_fold_notes=19 (valid_damped=23/35, valid_fallback=14/35)
+- Per-suite breakdown (VALID mean IoU | ALL mean IoU | rejected/total):
+    paired_gt_24      | follow_product   : 0.6752 | 0.5064 | 6/24 rejected (flipped=4, self_int=4)
+    paired_gt_24      | match_old_garment: 0.8523 | 0.6392 | 6/24 rejected (flipped=6, self_int=4)
+    unpaired_cross_24 | follow_product   : 0.6252 | 0.4689 | 6/24 rejected (flipped=6, self_int=4)
+    unpaired_cross_24 | match_old_garment: 0.8303 | 0.5881 | 7/24 rejected (flipped=7, self_int=5)
+    fullbody_multicat | follow_product   : 0.5769 | 0.5769 | 0/5 rejected (damped=3/5)
+- Segmentation test90 (N=90 x 3 domains, Mini U-Net ONNX):
+    studio IoU=0.9531 BIoU=0.7785 | near_color IoU=0.8951 BIoU=0.6406 | cluttered IoU=0.8192 BIoU=0.583 | Macro-3 IoU=0.8891 BIoU=0.6674.
+
+[5] PEAK RAM & VRAM (999 samples @0.25s + 145 GPU queries @2.0s; memory_vram_timeline.csv)
+- Process OS Peak Working Set : 1714.62 MiB (1.6744 GiB) [phase=unpaired_cross_24] -> within 14 GB budget (headroom 12.326 GiB)
+- Process Sampled Peak RSS    : 1698.3 MiB [phase=paired_gt_24]
+- Process Peak Private Bytes  : 2717.5 MiB (2.6538 GiB) [phase=unpaired_cross_24]
+- System RAM Peak Used / Total: 10.952 GiB / 15.857 GiB (min avail=4.905 GiB)
+- Process Peak VRAM (PID)     : 0.0 MiB (CPU-only torch 2.16.0+cpu & ORT 1.32.0 CPUExecutionProvider)
+- Device Peak VRAM Used/Total : 898.0 / 12288.0 MiB (RTX 3060, desktop/OS baseline only)
+
+[6] UNMEASURED METRICS IN V5 STAGE A / M01
+1. Landmark alignment error (px & shoulder-normalized NME; overall & per-region: collar, shoulder, armpit, sleeve, torso, hem).
+2. Automatic category/style classification accuracy (person worn garment & product) and same-category compatibility precision/recall.
+3. Isolated geometry-only evaluation (raw warped garment & mask BEFORE coverage_refine, color_correction, restore, blending).
+4. match_old_garment mode on fullbody_multicat_5 (M01 only evaluated follow_product on those 5 cases).
+5. Product design-feature preservation metrics (collar shape, sleeve-length ratio, torso print aspect-ratio distortion).
+6. Segmentation generalization IoU/BIoU on dresses, skirts, pants, and shorts (test90 covers tops only).
+7. GPU/CUDA inference latency & VRAM (RTX 3060 present, but .venv is CPU-only).
+
+[7] REUSE LIMITS OF V5 STAGE A / M01 FOR M02
+1. Hardcoded garment_type='short_sleeve' for all 24 VITON/VITON-HD pairs (no category/style classifier or compatibility gate); 4/6 rejected garments (00057_00, viton_00001, viton_00003, viton_00011) already fail SOURCE contour validation; 2/6 (00034_00, viton_00004) fail target stretch/flip.
+2. regularize_warp_landmarks() only damps target points toward source similarity fit -> cannot fix self-intersecting/duplicate source contours.
+3. processing/adaptive_fit.py::refine_auto_fit() is unreachable dead code in processing/landmark_matching.py:1697-1717.
+4. match_old_garment snaps 92% to old-garment contour -> higher valid IoU (0.8416) but 23/35 (65.7%) damped, 19/48 TPS fold-over in notes, 14/35 fallback, and collapses product collar/sleeve/print proportions.
+5. processing/pipeline.py couples warping with coverage_refine, color_correction, restore, and blending (warped_garment_rgb is post-color-correction, not raw geometric warp).
+6. Existing unit test test_landmarks_and_all_four_warp_methods_synchronized fails on HEAD (must be fixed properly in M02 without weakening assertions).
+7. docs/EVALUATION_V5.md & docs/LIMITATIONS.md are stale (still claim cv2/pytest unavailable); .venv\Scripts\python.exe is broken (use uv Python 3.11 + PYTHONPATH).

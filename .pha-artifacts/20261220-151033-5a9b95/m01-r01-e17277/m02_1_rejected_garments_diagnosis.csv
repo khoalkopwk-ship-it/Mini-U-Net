@@ -1,0 +1,8 @@
+garment,aspect_h_over_w,upper_to_waist_w_ratio,low_to_waist_w_ratio,short_sleeve_src_valid,short_sleeve_src_warn,sleeveless_src_valid,sleeveless_src_warn,long_sleeve_src_valid,long_sleeve_src_warn
+00034_00.jpg,2.012,1.046,1.097,True,,True,,True,
+00057_00.jpg,1.089,1.198,0.872,False,12 cạnh biên lưới tự cắt,True,,False,2 cặp điểm trùng nhau; 12 cạnh biên lưới tự cắt
+viton_00001.jpg,1.611,0.896,1.08,False,16 cạnh biên lưới tự cắt,False,10 cạnh biên lưới tự cắt,False,28 cạnh biên lưới tự cắt
+viton_00003.jpg,1.966,0.923,1.041,False,2 cạnh biên lưới tự cắt,False,2 cạnh biên lưới tự cắt,False,10 cạnh biên lưới tự cắt
+viton_00004.jpg,2.069,1.037,0.471,True,,True,,False,4 cạnh biên lưới tự cắt
+viton_00008.jpg,1.337,1.334,1.124,True,,True,,False,2 cặp điểm trùng nhau; 2 cạnh biên lưới tự cắt
+viton_00011.jpg,1.825,0.959,1.182,False,1 cặp điểm trùng nhau; 6 cạnh biên lưới tự cắt,False,1 cặp điểm trùng nhau; 4 cạnh biên lưới tự cắt,False,1 cặp điểm trùng nhau; 12 cạnh biên lưới tự cắt

@@ -1,0 +1,62 @@
+=== M02.2 ROUND 1 — GARMENT CLASSIFICATION & COMPATIBILITY GATE REPORT ===
+Repo / Branch : D:\Mini-U-Net-V4 (branch: pha-agent-v1)
+Scope         : M02.2 — Phân loại và kiểm tra tương thích (Geometry First; CPU/ONNX only; no new model trained)
+Artifact Dir  : D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m02-r01-d3975d
+
+[1] MODIFIED / ADDED FILES (STRICT M02.2 SCOPE)
+- processing/garment_compatibility.py (NEW):
+  * classify_product_garment(): nhận diện category, garment_type, sleeve_type, shoulder_structure, collar_type, body_structure + per-axis confidence & occlusion_flags thuần hình học/màu CIELAB từ mask Mini U-Net.
+  * classify_worn_garment(): nhận diện trang phục đang mặc trên người mẫu từ FASHN Human Parsing + MediaPipe Pose (hair-aware shoulder cap, arm-torso overlap filter, bare-arm/deltoid skin cues, chest-skin neckline curve, tucked-vs-cropped midriff check, focus-aware cho outfit nhiều mảnh).
+  * evaluate_garment_compatibility() / assess_garment_compatibility(): tách biệt rạch ròi `same_category` vs `structurally_compatible`, tích hợp `validate_person_coverage` sẵn có, trả quyết định 3 mức (`auto_fit` | `manual_edit_required` | `reject`) kèm lý do cụ thể khi từ chối hoặc thiếu tin cậy.
+  * visualize_compatibility_diagnostics(): xuất thẻ so sánh trực quan (Person+Parsing+Pose | Product+Mask+Collar | Compatibility Breakdown).
+- config.py (EDIT +1 line): thêm `enforce_compatibility_gate: bool = False` trong `ProcessingConfig` (mặc định False để giữ tương thích ngược hoàn toàn).
+- processing/pipeline.py (EDIT): gắn `TryOnOutput.compatibility`, ghi timing `compatibility_check`, hỗ trợ chặn auto-warp khi `enforce_compatibility_gate=True` và `adjustments is None` trong khi vẫn bảo toàn 100% chế độ chỉnh node/slider thủ công (`ManualAdjustments`).
+- tests/test_garment_compatibility.py (NEW): 7 unit & integration tests cho M02.2.
+
+[2] TEST COMMANDS & RESULTS
+- Targeted M02.2 tests (log: pytest_m02_2_targeted.txt):
+  Command: PYTHONPATH="D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages" C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe -m pytest tests/test_garment_compatibility.py -v
+  Result : 7 PASSED, 0 FAILED (9.91s)
+- Full regression suite (log: pytest_full_regression.txt):
+  Command: ... -m pytest tests/ -v
+  Result : 48 PASSED, 1 FAILED (31.69s)
+  Note   : 1 test fail là lỗi có sẵn từ baseline M01/M02.1 (`tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized` — lỗi contour nguồn synthetic ngoài phạm vi M02.2); 0 regression; `test_onnx_inference_requires_no_pytorch_import` & `test_main_py_cpu_import_requires_no_pytorch` đều PASS.
+
+[3] CLASSIFICATION ACCURACY (MEASURED ON DATASET/SAMPLES)
+- Product garments (N=27; m02_2_products_classification.csv):
+  * category      : 27/27 (100.0%)
+  * garment_type  : 27/27 (100.0%)  [vs M01 hardcoded short_sleeve: 10/24 = 41.7% trên nhóm VITON]
+  * sleeve_type   : 27/27 (100.0%)
+  * shoulder      : 27/27 (100.0%)
+  * body          : 27/27 (100.0%)
+  * collar_type   : 23/27 (85.19%)  [4 sai lệch nhỏ: 00035 round->v, 00064 high->scoop (ren cổ), viton_00001 v->scoop (nền trắng-vải trắng), viton_00011 scoop->round]
+- Person worn garments (N=25; m02_2_persons_classification.csv):
+  * category      : 25/25 (100.0%)
+  * garment_type  : 25/25 (100.0%)
+  * sleeve_type   : 25/25 (100.0%)
+  * shoulder      : 25/25 (100.0%)
+  * body          : 24/25 (96.0%)   [1 lệch: 00006 standard->long_torso]
+  * collar_type   : 17/25 (68.0%)   [8 lệch chủ yếu giữa round_neck vs high_neck/v_neck do góc nghiêng cổ & tóc che vùng cổ trên ảnh người]
+
+[4] COMPATIBILITY MATRIX & FOCUS PAIRS (N=63 CASES; m02_2_compatibility_matrix.csv)
+Mapping mẫu theo thứ tự dataset/images (viton_00000..00002):
+  * Mẫu 1 = viton_00000.jpg (áo tay 3/4–dài, vai thường, cổ tròn)
+  * Mẫu 2 = viton_00001.jpg (áo hai dây spaghetti_strap, không tay, cổ V)
+  * Mẫu 3 = viton_00002.jpg (áo tay ngắn, vai thường, cổ chữ V sâu)
+Key results:
+  1. Mẫu 1 (person) + Mẫu 2 (garment): same_category=True, structurally_compatible=False -> REJECT (sleeve incompatible, shoulder incompatible).
+  2. Mẫu 2 (person) + Mẫu 1 (garment): same_category=True, structurally_compatible=False -> REJECT (sleeve incompatible, shoulder incompatible).
+  3. Mẫu 3 (person) + Mẫu 2 (garment): same_category=True, structurally_compatible=False -> REJECT (đánh giá rõ vai: spaghetti_strap vs regular_shoulder = incompatible; cổ: scoop/v vs v_neck = partial; tay: sleeveless vs short_sleeve = incompatible).
+  4. Mẫu 2 (person) + Mẫu 3 (garment): same_category=True, structurally_compatible=False -> MANUAL_EDIT_REQUIRED (đánh giá rõ vai: regular_shoulder vs spaghetti_strap = incompatible; cổ: v_neck vs v_neck = compatible [0.95]; không có neo vai/tay trên áo hai dây cũ -> yêu cầu chỉnh thủ công).
+  5. Paired GT (24 cases): 21/24 auto_fit, 3/24 manual_edit_required (00034 nút áo cài vs mở; 00064 ren cổ; viton_00004 bodysuit đáy nhọn vs sơ vin), 0 false reject.
+  6. Unpaired Cross M01 (24 cases): 5 auto_fit, 4 manual_edit_required, 15 reject (vs M01 baseline: 0/24 bị chặn, chạy mù 100%).
+  7. Multi-category & Edge (9 cases): cross-cat (fullbody+dam, 00013+dam) -> same_category=False, REJECT; fullbody+quan -> AUTO_FIT; fullbody+vay -> same_category=True, structurally_compatible=False, REJECT; 00013+quan (cắt chân) -> REJECT qua validate_person_coverage; thiếu Human Parsing (2 ca) -> MANUAL_EDIT_REQUIRED kèm lý do thiếu tin cậy.
+  8. Latency overhead (compatibility_check, CPU): mean=21.56 ms, median=18.89 ms, max=34.16 ms.
+
+[5] EXPORTED EVIDENCE
+- Text/Data: m02_2_products_classification.csv, m02_2_persons_classification.csv, m02_2_compatibility_matrix.csv, m02_2_summary.json, m02_2_report.txt, pytest_m02_2_targeted.txt, pytest_full_regression.txt.
+- Visuals (67 PNGs, unfiltered): 6 focus + 24 paired_gt + 24 unpaired_cross + 9 multicat_and_edge + 4 contact sheets.
+
+[6] KNOWN LIMITATIONS & NEXT STEPS
+- Phân loại `collar_type` trên ảnh người đạt 68% (17/25) do biên cổ tròn sát xương đòn dễ trùng ngưỡng `high_neck` và ảnh hưởng của góc mặt/tóc; trên sản phẩm đạt 85.2% (23/27) do ảnh nền trắng-vải trắng (`viton_00001`) hoặc cổ ren (`00064`). Vì quyết định chính phụ thuộc vào category + sleeve + shoulder + body + độ sâu cổ, các trường hợp mơ hồ được hạ về `partial` hoặc `manual_edit_required` an toàn.
+- Chưa chạm sang M02.3/M02.4 (sửa contour nguồn/đích, ánh xạ landmark, test_processing.py:105) để giữ đúng phạm vi M02.2.

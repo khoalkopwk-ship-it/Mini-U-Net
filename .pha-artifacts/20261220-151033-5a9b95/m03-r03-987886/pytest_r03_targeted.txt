@@ -1,0 +1,43 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Mini-U-Net-V4
+plugins: anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 34 items
+
+tests/test_target_geometry.py::test_arm_occlusion_is_detected_bridged_and_excluded_from_ground_truth PASSED [  2%]
+tests/test_target_geometry.py::test_tucked_in_shirt_marks_hem_inferred_and_non_ground_truth PASSED [  5%]
+tests/test_target_geometry.py::test_hair_occlusion_and_unclear_boundary_distinguish_observed_vs_inferred PASSED [  8%]
+tests/test_target_geometry.py::test_reuses_m02_2_gate_and_extracts_real_compatible_pairs_cleanly PASSED [ 11%]
+tests/test_target_geometry.py::test_target_geometry_module_imports_without_pytorch PASSED [ 14%]
+tests/test_target_geometry.py::test_all_occluded_regions_and_unclear_boundaries_strictly_excluded_from_gt PASSED [ 17%]
+tests/test_target_geometry.py::test_untucked_shirt_directly_touching_pants_not_overdetected_as_tucked_in PASSED [ 20%]
+tests/test_target_geometry.py::test_unclear_boundary_routes_insufficient_evidence_to_manual_edit PASSED [ 23%]
+tests/test_target_geometry.py::test_long_sleeve_stays_aligned_to_pose_arm_bone_without_outward_drift PASSED [ 26%]
+tests/test_target_geometry.py::test_independent_gt_semantic_landmark_accuracy_vs_contour_error PASSED [ 29%]
+tests/test_target_geometry.py::test_narrow_pants_target_avoids_duplicate_points_and_passes_v5 PASSED [ 32%]
+tests/test_target_geometry.py::test_real_r01_regression_fixes_and_v5_manual_routing PASSED [ 35%]
+tests/test_target_geometry.py::test_r03_shoulder_and_short_sleeve_cuff_semantic_accuracy_no_downward_drift PASSED [ 38%]
+tests/test_target_geometry.py::test_r03_case16_viton00003_collar_left_side_and_v5_invalid_autoblock PASSED [ 41%]
+tests/test_target_geometry.py::test_r03_auto_accept_gate_rejects_sparse_observed_evidence PASSED [ 44%]
+tests/test_processing.py::test_nearest_neighbor_mask_resize_strict_binary PASSED [ 47%]
+tests/test_processing.py::test_letterbox_roundtrip PASSED                [ 50%]
+tests/test_processing.py::test_morphology_fills_holes_and_preserves_opaque_core PASSED [ 52%]
+tests/test_processing.py::test_classical_segmenters_on_clean_garment PASSED [ 55%]
+tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized PASSED [ 58%]
+tests/test_processing.py::test_color_occlusion_blending_and_pipeline PASSED [ 61%]
+tests/test_garment_compatibility.py::test_synthetic_product_classification_covers_major_structures PASSED [ 64%]
+tests/test_garment_compatibility.py::test_decision_rules_distinguish_same_category_from_structural_compatibility PASSED [ 67%]
+tests/test_garment_compatibility.py::test_low_confidence_or_missing_parsing_requests_manual_edit PASSED [ 70%]
+tests/test_garment_compatibility.py::test_sample_1_and_2_long_sleeve_vs_spaghetti_strap_incompatible PASSED [ 73%]
+tests/test_garment_compatibility.py::test_full_long_sleeve_distinction_vs_three_quarter_and_spaghetti_strap PASSED [ 76%]
+tests/test_garment_compatibility.py::test_sample_3_and_2_evaluates_shoulder_and_collar_structure PASSED [ 79%]
+tests/test_garment_compatibility.py::test_sample_compatible_and_cross_category_cases PASSED [ 82%]
+tests/test_garment_compatibility.py::test_pipeline_compatibility_gate_and_manual_override_preserved PASSED [ 85%]
+tests/test_garment_compatibility.py::test_collar_round_vs_high_neck_safety_and_confidence_thresholds PASSED [ 88%]
+tests/test_garment_compatibility.py::test_real_samples_round_neck_vs_high_neck_accuracy_and_gating PASSED [ 91%]
+tests/test_garment_compatibility.py::test_missing_parsing_and_gate_blocks_autowarp_for_manual_and_allows_autofit PASSED [ 94%]
+tests/test_garment_compatibility.py::test_real_unpaired_autofit_and_natural_low_confidence_blocking PASSED [ 97%]
+tests/test_garment_compatibility.py::test_low_contrast_open_neckline_refinement_and_unverified_uncertainty PASSED [100%]
+
+============================= 34 passed in 45.43s =============================

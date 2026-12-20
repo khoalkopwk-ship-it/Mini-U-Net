@@ -1,0 +1,6 @@
+M02.3 R12. Python 3.11 PYTHONPATH=.venv/Lib/site-packages
+python -m pytest tests/test_target_geometry_bridge.py -q (bridge.txt)
+python -m pytest tests/test_target_geometry.py tests/test_target_geometry_bridge.py -k "long_sleeve or sleeve_drift or partial_unclear or bridge" -q (final.txt)
+python -m pytest tests/test_target_geometry.py tests/test_target_geometry_bridge.py -q (full_final.txt)
+audit.py 27 pairs then recheck.py 01/02/09/24 then cross.py 09 only. trial.csv intermediate invalid compression .187. summary.py pairs delta relative R6. report.py compares R11 left R12 right. 27 paired JSON and PNG. R11/R12 unoccluded polygon mean IoU .9169/.918696, manual 19/19, invalid 1/1, mesh structural errors 0/0, excluded leaks 0/0. 00035 .9399 and 00008 .8587 unchanged. focus05 collar_left to _chest_l 35.73 -> 80.16 global normalized 4.7035 see recheck.txt.
+semantic.csv manual visible image references (green) vs prediction (red) at 576x768; same worker, no second annotator. New torso marks from ref.jpg and raw.jpg, legacy collar shoulder cuffs R11. Side approx upper third. No tucked hems. Predicted inferred scored only against manually visible marks; never added to GT. Drift stats in semantic.txt are mean and max of case maxima, 20 pairs. 00064 mesh ends at exposed section, not true wrist. Source mask cleanup only in geometry extraction. V5 unchanged.

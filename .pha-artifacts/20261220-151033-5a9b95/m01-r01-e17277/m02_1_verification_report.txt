@@ -1,0 +1,135 @@
+=== M02.1 VERIFICATION REPORT — BASELINE V5 STAGE A & M01 AUDIT ===
+Generated: 2026-12-20 (Read-only verification; repo code unmodified; full M01 benchmark NOT re-run)
+
+1. GIT & ENVIRONMENT VERIFICATION
+---------------------------------
+- Branch            : pha-agent-v1
+- HEAD commit       : 4bba9d658d17f2d897beb354b9ba4b9a38c4493c (chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06))
+- Eval suite commit : 79984198d8ef84216624dd636d2dbf81bd7ffbda (feat(eval): add M01 baseline evaluation and defect diagnosis suite)
+- Base main commit  : 54883eaa229c2c46b2aca5e047f5f6e7e6dabf36 (update gpu)
+- Code drift 7998419..HEAD (processing/, ui/, models/, config.py, tests/): NONE (empty diff)
+- Working tree      : clean (no tracked edits)
+- Python runtime    : C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe (3.11.18)
+                      with PYTHONPATH=D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages
+                      Note: .venv\Scripts\python.exe is broken (pyvenv.cfg references C:\Users\Hp\... from another host).
+- Packages verified : cv2 4.11.0, onnxruntime 1.32.0 (CPUExecutionProvider), torch 2.16.0+cpu (CUDA=False), pytest 9.2.0
+- Hardware verified : NVIDIA GeForce RTX 3060 (12288 MiB, driver 610.88), System RAM 15.857 GiB (M01 peak process OS Working Set 1.6744 GiB / Private 2.6538 GiB <= 14 GB budget)
+- Checkpoints intact: checkpoints/mini_unet.onnx, checkpoints/mini_unet_int8.onnx, checkpoints/human_parsing/fashn/onnx/model_quantized.onnx
+- Dataset intact    : dataset/images=600, dataset/masks=600 (599 valid, splits 419/90/90 zero leakage), dataset/samples=52 (25 persons + 27 garments)
+
+2. EXISTING M01 ARTIFACT INTEGRITY (REUSABLE WITHOUT FULL RE-RUN)
+-----------------------------------------------------------------
+- Canonical M01 artifact dir : D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r06-2354c2
+- Required report/CSV/JSON   : 24/24 present, 0 missing
+- Visual PNG outputs on disk : 56/56 present (53 case strips + 3 contact sheets), 0 corrupt (all valid PNG headers)
+- Input-Case-Output balance  : 52 inputs <-> 53 cases (24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat) <-> 56 PNGs (reconciliation_52_53_56.json)
+- Conclusion on M01 reuse    : Existing M01 baseline data (m01-r06-2354c2) is complete, bit-verified, and matches HEAD 4bba9d6 with zero code drift. Re-running the 297.8s full M01 benchmark is NOT necessary.
+
+3. LIVE TEST SUITE EXECUTION (TARGETED VERIFICATION ON HEAD 4bba9d6)
+--------------------------------------------------------------------
+- Command : $env:PYTHONPATH="D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages"; & "C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe" -m pytest -v --tb=short
+- Output  : D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\pytest_m02_1_verify.txt
+- Result  : 41 PASSED, 1 FAILED (26.05s) — exact match with M01 pytest_baseline.txt
+- Failure : tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+  Root cause (verified):
+  - On the synthetic rectangular T-shirt mask (320x240), detect_garment_landmarks_v2() places
+    armpit_right=(184, 130), cuff_outer_right=(219, 129), cuff_inner_right=(188, 129) -> cross_src = -31.0 (inverted by 1 px vertically).
+  - Target landmarks have cross_dst = +768.005 -> cross_src * cross_dst < 0 -> flagged as 1 flipped triangle (12, 10, 9).
+  - Test calls warp_garment() directly (bypassing pipeline's regularize_warp_landmarks()), so all 5 warp candidates reject and return zero mask (0 > 500 AssertionError).
+
+4. MEASURED V5 STAGE A + M01 BASELINE METRICS (GEOMETRY-FOCUSED)
+----------------------------------------------------------------
+4.1 Garment Segmentation (N=90 test split x 3 domains, Mini U-Net ONNX + GuidedFilter + Morph):
+  - studio               : IoU=0.9531, Dice=0.9749, BIoU=0.7785 (mean=40.5ms, p95=50.7ms)
+  - synthetic_near_color : IoU=0.8951, Dice=0.9409, BIoU=0.6406 (mean=41.9ms, p95=48.8ms)
+  - synthetic_cluttered  : IoU=0.8192, Dice=0.8929, BIoU=0.5830 (mean=43.3ms, p95=59.8ms)
+  - Macro-3 average      : IoU=0.8891, Dice=0.9362, BIoU=0.6674
+
+4.2 End-to-End Latency & Memory (CPU/ONNX, N=53 follow_product / N=48 match_old_garment):
+  - Cold wall_ms         : follow_product mean=1469.55ms (p95=1717.92ms); match_old_garment mean=1477.34ms (p95=1734.93ms)
+                           (#1 bottleneck: human_parsing 954.52ms = 65.0%)
+  - Warm run wall_ms     : follow_product mean=342.97ms (p95=517.14ms); match_old_garment mean=373.69ms (p95=565.22ms)
+                           (5 cached stages = 0.0ms; bit-exact parity 48/48 + 5/5)
+  - Warm ctx render ms   : follow_product mean=298.94ms; match_old_garment mean=342.16ms
+  - Peak Memory          : Process OS Peak Working Set = 1714.62 MiB (1.6744 GiB), Peak Private = 2717.50 MiB (2.6538 GiB), Process VRAM = 0.0 MiB (within 14 GB RAM budget, headroom 12.33 GiB).
+
+4.3 Geometry Validity, IoU vs Old Garment, Stretch & Mesh Failures (Cold Canonical Runs):
+  (Full table in m02_1_geometry_baseline_summary.csv)
+  - all_53__follow_product (N=53):
+      valid=41/53 (77.4%), rejected=12/53 (22.6%)
+      valid_damped=9/41, valid_fallback=9/41, tps_fold_in_notes=16/53 (9 recovered via fallback)
+      mesh errors across all 53: flipped_tri_cases=10, self_intersection_cases=8, degen_tri_cases=0
+      valid mask_vs_old_iou: mean=0.6413, median=0.6502 (min=0.4576, max=0.8010)
+      valid max_stretch: mean=2.138 (max=4.000); valid exposed_old_ratio: mean=0.2095
+  - all_48__match_old_garment (N=48):
+      valid=35/48 (72.9%), rejected=13/48 (27.1%)
+      valid_damped=23/35 (65.7%!), valid_fallback=14/35 (40.0%!), tps_fold_in_notes=19/48 (14 recovered via fallback)
+      mesh errors across all 48: flipped_tri_cases=13, self_intersection_cases=9, degen_tri_cases=0
+      valid mask_vs_old_iou: mean=0.8416, median=0.8649 (min=0.5778, max=0.9662)
+      valid max_stretch: mean=2.351 (max=4.000); valid exposed_old_ratio: mean=0.1543
+  - paired_gt_24__follow_product (N=24):
+      valid=18/24 (75.0%), rejected=6/24 (25.0%), valid mask_vs_old_iou mean=0.6752 (median=0.6866), valid roi_ssim=0.4965
+  - paired_gt_24__match_old_garment (N=24):
+      valid=18/24 (75.0%), rejected=6/24 (25.0%), valid mask_vs_old_iou mean=0.8523 (median=0.8927), valid roi_ssim=0.5606
+  - unpaired_cross_24__follow_product (N=24):
+      valid=18/24 (75.0%), rejected=6/24 (25.0%), valid mask_vs_old_iou mean=0.6252 (median=0.5996)
+  - unpaired_cross_24__match_old_garment (N=24):
+      valid=17/24 (70.8%), rejected=7/24 (29.2%), valid mask_vs_old_iou mean=0.8303 (median=0.8505)
+  - fullbody_multicat_5__follow_product (N=5):
+      valid=5/5 (100.0%), rejected=0/5, valid_damped=3/5, valid mask_vs_old_iou mean=0.5769 (median=0.5474)
+
+5. TARGETED ROOT-CAUSE FINDINGS (CRITICAL FOR M02 DESIGN)
+---------------------------------------------------------
+5.1 Why 12/53 (follow_product) and 13/48 (match_old_garment) cases reject:
+  - The 12 follow_product rejections come from the EXACT SAME 6 garments (repeated once in paired_gt, once in cross):
+    00034_00.jpg, 00057_00.jpg, viton_00001.jpg, viton_00003.jpg, viton_00004.jpg, viton_00011.jpg.
+    (match_old_garment rejects 6 paired + 7 cross, adding viton_00008.jpg in both and recovering 00034_00 in paired only).
+  - Source-contour identity check (m02_1_rejected_garments_diagnosis.csv) proves:
+    * 4/6 garments ALREADY FAIL validate_warp_mesh() on their SOURCE contour alone when forced into short_sleeve:
+      - 00057_00.jpg: short_sleeve has 12 self-intersecting edges, but sleeveless is VALID (0 errors)!
+      - viton_00001.jpg (h/w=1.61, u/w=0.90), viton_00003.jpg (h/w=1.97, u/w=0.92), viton_00011.jpg (h/w=1.82, u/w=0.96):
+        narrow/sleeveless/strap silhouettes whose source contour self-intersects/duplicates even under sleeveless!
+    * 2/6 garments (00034_00.jpg h/w=2.01, viton_00004.jpg h/w=2.07) pass source identity check but fail source->target
+      fitting (12.1x stretch / 2 flipped triangles) when forced into short_sleeve schema.
+  - regularize_warp_landmarks() only damps TARGET landmarks toward a similarity fit of SOURCE, so it can NEVER repair
+    a self-intersecting or duplicate SOURCE garment contour.
+5.2 Unreachable dead code in processing/landmark_matching.py:
+  - Lines 1690-1717: `refine_auto_fit(...)` (processing/adaptive_fit.py) is placed inside the `else:` block of
+    `if preset == "match_old_garment" and not legacy_12_mode:`, while also checking `if preset == "match_old_garment" ...`.
+    Therefore `refine_auto_fit()` NEVER executes in the baseline!
+5.3 Documentation lag:
+  - docs/EVALUATION_V5.md and docs/LIMITATIONS.md still claim cv2/pytest are unavailable and no measurements exist,
+    predating M01 (4bba9d6) where full metrics and pytest were measured via uv Python 3.11 + .venv site-packages.
+
+6. GAPS / MISSING ITEMS FOR M02 (SAME-CATEGORY GARMENT FITTING)
+---------------------------------------------------------------
+1) Garment & worn-clothing category/style classification (Req 3):
+   - No automatic classifier from garment mask / human parsing + pose to determine category (top, dress, bottom) and style
+     (sleeveless, short_sleeve, long_sleeve, short_dress, long_dress, pants, shorts, skirt).
+   - M01 hardcoded `garment_type="short_sleeve"` for all 24 VITON/VITON-HD pairs.
+2) Same-category compatibility check & automatic old-garment contour/landmark extraction (Req 4):
+   - No compatibility detector deciding when worn garment and product garment share compatible category & structure
+     (to automatically extract old-garment mask, contour, and semantic landmarks vs falling back to pose-driven fitting).
+3) Source landmark robustness & product design-feature preservation (Req 5, 7):
+   - Source landmark detector fails on 4/24 sample garments (self-intersections/duplicates) and 1 synthetic unit test (1-px sleeve flip).
+   - match_old_garment currently forces 92% old-garment contour + 8% pose, which collapses product neckline/sleeve-length/print
+     proportions and causes heavy damping (23/35 valid cases damped, mean alpha=0.77) and TPS fold-over (19/48 cases).
+4) Decoupled geometry-only stage & diagnostic visualization (Req 9, 10):
+   - pipeline.py always couples warping with coverage_refine, color_correction, old_garment_restore, and blending;
+     `TryOnOutput.warped_garment_rgb` is post-color-correction, not raw warped garment.
+   - Missing dedicated geometry-only output & unified diagnostic visualization (mask, source landmarks, target landmarks,
+     old/target contour, raw warped garment).
+5) Missing M02 geometry metrics in evaluation suite (Acceptance Criteria):
+   - Landmark alignment error (px & shoulder-normalized NME, overall and per-region: collar/shoulder/armpit/sleeve/torso/hem)
+     was NOT measured in M01 and must be added for M02 before/after comparison.
+   - Existing broken unit test `test_landmarks_and_all_four_warp_methods_synchronized` must be resolved properly in source
+     landmark/mesh handling (without weakening assertions).
+
+7. EVIDENCE FILES WRITTEN FOR THIS VERIFICATION (M02.1)
+-------------------------------------------------------
+- D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\m02_1_verification_report.txt
+- D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\m02_1_baseline_verification.json
+- D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\m02_1_geometry_baseline_summary.csv
+- D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\m02_1_rejected_garments_diagnosis.csv
+- D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\m02_1_module_reusability_matrix.csv
+- D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\pytest_m02_1_verify.txt

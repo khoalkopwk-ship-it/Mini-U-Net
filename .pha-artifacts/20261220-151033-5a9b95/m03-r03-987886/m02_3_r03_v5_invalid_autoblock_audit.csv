@@ -1,0 +1,2 @@
+case_id,garment_type,v5_valid,v5_warning,extraction_status,requires_manual_edit,warped_px_gate_true,warped_px_gate_false,auto_blocked_both_modes
+focus_05_viton3_person_vs_mau2_garment,sleeveless,False,kéo giãn cục bộ quá mức (4.1x),manual_edit_required,True,0,0,True

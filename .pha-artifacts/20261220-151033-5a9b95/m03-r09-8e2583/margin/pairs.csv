@@ -1,0 +1,28 @@
+case,obs,inf,gt,pixel,lm,valid,manual,iou,delta,err,drift,stretch,mesh,reasons
+01_focus_05_viton3_person_vs_mau2_garment,7,11,6,0,0,0,1,0.9211,0.0,0.08,,4.703,0,['v5_invalid:kéo giãn cục bộ quá mức (4.7x)']
+02_paired_01_00006_00,10,16,10,0,0,1,0,0.8425,0.0,0.63,0.0463,1.39,0,[]
+03_paired_02_00008_00,11,15,11,0,0,1,1,0.864,0.0,1.16,0.1047,1.667,0,"['missing_shoulder_and_torso_anchors(sh=0,ap=0,side=0,waist=0)']"
+04_paired_03_00013_00,8,14,8,0,0,1,1,0.952,0.0,0.25,0.1148,1.388,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+05_paired_04_00017_00,4,18,4,0,0,1,1,0.8728,0.0,0.0,0.3219,2.101,0,"['insufficient_observed_landmarks(obs=0.18,cnt=4)', 'excessive_sleeve_arm_drift(max=0.32sh,px=73.7)', 'missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)', 'missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)']"
+06_paired_06_00035_00,15,11,15,0,0,1,0,0.9331,0.0,0.28,0.0327,1.699,0,[]
+07_paired_07_00055_00,11,11,11,0,0,1,1,0.9397,0.0,0.5,0.1187,1.755,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+08_paired_08_00057_00,3,19,3,0,0,1,1,0.9234,0.0,0.02,0.2299,2.544,0,"['insufficient_observed_landmarks(obs=0.14,cnt=3)', 'missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)', 'missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)']"
+09_paired_09_00064_00,3,23,3,0,0,1,1,0.776,0.0,2.87,0.8527,2.517,0,"['insufficient_observed_landmarks(obs=0.12,cnt=3)', 'poor_unoccluded_mask_fit(iou=0.78<0.80)', 'excessive_sleeve_arm_drift(max=0.85sh,px=216.4)', 'missing_upper_anchor_evidence(sh_obs=0,col_obs=2)', 'missing_both_sleeve_anchors(sl_l=0,sl_r=0)']"
+10_paired_10_00067_00,7,15,5,0,0,1,1,0.9493,0.0,0.4,0.0989,1.903,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)', 'missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)']"
+11_paired_11_00069_00,11,15,11,0,0,1,1,0.8449,0.0,0.32,0.3723,1.759,0,"['excessive_sleeve_arm_drift(max=0.37sh,px=68.1)', 'unanchored_drifting_sleeve(sl_l=1,sl_r=0,drift=0.37sh)']"
+12_paired_12_00071_00,9,13,9,0,0,1,1,0.9667,0.0,0.39,0.1379,1.493,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+13_paired_13_viton_00000,14,12,14,0,0,1,0,0.9524,0.0,0.43,0.0258,2.451,0,[]
+14_paired_14_viton_00001,5,13,4,0,0,1,1,0.9794,0.0,0.25,,3.091,0,"['missing_upper_anchor_evidence(sh_obs=0,col_obs=2)', 'missing_sleeveless_armpit_and_side_anchors(ap=0,side=0,waist=0)']"
+15_paired_15_viton_00002,7,15,7,0,0,1,1,0.9297,0.0,0.06,0.1013,2.696,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+16_paired_16_viton_00003,7,11,6,0,0,1,0,0.9211,0.0,0.08,,2.62,0,[]
+17_paired_18_viton_00005,3,15,3,0,0,1,1,0.9471,0.0,0.17,,2.477,0,"['insufficient_observed_landmarks(obs=0.17,cnt=3)', 'missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+18_paired_19_viton_00006,5,21,5,0,0,1,1,0.943,0.0,0.7,0.0255,2.271,0,"['unclear_boundary_insufficient_evidence(clarity=0.05,obs=0.19)', 'missing_upper_anchor_evidence(sh_obs=0,col_obs=2)', 'missing_shoulder_and_torso_anchors(sh=0,ap=0,side=0,waist=0)', 'missing_both_sleeve_anchors(sl_l=0,sl_r=0)']"
+19_paired_20_viton_00007,4,14,4,0,0,1,1,0.972,0.0,0.06,,1.633,0,"['insufficient_observed_landmarks(obs=0.22,cnt=4)', 'missing_sleeveless_armpit_and_side_anchors(ap=0,side=0,waist=0)']"
+20_paired_21_viton_00008,9,13,9,0,0,1,1,0.9674,0.0,0.38,0.1023,1.782,0,"['missing_armpit_side_and_sleeve_anchors(ap=0,side=0,sl_l=0,sl_r=0)']"
+21_paired_22_viton_00009,11,11,11,0,0,1,0,0.9598,0.0,0.49,0.1076,1.506,0,[]
+22_paired_23_viton_00010,17,9,16,0,0,1,0,0.9198,0.0,0.37,0.1139,2.801,0,[]
+23_paired_24_viton_00011,4,14,4,0,0,1,1,0.9013,0.0,0.0,,2.808,0,"['insufficient_observed_landmarks(obs=0.22,cnt=4)', 'missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+24_cross_01_00006_00_to_00008_00,10,16,10,0,0,1,0,0.8425,0.0,0.63,0.0463,1.49,0,[]
+25_cross_03_00013_00_to_00017_00,8,14,8,0,0,1,1,0.952,0.0,0.25,0.1148,1.603,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+26_cross_07_00055_00_to_00057_00,11,11,11,0,0,1,1,0.9397,0.0,0.5,0.1187,1.528,0,"['missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)']"
+27_edge_02_fullbody_vs_quan_same_cat_ok,10,4,9,0,0,1,0,0.783,0.0,0.75,,1.726,0,[]

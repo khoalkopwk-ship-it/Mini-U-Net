@@ -1,0 +1,86 @@
+=== M02.1 ROUND 3 — VERBATIM GIT & PYTEST LOG EXCERPTS + M01 RECONCILIATION ===
+
+[1] GIT VERIFICATION EXCERPT (run live on D:\Mini-U-Net-V4)
+Command:
+  git rev-parse --abbrev-ref HEAD; git rev-parse HEAD; git log -n 5 --oneline; git status --short; git diff --stat 7998419..HEAD -- processing ui models config.py main.py tests evaluation
+
+Verbatim output:
+  pha-agent-v1
+  4bba9d658d17f2d897beb354b9ba4b9a38c4493c
+  4bba9d6 chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06)
+  7998419 feat(eval): add M01 baseline evaluation and defect diagnosis suite
+  cf97e33 docs: add V5 architecture, theory, evaluation, and limitations documentation
+  c1cad08 test: add lower garment try-on and sample images test suites
+  3ed540f feat(ui): update Gradio interface for V5 Stage A and add sample image gallery
+  ?? .pha-artifacts/20261220-151033-5a9b95/
+
+Drift conclusion:
+  - Tracked files modified: NONE (git diff --stat = EMPTY)
+  - Code drift between M01 eval commit (7998419) and HEAD (4bba9d6): NONE (EMPTY diff on processing/, ui/, models/, config.py, main.py, tests/, evaluation/)
+
+[2] PYTEST LIVE RUN ON HEAD (4bba9d6) — VERBATIM EXCERPT
+Command:
+  $env:PYTHONPATH='D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages'; & 'C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe' -m pytest -v --tb=short
+
+Verbatim log excerpt:
+  ============================= test session starts =============================
+  platform win32 -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe
+  cachedir: .pytest_cache
+  rootdir: D:\Mini-U-Net-V4
+  collecting ... collected 42 items
+
+  tests/test_dataset_and_augmentation.py (2/2 PASSED)
+  tests/test_lower_garment_tryon.py (6/6 PASSED)
+  tests/test_models.py (3/3 PASSED)
+  tests/test_onnx_and_ui.py (2/2 PASSED)
+  tests/test_processing.py::test_nearest_neighbor_mask_resize_strict_binary PASSED [ 33%]
+  tests/test_processing.py::test_letterbox_roundtrip PASSED                [ 35%]
+  tests/test_processing.py::test_morphology_fills_holes_and_preserves_opaque_core PASSED [ 38%]
+  tests/test_processing.py::test_classical_segmenters_on_clean_garment PASSED [ 40%]
+  tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized FAILED [ 42%]
+  tests/test_processing.py::test_color_occlusion_blending_and_pipeline PASSED [ 45%]
+  tests/test_sample_images.py (6/6 PASSED)
+  tests/test_upgrade_v3.py (8/8 PASSED)
+  tests/test_upgrade_v3_pipeline.py (9/9 PASSED)
+
+  ================================== FAILURES ===================================
+  ____________ test_landmarks_and_all_four_warp_methods_synchronized ____________
+  tests\test_processing.py:105: in test_landmarks_and_all_four_warp_methods_synchronized
+      assert int((wres.warped_mask > 127).sum()) > 500
+  E   AssertionError: assert 0 > 500
+  ...
+  method_used='affine_degenerate_fallback', elapsed_ms=0.0,
+  validation=MeshValidationResult(
+    is_valid=False,
+    flipped_triangles=[(12, 10, 9)],
+    degenerate_triangles=[],
+    duplicate_point_pairs=[],
+    self_intersections=[],
+    max_stretch=3.492,
+    min_stretch=0.329,
+    tps_fold_ratio=0.04459,
+    bad_point_names=['armpit_right', 'cuff_inner_right', 'cuff_outer_right'],
+    warning='1 tam giác bị lật hướng; TPS fold-over (4.459% ROI); All warp candidates rejected; original person image retained'
+  ),
+  fallback_history=[
+    'affine: rejected (1 tam giác bị lật hướng)',
+    'perspective: rejected (1 tam giác bị lật hướng)',
+    'mesh: rejected (1 tam giác bị lật hướng)',
+    'piecewise_affine: rejected (1 tam giác bị lật hướng; piecewise triangulation: 2 flipped, 5 degenerate)',
+    'tps: rejected (1 tam giác bị lật hướng; TPS fold-over (4.459% ROI))'
+  ]
+  =========================== short test summary info ===========================
+  FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+  ======================== 1 failed, 41 passed in 25.61s ========================
+
+[3] RECONCILIATION VS M01 PYTEST BASELINE
+M01 baseline log: D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r06-2354c2\pytest_baseline.txt
+  M01 summary : FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+                ======================== 1 failed, 41 passed in 24.65s ========================
+  Live HEAD   : FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+                ======================== 1 failed, 41 passed in 25.61s ========================
+  Failure diff: IDENTICAL (same line tests/test_processing.py:105, same assertion 0 > 500, same flipped_triangles=[(12, 10, 9)],
+                same bad_point_names=['armpit_right', 'cuff_inner_right', 'cuff_outer_right'],
+                same max_stretch=3.492, min_stretch=0.329, tps_fold_ratio=0.04459, same 5-entry fallback_history).
+  Root cause  : Direct call to warp_garment() (without pipeline's regularize_warp_landmarks()) on synthetic 320x240 T-shirt mask
+                triggers 1 flipped triangle (12,10,9) on right sleeve; Geometry Validation V5 rejects all 5 warp candidates and returns empty mask.

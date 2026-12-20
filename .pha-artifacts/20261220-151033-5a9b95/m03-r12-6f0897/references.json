@@ -1,0 +1,144 @@
+{
+  "02": {
+    "side_upper_left": [
+      78,
+      225
+    ],
+    "collar_left_peak": [
+      116.25,
+      94.5
+    ],
+    "collar_center": [
+      158.25,
+      139.5
+    ],
+    "collar_right_peak": [
+      174.75,
+      120.0
+    ],
+    "shoulder_left": [
+      84.75,
+      99.0
+    ],
+    "shoulder_right": [
+      195.0,
+      129.0
+    ],
+    "cuff_outer_left": [
+      63.0,
+      339.75
+    ],
+    "cuff_inner_left": [
+      91.5,
+      329.25
+    ],
+    "cuff_outer_right": [
+      204.0,
+      348.0
+    ],
+    "cuff_inner_right": [
+      195.0,
+      347.25
+    ]
+  },
+  "06": {
+    "side_upper_right": [
+      199,
+      235
+    ],
+    "collar_left_peak": [
+      134.25,
+      132.0
+    ],
+    "collar_center": [
+      162.0,
+      153.0
+    ],
+    "collar_right_peak": [
+      198.0,
+      132.0
+    ],
+    "shoulder_left": [
+      105.75,
+      143.25
+    ],
+    "shoulder_right": [
+      226.5,
+      142.5
+    ],
+    "cuff_outer_left": [
+      81.75,
+      324.75
+    ],
+    "cuff_inner_left": [
+      98.25,
+      322.5
+    ],
+    "cuff_inner_right": [
+      204.0,
+      330.75
+    ],
+    "cuff_outer_right": [
+      221.25,
+      336.0
+    ]
+  },
+  "13": {
+    "hem_left": [
+      54,
+      319
+    ],
+    "hem_center": [
+      127,
+      337
+    ],
+    "hem_right": [
+      197,
+      334
+    ]
+  },
+  "14": {
+    "armpit_left": [
+      98,
+      136
+    ],
+    "armpit_right": [
+      179,
+      144
+    ],
+    "side_upper_left": [
+      90,
+      183
+    ],
+    "hem_left": [
+      69,
+      283
+    ],
+    "hem_center": [
+      128,
+      294
+    ],
+    "hem_right": [
+      182,
+      301
+    ]
+  },
+  "11": {
+    "armpit_left": [
+      98,
+      177
+    ],
+    "armpit_right": [
+      204,
+      186
+    ],
+    "side_upper_left": [
+      104,
+      191
+    ],
+    "side_upper_right": [
+      205,
+      196
+    ]
+  }
+}

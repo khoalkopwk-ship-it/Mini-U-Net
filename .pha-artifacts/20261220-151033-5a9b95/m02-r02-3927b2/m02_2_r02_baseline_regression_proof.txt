@@ -1,0 +1,49 @@
+=== M02.2 ROUND 2 — BASELINE REGRESSION PROOF ===
+Goal: Prove whether the 1 failing test in `pytest tests/ -v`
+(`tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized`)
+was introduced by M02.2 or pre-existed in M01/M02.1 baseline.
+
+[1] GIT SCOPE VERIFICATION (vs HEAD commit 4bba9d6 before M02.2)
+Command: git diff --stat 4bba9d6
+Output :
+  config.py              |  1 +
+  processing/pipeline.py | 38 +++++++++++++++++++++++++++++++++++++-
+  2 files changed, 38 insertions(+), 1 deletion(-)
+Untracked M02.2 source/test files:
+  processing/garment_compatibility.py
+  tests/test_garment_compatibility.py
+
+Notice: ZERO modifications to `processing/landmark_matching.py`,
+`processing/geometric_transform.py`, `processing/pose_detection.py`,
+`processing/segmentation.py`, `processing/human_parsing.py`, or `tests/test_processing.py`.
+
+[2] VERBATIM 3-WAY PYTEST COMPARISON
+1) M01 Baseline (BEFORE M02.1 & M02.2)
+   Log: D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r06-2354c2\pytest_baseline.txt
+   Result : FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+            ======================== 1 failed, 41 passed in 24.65s ========================
+   Failure: tests\test_processing.py:105 AssertionError: assert 0 > 500
+            method_used='affine_degenerate_fallback', elapsed_ms=0.0
+            MeshValidationResult(is_valid=False, flipped_triangles=[(12, 10, 9)],
+            max_stretch=3.492, min_stretch=0.329, tps_fold_ratio=0.04459,
+            bad_point_names=['armpit_right', 'cuff_inner_right', 'cuff_outer_right'])
+
+2) M02.1 Baseline Verification on clean HEAD 4bba9d6 (BEFORE M02.2)
+   Logs:
+     - D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r01-e17277\pytest_m02_1_verify.txt
+     - D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m01-r03-50f30d\git_and_pytest_excerpts.txt
+   Result : FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+            ======================== 1 failed, 41 passed in 25.61s ========================
+   Failure: IDENTICAL line (tests\test_processing.py:105), IDENTICAL assertion (0 > 500),
+            IDENTICAL flipped_triangles=[(12, 10, 9)], IDENTICAL bad_point_names,
+            IDENTICAL stretch/fold metrics (3.492 / 0.329 / 0.04459) and 5-entry fallback_history.
+
+3) M02.2 Round 2 Live Run (WITH 10 new M02.2 targeted tests)
+   Log: D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m02-r02-3927b2\pytest_m02_2_r02_full_regression.txt
+   Result : 51 PASSED (41/41 previously passing baseline tests + 10/10 new M02.2 tests),
+            1 FAILED (`tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized` — IDENTICAL baseline failure).
+
+[3] CONCLUSION
+- Regressions introduced by M02.2: 0 (41/41 previously passing tests remain PASS; 10/10 new M02.2 tests PASS).
+- `tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized` is 100% proven pre-existing since M01/M02.1 (caused by direct `warp_garment()` call without `regularize_warp_landmarks()` on synthetic mask causing 1 flipped triangle `(12, 10, 9)` on right sleeve -> V5 Geometry Validation rejects all 5 warp candidates).
+- Per strict M02.2 scope and "do not edit tests to hide failures", `tests/test_processing.py` and `processing/geometric_transform.py` / `processing/landmark_matching.py` were intentionally left untouched (belongs to M02.3/M02.4).

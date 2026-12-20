@@ -1,0 +1,32 @@
+=== M02.2 ROUND 4 — SAMPLE 2 VERIFICATION, LOW-CONTRAST FIX & 3<->2 ANALYSIS ===
+Artifact Dir: D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m02-r04-4797ed
+
+[1] SAMPLE 2 (viton_00001.jpg) NECKLINE GT VERIFICATION
+- Verified Ground Truth : v_neck (CONFIRMED_CORRECT_V_NECK)
+- Mask contour (R03)    : apex=[168, 146], depth=0.2389, lw80_20=0.5563, lv_err=0.1921, lu_err=0.0442 -> scoop_neck (0.76)
+- RGB-vs-BG (R04)       : apex=[160, 144], depth=0.2345, lw80_20=0.3906, lv_err=0.0907, lu_err=0.1460 -> v_neck (0.86)
+- Local edge contrast   : med=12.03, p25=3.28, bg_mad=0.0
+- Unresolvable low-contrast fallback check: pred=scoop_neck, conf=0.54 (< 0.58), flags=['low_contrast_collar_edge', 'uncertain_low_contrast_collar'] -> decision=manual_edit_required (auto_fit_allowed=False)
+
+[2] BEFORE / AFTER COMPARISON (R03 -> R04)
+- Product Collar Accuracy (n=27): 26/27 (96.3%) -> 27/27 (100.0%)
+- Person Collar Accuracy  (n=25): 25/25 (100.0%) -> 25/25 (100.0%)
+  * pair_3_to_2                      | prod_col: scoop_neck (0.76) -> v_neck (0.86) | ax_col: partial (0.65) -> compatible (0.95) | dec: reject -> reject | auto_fit=False gate_blocked=1 warped_px=0
+  * pair_2_to_3                      | prod_col: v_neck (0.88) -> v_neck (0.88) | ax_col: compatible (0.95) -> compatible (0.95) | dec: manual_edit_required -> manual_edit_required | auto_fit=False gate_blocked=1 warped_px=0
+  * pair_1_to_2                      | prod_col: scoop_neck (0.76) -> v_neck (0.86) | ax_col: partial (0.68) -> partial (0.65) | dec: reject -> reject | auto_fit=False gate_blocked=1 warped_px=0
+  * pair_2_to_1                      | prod_col: round_neck (0.88) -> round_neck (0.88) | ax_col: partial (0.65) -> partial (0.65) | dec: reject -> reject | auto_fit=False gate_blocked=1 warped_px=0
+  * pair_2_to_2                      | prod_col: scoop_neck (0.76) -> v_neck (0.86) | ax_col: partial (0.65) -> compatible (0.95) | dec: auto_fit -> auto_fit | auto_fit=True gate_blocked=0 warped_px=0
+  * ref_full_ls_to_2                 | prod_col: scoop_neck (0.76) -> v_neck (0.86) | ax_col: compatible (0.82) -> partial (0.65) | dec: reject -> reject | auto_fit=False gate_blocked=1 warped_px=0
+  * ref_2_to_full_ls                 | prod_col: round_neck (0.88) -> round_neck (0.88) | ax_col: partial (0.65) -> partial (0.65) | dec: reject -> reject | auto_fit=False gate_blocked=1 warped_px=0
+  * autofit_unpaired_00006_00008     | prod_col: round_neck (0.88) -> round_neck (0.88) | ax_col: compatible (0.95) -> compatible (0.95) | dec: auto_fit -> auto_fit | auto_fit=True gate_blocked=0 warped_px=109518
+  * lowconf_natural_viton00004_00034 | prod_col: shirt_collar (0.84) -> shirt_collar (0.84) | ax_col: compatible (0.82) -> compatible (0.82) | dec: manual_edit_required -> manual_edit_required | auto_fit=False gate_blocked=1 warped_px=0
+
+[3] PAIR 3<->2: WHY REJECT (3->2) VS MANUAL_EDIT_REQUIRED (2->3)
+- 3->2 (REJECT): Person wears Mẫu 3 (short_sleeve, regular_shoulder, v_neck); Product is Mẫu 2 (sleeveless, spaghetti_strap, v_neck). Although both are same_category='top' and collar is now cleanly compatible (v_neck vs v_neck, delta_depth=0.03), the product is sleeveless/spaghetti_strap (sleeve_level=0 < worn sleeve_level=1) over a regular_shoulder short-sleeve shirt: spaghetti_vs_regular=True AND product_exposes_old_sleeves=True. Fitting a spaghetti-strap camisole over a short-sleeve top leaves old sleeves & shoulder caps uncovered, which cannot be solved by M02 geometry-only warping (requires garment removal/inpainting outside M02) -> REJECT.
+- 2->3 (MANUAL_EDIT_REQUIRED): Person wears Mẫu 2 (sleeveless, spaghetti_strap, v_neck); Product is Mẫu 3 (short_sleeve, regular_shoulder, v_neck). Both are same_category='top' and collar is compatible (v_neck vs v_neck, delta_depth=0.04). Sleeve gap is 1-step (|1-0|=1 < 2) and product_exposes_old_sleeves=False because the short-sleeve T-shirt geometrically covers the camisole underneath. However, the worn camisole lacks regular-shoulder & sleeve contour anchors (sleeve=incompatible, shoulder=incompatible), so blind automatic contour fitting would distort shoulders/sleeves -> structurally_compatible=False, decision=MANUAL_EDIT_REQUIRED (user must manually anchor shoulder/sleeve landmarks).
+- Both directions: structurally_compatible=False, auto_fit_allowed=False, gate_warped_px=0, person_rgb untouched.
+
+[4] FULL 65-PAIR COMPATIBILITY MATRIX CHANGES (R02/R03 -> R04): 3 pairs updated (collar axis improved on viton_00001 product; 0 unintended decision regressions)
+  * [focus] focus_03_mau3_person_vs_mau2_garment (viton_00002.jpg + viton_00001.jpg): ax_collar partial -> compatible (0.95) | dec reject -> reject
+  * [focus] focus_05_viton3_person_vs_mau2_garment (viton_00003.jpg + viton_00001.jpg): ax_collar partial -> compatible (0.95) | dec auto_fit -> auto_fit
+  * [paired_gt] paired_14_viton_00001 (viton_00001.jpg + viton_00001.jpg): ax_collar partial -> compatible (0.95) | dec auto_fit -> auto_fit

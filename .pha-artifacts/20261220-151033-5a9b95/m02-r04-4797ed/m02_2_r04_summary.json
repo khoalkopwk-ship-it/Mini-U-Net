@@ -1,0 +1,186 @@
+{
+  "module": "M02.2 Round 4 - Sample 2 Neckline Verification, Low-Contrast Refinement & 3<->2 Analysis",
+  "product_classification_n27": {
+    "category": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "garment_type": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "sleeve": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "shoulder": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "collar": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "body": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    }
+  },
+  "person_classification_n25": {
+    "category": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "garment_type": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "sleeve": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "shoulder": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "collar": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "body": {
+      "correct": 24,
+      "total": 25,
+      "accuracy": 0.96
+    }
+  },
+  "before_vs_after_r03_to_r04": {
+    "product_collar_accuracy": {
+      "r03": "26/27 (96.3%)",
+      "r04": "27/27 (100.0%)"
+    },
+    "person_collar_accuracy": {
+      "r03": "25/25 (100.0%)",
+      "r04": "25/25 (100.0%)"
+    },
+    "sample2_product_collar": {
+      "r03": "scoop_neck (0.76)",
+      "r04": "v_neck (0.86)"
+    },
+    "pair_3_to_2_collar_axis": {
+      "r03": "partial (0.65)",
+      "r04": "compatible (0.95)"
+    },
+    "pair_3_to_2_decision": {
+      "r03": "reject",
+      "r04": "reject"
+    },
+    "pair_2_to_3_decision": {
+      "r03": "manual_edit_required",
+      "r04": "manual_edit_required"
+    },
+    "compat_matrix_65_changes": [
+      {
+        "group": "focus",
+        "case_id": "focus_03_mau3_person_vs_mau2_garment",
+        "person": "viton_00002.jpg",
+        "garment": "viton_00001.jpg",
+        "before_decision": "reject",
+        "after_decision": "reject",
+        "before_ax_collar": "partial",
+        "after_ax_collar": "compatible (0.95)",
+        "after_prod_collar": "v_neck (0.86)"
+      },
+      {
+        "group": "focus",
+        "case_id": "focus_05_viton3_person_vs_mau2_garment",
+        "person": "viton_00003.jpg",
+        "garment": "viton_00001.jpg",
+        "before_decision": "auto_fit",
+        "after_decision": "auto_fit",
+        "before_ax_collar": "partial",
+        "after_ax_collar": "compatible (0.95)",
+        "after_prod_collar": "v_neck (0.86)"
+      },
+      {
+        "group": "paired_gt",
+        "case_id": "paired_14_viton_00001",
+        "person": "viton_00001.jpg",
+        "garment": "viton_00001.jpg",
+        "before_decision": "auto_fit",
+        "after_decision": "auto_fit",
+        "before_ax_collar": "partial",
+        "after_ax_collar": "compatible (0.95)",
+        "after_prod_collar": "v_neck (0.86)"
+      }
+    ]
+  },
+  "compatibility_cases_total": 65,
+  "group_summary": {
+    "focus": {
+      "total": 6,
+      "same_category_true": 6,
+      "structurally_compatible_true": 1,
+      "auto_fit": 1,
+      "manual_edit_required": 2,
+      "reject": 3
+    },
+    "paired_gt": {
+      "total": 24,
+      "same_category_true": 24,
+      "structurally_compatible_true": 22,
+      "auto_fit": 22,
+      "manual_edit_required": 2,
+      "reject": 0
+    },
+    "unpaired_cross": {
+      "total": 24,
+      "same_category_true": 24,
+      "structurally_compatible_true": 3,
+      "auto_fit": 3,
+      "manual_edit_required": 6,
+      "reject": 15
+    },
+    "multicat_and_edge": {
+      "total": 11,
+      "same_category_true": 7,
+      "structurally_compatible_true": 1,
+      "auto_fit": 1,
+      "manual_edit_required": 5,
+      "reject": 5
+    }
+  },
+  "compatibility_check_latency_ms": {
+    "mean": 41.55,
+    "median": 38.96,
+    "max": 68.46
+  },
+  "exported_png_files": [
+    "01_sample2_viton00001_neckline_verification.png",
+    "02_pair_3_to_2_mau3_person_vs_mau2_product_reject_compat.png",
+    "03_pair_3_to_2_mau3_person_vs_mau2_product_reject_gate_blocked.png",
+    "04_pair_2_to_3_mau2_person_vs_mau3_product_manual_compat.png",
+    "05_pair_2_to_3_mau2_person_vs_mau3_product_manual_gate_blocked.png",
+    "06_pair_1_to_2_mau1_person_vs_mau2_product_reject_compat.png",
+    "07_pair_2_to_1_mau2_person_vs_mau1_product_reject_compat.png",
+    "08_pair_2_to_2_mau2_paired_autofit_compat.png",
+    "09_pair_2_to_2_mau2_paired_autofit_gate_output.png",
+    "10_ref_full_ls_00006_vs_mau2_product_reject_compat.png",
+    "11_ref_mau2_person_vs_full_ls_00006_product_reject_compat.png",
+    "12_autofit_unpaired_00006_vs_00008_compat.png",
+    "13_lowconf_natural_viton00004_vs_00034_manual_compat.png",
+    "14_lowconf_synthetic_unresolvable_collar_manual_compat.png",
+    "contact_sheet_all27_products_collar.png",
+    "contact_sheet_r04_focus_and_sample2.png"
+  ]
+}

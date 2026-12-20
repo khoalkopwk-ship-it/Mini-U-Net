@@ -1,0 +1,88 @@
+category,rel_path,exists,size_bytes,sha256_prefix16,integrity_status,detail
+m01_report,baseline_summary.json,True,70119,0cb45983e795d9a4,OK,json_keys=8
+m01_report,baseline_summary.txt,True,4821,7ba6bde746c0e6f1,OK,txt_lines=49
+m01_png,contact_sheet_fullbody.png,True,2009532,82896e00df1e8386,OK,1280x1899 sig=True iend=True
+m01_png,contact_sheet_paired_gt.png,True,6232896,94db3763992efc3e,OK,1926x3618 sig=True iend=True
+m01_png,contact_sheet_unpaired_cross.png,True,6762099,b996c0f4da29659b,OK,1926x3618 sig=True iend=True
+m01_report,defect_summary_grouped.json,True,23032,f1778f2381f1f660,OK,json_keys=7
+m01_report,defect_summary_grouped.txt,True,4803,926cd058ccb1964f,OK,txt_lines=73
+m01_report,defect_taxonomy_all53.csv,True,35209,e611850f340dca29,OK,csv_rows=101
+m01_png,fullbody_multicat/fullbody_01_dam_long_dress.png,True,879543,b93bfaaa598678e5,OK,2035x596 sig=True iend=True
+m01_png,fullbody_multicat/fullbody_02_dam_dress.png,True,876086,2aed798a7b4fb1c7,OK,2035x596 sig=True iend=True
+m01_png,fullbody_multicat/fullbody_03_quan_pants.png,True,901080,8cf5c6a351379aa1,OK,2037x596 sig=True iend=True
+m01_png,fullbody_multicat/fullbody_04_vay_skirt.png,True,790668,cb0a01e8bb9261de,OK,2062x596 sig=True iend=True
+m01_png,fullbody_multicat/fullbody_05_00017_short_sleeve.png,True,857401,1b07971fef0d7d61,OK,2036x596 sig=True iend=True
+m01_report,m01_r06_14steps_cold_warm.csv,True,3350,47c507e6b57c227d,OK,csv_rows=16
+m01_report,m01_r06_concise_summary.txt,True,28920,87a30361d1e85ede,OK,txt_lines=127
+m01_report,m01_r06_csv_peak_excerpts.csv,True,17512,063d5766722492bf,OK,csv_rows=16
+m01_report,m01_r06_quality_valid_vs_rejected.csv,True,4070,090552f805eb8f0d,OK,csv_rows=20
+m01_report,m01_r06_summary.json,True,59422,e865a36c81e976a7,OK,json_keys=7
+m01_report,manifest_52_inputs.csv,True,6618,6c187fde9a331fe1,OK,csv_rows=52
+m01_report,manifest_53_cases_56_outputs.csv,True,20950,df37a9ba59642d1a,OK,csv_rows=53
+m01_report,manifest_56_outputs.csv,True,6145,7215c93b3fdc5861,OK,csv_rows=56
+m01_report,memory_vram_profile.json,True,9094,e7b2df0a1db50ff9,OK,json_keys=5
+m01_report,memory_vram_timeline.csv,True,114207,bacae3ede4767b09,OK,csv_rows=999
+m01_png,paired_gt/paired_01_00006_00.png,True,656669,4a4b2116d3a045dc,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_02_00008_00.png,True,965533,ab41d250f7c436a6,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_03_00013_00.png,True,710449,d9d88b01d7c32d91,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_04_00017_00.png,True,906055,0860b914ace2a860,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_05_00034_00.png,True,658335,95af95a989d820b0,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_06_00035_00.png,True,838835,4c1417f9a8a78bb0,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_07_00055_00.png,True,917945,d8b572e6daaaf6c2,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_08_00057_00.png,True,772566,453a27f2c963fc8c,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_09_00064_00.png,True,1203087,583b1531d84e55bc,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_10_00067_00.png,True,844704,8e2fa42cc110ec01,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_11_00069_00.png,True,861025,0682e7017fc39fcf,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_12_00071_00.png,True,786532,f5033484ce1a6990,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_13_viton_00000.png,True,910071,209496b702725dc6,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_14_viton_00001.png,True,945758,d48c0e4b02461f0f,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_15_viton_00002.png,True,859762,7987896f54a29f43,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_16_viton_00003.png,True,689507,695af2eb57dca654,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_17_viton_00004.png,True,697806,a464ef90a54ad080,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_18_viton_00005.png,True,809119,b0861b6f754bfe7f,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_19_viton_00006.png,True,780289,a296553495c3c98d,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_20_viton_00007.png,True,935145,fd9141478827c9a5,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_21_viton_00008.png,True,1173356,a626192a51915a36,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_22_viton_00009.png,True,710564,01760f5aa4ac8456,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_23_viton_00010.png,True,728842,c3c5fa2cd20f5a0f,OK,1936x596 sig=True iend=True
+m01_png,paired_gt/paired_24_viton_00011.png,True,986079,30f949001b52b880,OK,1936x596 sig=True iend=True
+m01_report,pytest_baseline.txt,True,17884,942b1941fb24b1b4,OK,txt_lines=81
+m01_report,reconciliation_52_53_56.json,True,1327,1339168361dda015,OK,json_keys=3
+m01_report,reconciliation_52_53_56.txt,True,10552,10bfee7df04d2e38,OK,txt_lines=70
+m01_report,segmentation_test90_per_image.csv,True,39761,ee98321824075c80,OK,csv_rows=270
+m01_report,timing_cold_warm_comparison.csv,True,3039,a7adbd0d9de9acc7,OK,csv_rows=15
+m01_report,timing_cold_warm_summary.json,True,32474,f4380ed12a521baf,OK,json_keys=2
+m01_report,tryon_cross_24_cold_warm.csv,True,116441,37f6678a827c96f8,OK,csv_rows=144
+m01_report,tryon_fullbody_multicat_cold_warm.csv,True,10966,0785900e33314090,OK,csv_rows=15
+m01_report,tryon_paired_gt_24_cold_warm.csv,True,117535,dc57ed9a232e1004,OK,csv_rows=144
+m01_png,unpaired_cross/cross_01_00006_00_to_00008_00.png,True,872027,2fe9b94a60dfe147,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_02_00008_00_to_00013_00.png,True,875261,7a4deb5b17bf17b3,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_03_00013_00_to_00017_00.png,True,748389,9900be632e4f3ecd,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_04_00017_00_to_00034_00.png,True,952331,0697bf5483213d69,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_05_00034_00_to_00035_00.png,True,800055,927f0df3894a369a,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_06_00035_00_to_00055_00.png,True,844407,1d0449dadd58e002,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_07_00055_00_to_00057_00.png,True,973946,1f47e48f9e8e8621,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_08_00057_00_to_00064_00.png,True,1100324,ea5a7ca50aa2c169,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_09_00064_00_to_00067_00.png,True,1065255,0b70140de142060e,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_10_00067_00_to_00069_00.png,True,1010147,45af6c4e2ea24fa2,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_11_00069_00_to_00071_00.png,True,774949,5cb13961fd162df1,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_12_00071_00_to_00006_00.png,True,822452,1755a79bc448a345,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_13_viton_00000_to_viton_00001.png,True,987294,d048ece6032d778f,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_14_viton_00001_to_viton_00002.png,True,1026029,a44a8c49c9c7b29e,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_15_viton_00002_to_viton_00003.png,True,903510,53f5579e02f733d3,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_16_viton_00003_to_viton_00004.png,True,884793,a1403a78253e014d,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_17_viton_00004_to_viton_00005.png,True,778040,39c610a593dba47e,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_18_viton_00005_to_viton_00006.png,True,865906,2f03e17849628583,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_19_viton_00006_to_viton_00007.png,True,1029365,d363fcebda66c822,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_20_viton_00007_to_viton_00008.png,True,1117815,f83226dacaf155a8,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_21_viton_00008_to_viton_00009.png,True,1016426,e34c2e3453067458,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_22_viton_00009_to_viton_00010.png,True,745995,226dd548801cbe69,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_23_viton_00010_to_viton_00011.png,True,950274,7ac5b441c42d41eb,OK,1936x596 sig=True iend=True
+m01_png,unpaired_cross/cross_24_viton_00011_to_viton_00000.png,True,997837,0f181a8ff23f558e,OK,1936x596 sig=True iend=True
+checkpoint,checkpoints/mini_unet.onnx,True,1808208,959b83c5faa8d8f5,OK,mb=1.72
+checkpoint,checkpoints/mini_unet_int8.onnx,True,488886,3deeaf87000180de,OK,mb=0.47
+checkpoint,checkpoints/human_parsing/fashn/onnx/model_quantized.onnx,True,66817583,8383809430d7d909,OK,mb=63.72
+dataset_dir,dataset/images,True,0,,OK,files=600 expected=600
+dataset_dir,dataset/masks,True,0,,OK,files=600 expected=600
+dataset_dir,dataset/samples/persons,True,0,,OK,files=25 expected=25
+dataset_dir,dataset/samples/garments,True,0,,OK,files=27 expected=27

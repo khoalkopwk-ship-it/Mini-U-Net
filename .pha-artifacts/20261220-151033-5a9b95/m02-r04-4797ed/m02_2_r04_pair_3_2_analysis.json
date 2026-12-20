@@ -1,0 +1,72 @@
+{
+  "sample2_collar_verified_gt": "v_neck",
+  "sample2_product_before_r04": "scoop_neck (0.76, flag=low_contrast_collar_edge)",
+  "sample2_product_after_r04": "v_neck (0.86, flags=['low_contrast_collar_edge', 'low_contrast_collar_rgb_refined'])",
+  "did_collar_fix_change_3_to_2_decision": false,
+  "pair_3_to_2": {
+    "pair_id": "pair_3_to_2",
+    "person": "viton_00002.jpg",
+    "garment": "viton_00001.jpg",
+    "before_prod_collar": "scoop_neck (0.76)",
+    "after_prod_collar": "v_neck (0.86)",
+    "pers_collar": "v_neck (0.78)",
+    "before_ax_collar": "partial (0.65)",
+    "after_ax_collar": "compatible (0.95)",
+    "ax_sleeve": "incompatible (0.25)",
+    "ax_shoulder": "incompatible (0.05)",
+    "same_category": true,
+    "structurally_compatible": false,
+    "auto_fit_allowed": false,
+    "before_decision": "reject",
+    "after_decision": "reject",
+    "gate_blocked": 1,
+    "gate_warped_px": 0,
+    "gate_person_untouched": true,
+    "prod_flags": "low_contrast_collar_edge;low_contrast_collar_rgb_refined",
+    "reasons": "Cùng loại 'top' nhưng KHÔNG tương thích cấu trúc. | [sleeve] Khác cấu trúc có tay / không tay: sản phẩm 'sleeveless' vs trang phục đang mặc 'short_sleeve'. | [shoulder] Cấu trúc vai không tương thích: 'spaghetti_strap' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'regular_shoulder'. | Từ chối fitting tự động do chênh lệch cấu trúc quá lớn.",
+    "advisories": "[collar] Kiểu cổ tương thích (v_neck, Δdepth=0.03).",
+    "compat_png": "02_pair_3_to_2_mau3_person_vs_mau2_product_reject_compat.png",
+    "gate_png": "03_pair_3_to_2_mau3_person_vs_mau2_product_reject_gate_blocked.png"
+  },
+  "pair_2_to_3": {
+    "pair_id": "pair_2_to_3",
+    "person": "viton_00001.jpg",
+    "garment": "viton_00002.jpg",
+    "before_prod_collar": "v_neck (0.88)",
+    "after_prod_collar": "v_neck (0.88)",
+    "pers_collar": "v_neck (0.88)",
+    "before_ax_collar": "compatible (0.95)",
+    "after_ax_collar": "compatible (0.95)",
+    "ax_sleeve": "incompatible (0.25)",
+    "ax_shoulder": "incompatible (0.05)",
+    "same_category": true,
+    "structurally_compatible": false,
+    "auto_fit_allowed": false,
+    "before_decision": "manual_edit_required",
+    "after_decision": "manual_edit_required",
+    "gate_blocked": 1,
+    "gate_warped_px": 0,
+    "gate_person_untouched": true,
+    "prod_flags": "sheer_inner_collar_refined",
+    "reasons": "Cùng loại 'top' nhưng cấu trúc không tương thích hoàn toàn để tự động khớp contour. | [sleeve] Khác cấu trúc có tay / không tay: sản phẩm 'short_sleeve' vs trang phục đang mặc 'sleeveless'. | [shoulder] Cấu trúc vai không tương thích: 'regular_shoulder' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'spaghetti_strap'. | Yêu cầu chỉnh thủ công các điểm neo vai/tay/cổ để tránh biến dạng hình học.",
+    "advisories": "[collar] Kiểu cổ tương thích (v_neck, Δdepth=0.04).",
+    "compat_png": "04_pair_2_to_3_mau2_person_vs_mau3_product_manual_compat.png",
+    "gate_png": "05_pair_2_to_3_mau2_person_vs_mau3_product_manual_gate_blocked.png"
+  },
+  "why_reject_vs_manual_edit_required": {
+    "3_to_2_is_REJECT": "Person wears Mẫu 3 (short_sleeve, regular_shoulder, v_neck); Product is Mẫu 2 (sleeveless, spaghetti_strap, v_neck). Although both are same_category='top' and collar is now cleanly compatible (v_neck vs v_neck, delta_depth=0.03), the product is sleeveless/spaghetti_strap (sleeve_level=0 < worn sleeve_level=1) over a regular_shoulder short-sleeve shirt: spaghetti_vs_regular=True AND product_exposes_old_sleeves=True. Fitting a spaghetti-strap camisole over a short-sleeve top leaves old sleeves & shoulder caps uncovered, which cannot be solved by M02 geometry-only warping (requires garment removal/inpainting outside M02) -> REJECT.",
+    "2_to_3_is_MANUAL_EDIT_REQUIRED": "Person wears Mẫu 2 (sleeveless, spaghetti_strap, v_neck); Product is Mẫu 3 (short_sleeve, regular_shoulder, v_neck). Both are same_category='top' and collar is compatible (v_neck vs v_neck, delta_depth=0.04). Sleeve gap is 1-step (|1-0|=1 < 2) and product_exposes_old_sleeves=False because the short-sleeve T-shirt geometrically covers the camisole underneath. However, the worn camisole lacks regular-shoulder & sleeve contour anchors (sleeve=incompatible, shoulder=incompatible), so blind automatic contour fitting would distort shoulders/sleeves -> structurally_compatible=False, decision=MANUAL_EDIT_REQUIRED (user must manually anchor shoulder/sleeve landmarks).",
+    "both_directions_block_autofit": true
+  },
+  "synthetic_unresolvable_low_contrast_check": {
+    "prod_collar_type": "scoop_neck",
+    "prod_collar_conf": 0.54,
+    "min_collar_conf_threshold": 0.58,
+    "flags": [
+      "low_contrast_collar_edge",
+      "uncertain_low_contrast_collar"
+    ],
+    "decision": "manual_edit_required",
+    "auto_fit_allowed": false
+  }
+}

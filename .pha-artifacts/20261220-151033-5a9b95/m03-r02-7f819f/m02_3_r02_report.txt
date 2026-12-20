@@ -1,0 +1,45 @@
+=== M02.3 ROUND 2 — TARGET GEOMETRY EXTRACTION BEFORE vs AFTER REPORT ===
+Artifact Dir: D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m03-r02-7f819f
+Geometry Validation V5 modified: False | Elapsed: 48.41s
+
+[1] REAL COMPATIBLE BENCHMARK (n=27 exact same M02.2 auto_fit pairs: R1 BEFORE -> R2 AFTER)
+  V5 Valid Meshes        : 23/27 (85.2%) -> 26/27 (96.3%)
+  V5 INVALID Cases       : 4/27 -> 1/27 (routed to manual_edit_required)
+  Extraction Routing     : auto_extracted_ok=21/27 | manual_edit_required=6/27
+  Flipped / Dup / Self-X : flip 1->0 | dup 1->0 | self-X 0->0
+  Observed Poly IoU      : 0.8448 -> 0.8767 (raw: 0.8223 -> 0.8418)
+  Obs Contour Error (px) : 2.07 px -> 0.67 px (NME: 0.0116 -> 0.0040)
+  Sleeve-to-Arm Drift    : mean=28.39 px | mean max-norm=0.2193 sh
+  Tucked-In Audit (n=26) : R1 22/26 (FP=4) -> R2 26/26 (FP=0, FN=0)
+  Target Obs / Inf Ratio : R1 238/598 (39.8%) -> R2 213/598 (35.6%)
+
+[2] PER-REGION BEFORE -> AFTER (Contour Error vs Independent-GT Semantic Error)
+  armpit       : obs%  25.0%-> 19.2% | contour_err 2.67px->0.60px | synth_indep_GT_obs=5.37px
+  collar       : obs%  72.3%-> 70.8% | contour_err 0.75px->0.82px | synth_indep_GT_obs=1.94px
+  hem          : obs%   7.7%-> 15.4% | contour_err 1.83px->0.61px | synth_indep_GT_obs=0.0px
+  lower_body   : obs%  57.1%-> 57.1% | contour_err 0.00px->0.21px | synth_indep_GT_obs=1.52px
+  shoulder     : obs%  76.9%-> 69.2% | contour_err 0.08px->0.09px | synth_indep_GT_obs=14.48px
+  side_left    : obs%  34.6%-> 26.9% | contour_err 4.81px->0.00px | synth_indep_GT_obs=0.22px
+  side_right   : obs%  34.6%-> 26.9% | contour_err 4.01px->0.00px | synth_indep_GT_obs=0.22px
+  sleeve_left  : obs%  36.2%-> 22.4% | contour_err 5.42px->0.94px | synth_indep_GT_obs=7.81px
+  sleeve_right : obs%  34.5%-> 13.8% | contour_err 9.68px->1.06px | synth_indep_GT_obs=7.81px
+  waist        : obs%  26.9%-> 23.1% | contour_err 2.29px->0.53px | synth_indep_GT_obs=0.55px
+
+[3] INDEPENDENT-GT PARAMETRIC SYNTHETIC SUITE (n=8; Contour Error != Semantic Landmark Error)
+  V5 Valid                  : 8/8
+  Mean Obs Contour Error    : 0.48 px (distance to mask perimeter)
+  Mean Indep-GT Landmark Err: obs=3.48 px | inf=5.3 px (Euclidean to exact analytical GT)
+  GT Exclusion Audit        : gt_pixel_leaks=0 | occluded_landmark_gt_leaks=0
+
+[4] MANUAL-ROUTED / REMAINING V5 INVALID CASES (n=6/27)
+  - focus_05_viton3_person_vs_mau2_garment (sleeveless): v5_valid=False status=manual_edit_required reasons=[v5_invalid:kéo giãn cục bộ quá mức (5.0x); nén cục bộ quá mức (0.16x)]
+  - paired_09_00064_00 (long_sleeve): v5_valid=True status=manual_edit_required reasons=[insufficient_observed_landmarks(obs=0.19)]
+  - paired_18_viton_00005 (sleeveless): v5_valid=True status=manual_edit_required reasons=[insufficient_observed_landmarks(obs=0.17)]
+  - paired_19_viton_00006 (long_sleeve): v5_valid=True status=manual_edit_required reasons=[unclear_boundary_insufficient_evidence(clarity=0.05,obs=0.19)]
+  - paired_20_viton_00007 (sleeveless): v5_valid=True status=manual_edit_required reasons=[insufficient_observed_landmarks(obs=0.17)]
+  - paired_24_viton_00011 (sleeveless): v5_valid=True status=manual_edit_required reasons=[insufficient_observed_landmarks(obs=0.17)]
+
+[5] 3 FOCUSED BEFORE-VS-AFTER COMPARISON OVERLAYS
+  - compare_01_sleeve_drift_before_after.png
+  - compare_02_v5_invalid_before_after.png
+  - compare_03_tucked_and_unclear_gt_before_after.png

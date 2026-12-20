@@ -1,0 +1,44 @@
+=== M02.3 ROUND 1 — TARGET REGION GEOMETRY EXTRACTION REPORT ===
+Artifact Dir: D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m03-r01-407097
+Total elapsed: 38.8s
+
+[1] test_processing.py ROOT CAUSE DIAGNOSIS (vs Baseline HEAD 4bba9d6 / M01)
+  Baseline (4bba9d6) : FAILED (1 flipped tri (12,10,9), cross_s=-31.0 vs cross_d=+768.0; TPS fold=4.459% ROI; all 5 warps rejected -> 0 px)
+  After Source Fix   : No-adj V5 valid=True, TPS fold=0.000%
+                       With-adj V5 mesh valid=True, flipped=0, TPS fold=1.952% (manual collar spike only)
+                       warp_garment('tps') -> mesh (fallback from tps) (15773 px)
+  Geometry Validation V5 modified: False | test_processing.py modified: False
+
+[2] M02.3 COMPATIBLE PAIRS BENCHMARK (n=27 M02.2 auto_fit pairs; BEFORE vs AFTER)
+  V5 Valid Meshes        : 7/27 (25.9%) -> 23/27 (85.2%)
+  Flipped-Tri Cases      : 14/27 -> 1/27
+  Source Self-X Cases    : 7/27 -> 0/27
+  Target Self-X Cases    : 12/27 -> 0/27
+  Target Poly IoU (raw)  : 0.8223
+  Target Poly IoU (unocc): 0.8448
+  Obs Contour Err (GT)   : mean=2.07 px, median=2.08 px, NME=0.0116
+  Mean Extraction Time   : 191.84 ms/pair (CPU)
+  Occlusion Detections   : tucked_in=22, arm=19, hair=11, unclear_edge=1
+
+[3] REMAINING V5 INVALID CASES (Unmodified V5 Validator)
+  - focus_05_viton3_person_vs_mau2_garment (sleeveless): kéo giãn cục bộ quá mức (7.2x); nén cục bộ quá mức (0.13x)
+  - paired_04_00017_00 (short_sleeve): 1 tam giác bị lật hướng; kéo giãn cục bộ quá mức (4.1x); nén cục bộ quá mức (0.17x)
+  - paired_08_00057_00 (short_sleeve): kéo giãn cục bộ quá mức (5.5x)
+  - edge_02_fullbody_vs_quan_same_cat_ok (pants): 1 cặp điểm trùng nhau
+
+[4] PER-REGION OBSERVED VS INFERRED BREAKDOWN (n=27 pairs)
+  armpit        : obs= 13 inf= 39 ( 25.0% obs) | obs_err= 2.67px | reasons=[sleeve_merged_with_torso:18; arm_occluded:16; far_from_observed_contour:3; pose_inferred:2]
+  collar        : obs= 94 inf= 36 ( 72.3% obs) | obs_err= 0.75px | reasons=[hair_occluded:24; unclear_boundary:12]
+  hem           : obs= 10 inf=120 (  7.7% obs) | obs_err= 1.83px | reasons=[tucked_in_waistband:103; arm_occluded:11; unclear_boundary:4; far_from_observed_contour:2]
+  lower_body    : obs=  8 inf=  6 ( 57.1% obs) | obs_err=  0.0px | reasons=[top_occludes_waistband:4; unclear_boundary:2]
+  shoulder      : obs= 40 inf= 12 ( 76.9% obs) | obs_err= 0.08px | reasons=[hair_occluded:6; unclear_boundary:5; pose_inferred:1]
+  side_left     : obs=  9 inf= 17 ( 34.6% obs) | obs_err= 4.81px | reasons=[arm_occluded:13; far_from_observed_contour:3; unclear_boundary:1]
+  side_right    : obs=  9 inf= 17 ( 34.6% obs) | obs_err= 4.01px | reasons=[arm_occluded:15; far_from_observed_contour:1; unclear_boundary:1]
+  sleeve_left   : obs= 21 inf= 37 ( 36.2% obs) | obs_err= 5.42px | reasons=[arm_occluded:26; pose_inferred:8; far_from_observed_contour:2; border_clipped:1]
+  sleeve_right  : obs= 20 inf= 38 ( 34.5% obs) | obs_err= 9.68px | reasons=[arm_occluded:22; pose_inferred:12; unclear_boundary:3; far_from_observed_contour:1]
+  waist         : obs= 14 inf= 38 ( 26.9% obs) | obs_err= 2.29px | reasons=[arm_occluded:31; far_from_observed_contour:4; pose_inferred:2; unclear_boundary:1]
+
+[5] M02.2 GATE BLOCKING VERIFICATION
+  - 32_blocked_mau1_vs_mau2_reject: decision=reject blocked=True
+  - 33_blocked_mau2_vs_mau3_manual: decision=manual_edit_required blocked=True
+  - 34_blocked_fullbody_vs_dam_cross_cat: decision=reject blocked=True

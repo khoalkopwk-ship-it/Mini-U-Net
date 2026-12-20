@@ -1,0 +1,8 @@
+sample,role,pers_pred_sleeve,pers_pred_type,pers_sleeve_conf,pers_left_forearm_cov,pers_right_forearm_cov,pers_left_total_arm_cov,pers_right_total_arm_cov,pers_eff_reach,pers_eff_forearm_top,pers_arms_to_top_ratio,prod_pred_sleeve,prod_pred_type,prod_sleeve_conf,prod_sleeve_reach_y,prod_three_run_count,prod_three_run_max_y
+viton_00000.jpg,Mau 1 (3/4 sleeve),three_quarter_sleeve,long_sleeve,0.88,0.34,0.26,0.681,0.668,1.25,0.262,0.069,three_quarter_sleeve,long_sleeve,0.88,0.707,9,0.69
+00006_00.jpg,Ref Full Long Sleeve A,long_sleeve,long_sleeve,0.94,1.0,1.0,1.0,1.0,2.0,0.778,0.0,long_sleeve,long_sleeve,0.94,0.998,21,0.71
+00008_00.jpg,Ref Full Long Sleeve B,long_sleeve,long_sleeve,0.94,1.0,1.0,1.0,1.0,2.0,0.932,0.0,long_sleeve,long_sleeve,0.94,0.998,32,0.91
+00035_00.jpg,Ref Full Long Sleeve C,long_sleeve,long_sleeve,0.94,1.0,1.0,1.0,1.0,2.0,0.991,0.0,long_sleeve,long_sleeve,0.94,0.998,32,0.95
+00064_00.jpg,Ref Full Long Sleeve D,long_sleeve,long_sleeve,0.94,0.48,1.0,0.813,1.0,1.438,0.388,0.001,long_sleeve,long_sleeve,0.94,0.998,28,0.85
+viton_00002.jpg,Mau 3 (short sleeve),short_sleeve,short_sleeve,0.9,0.0,0.0,0.304,0.264,0.528,0.0,0.383,short_sleeve,short_sleeve,0.939,0.391,1,0.37
+viton_00001.jpg,Mau 2 (sleeveless),sleeveless,sleeveless,0.92,0.0,0.0,0.0,0.0,0.0,0.0,0.474,sleeveless,sleeveless,0.95,0.0,0,0.0

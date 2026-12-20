@@ -1,0 +1,11 @@
+region,obs,inf,gt,mean_px,max_px
+collar,91,39,91,0.66,6.2
+shoulder,35,17,33,0.0,0.0
+armpit,8,44,8,0.5,1.0
+side_left,4,22,4,0.0,0.0
+side_right,4,22,4,0.0,0.0
+waist,8,44,8,0.0,0.0
+hem,20,110,20,0.413,2.01
+sleeve_left,15,43,15,0.432,1.4
+sleeve_right,18,40,18,0.327,1.45
+lower_body,9,5,9,0.748,5.09

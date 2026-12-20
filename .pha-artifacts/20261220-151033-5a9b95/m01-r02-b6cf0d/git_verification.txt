@@ -1,0 +1,498 @@
+﻿=== GIT VERIFICATION (M02.1 ROUND 2) ===
+Timestamp: 2026-12-20 15:20:33 +07:00
+
+--- git rev-parse --abbrev-ref HEAD ---
+pha-agent-v1
+
+--- git rev-parse HEAD ---
+4bba9d658d17f2d897beb354b9ba4b9a38c4493c
+
+--- git branch -vv ---
+  main           54883ea [origin/main] update gpu
+* pha-agent-v1   4bba9d6 chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06)
+  upgrade-static 54883ea update gpu
+
+--- git status -sb ---
+## pha-agent-v1
+?? .pha-artifacts/20261220-151033-5a9b95/
+
+--- git diff --stat (working tree vs HEAD) ---
+(EMPTY - 0 tracked file modifications)
+
+--- git diff --stat 7998419..HEAD -- processing ui models config.py main.py tests evaluation ---
+(EMPTY - zero code drift between M01 eval commit 7998419 and HEAD 4bba9d6)
+
+--- git log -n 10 --format=%h %ad %s --date=iso ---
+4bba9d6 2026-12-20 14:54:18 +0700 chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06)
+7998419 2026-12-20 14:54:08 +0700 feat(eval): add M01 baseline evaluation and defect diagnosis suite
+cf97e33 2026-12-20 14:54:08 +0700 docs: add V5 architecture, theory, evaluation, and limitations documentation
+c1cad08 2026-12-20 14:54:08 +0700 test: add lower garment try-on and sample images test suites
+3ed540f 2026-12-20 14:54:08 +0700 feat(ui): update Gradio interface for V5 Stage A and add sample image gallery
+deb9f60 2026-12-20 14:54:08 +0700 data(samples): add fullbody person and dress/lower garment sample images
+9ca0525 2026-12-20 14:54:08 +0700 feat(processing): add adaptive fit, neckline, coverage refinement, and pipeline integration
+7a98f7b 2026-12-20 14:54:07 +0700 feat(processing): add multi-category parsing, body validation, and geometric warping
+54883ea 2026-12-16 23:19:06 +0700 update gpu
+455f928 2026-12-16 12:51:36 +0700 docs: add comprehensive Vietnamese theory guide (docs/THEORY.md) and update README with A-D results
+
+--- git show --stat --oneline 4bba9d6 ---
+4bba9d6 chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06)
+ .../m01-r01-5c1283/baseline_summary.json           |  459 +++++
+ .../m01-r01-5c1283/baseline_summary.txt            |   20 +
+ .../m01-r01-5c1283/contact_sheet_fullbody.png      |  Bin 0 -> 1986348 bytes
+ .../m01-r01-5c1283/contact_sheet_paired_gt.png     |  Bin 0 -> 6210970 bytes
+ .../contact_sheet_unpaired_cross.png               |  Bin 0 -> 6718783 bytes
+ .../fullbody_01_dam_long_dress.png                 |  Bin 0 -> 871018 bytes
+ .../fullbody_multicat/fullbody_02_dam_dress.png    |  Bin 0 -> 867561 bytes
+ .../fullbody_multicat/fullbody_03_quan_pants.png   |  Bin 0 -> 892149 bytes
+ .../fullbody_multicat/fullbody_04_vay_skirt.png    |  Bin 0 -> 782017 bytes
+ .../fullbody_05_00017_short_sleeve.png             |  Bin 0 -> 848534 bytes
+ .../m01-r01-5c1283/m01_defect_diagnosis.txt        |  105 ++
+ .../paired_gt/paired_01_00006_00.png               |  Bin 0 -> 652526 bytes
+ .../paired_gt/paired_02_00008_00.png               |  Bin 0 -> 961849 bytes
+ .../paired_gt/paired_03_00013_00.png               |  Bin 0 -> 706910 bytes
+ .../paired_gt/paired_04_00017_00.png               |  Bin 0 -> 902306 bytes
+ .../paired_gt/paired_05_00034_00.png               |  Bin 0 -> 657771 bytes
+ .../paired_gt/paired_06_00035_00.png               |  Bin 0 -> 835169 bytes
+ .../paired_gt/paired_07_00055_00.png               |  Bin 0 -> 914453 bytes
+ .../paired_gt/paired_08_00057_00.png               |  Bin 0 -> 772390 bytes
+ .../paired_gt/paired_09_00064_00.png               |  Bin 0 -> 1199383 bytes
+ .../paired_gt/paired_10_00067_00.png               |  Bin 0 -> 840765 bytes
+ .../paired_gt/paired_11_00069_00.png               |  Bin 0 -> 856863 bytes
+ .../paired_gt/paired_12_00071_00.png               |  Bin 0 -> 782867 bytes
+ .../paired_gt/paired_13_viton_00000.png            |  Bin 0 -> 905912 bytes
+ .../paired_gt/paired_14_viton_00001.png            |  Bin 0 -> 949377 bytes
+ .../paired_gt/paired_15_viton_00002.png            |  Bin 0 -> 855908 bytes
+ .../paired_gt/paired_16_viton_00003.png            |  Bin 0 -> 690435 bytes
+ .../paired_gt/paired_17_viton_00004.png            |  Bin 0 -> 696884 bytes
+ .../paired_gt/paired_18_viton_00005.png            |  Bin 0 -> 805258 bytes
+ .../paired_gt/paired_19_viton_00006.png            |  Bin 0 -> 776567 bytes
+ .../paired_gt/paired_20_viton_00007.png            |  Bin 0 -> 931324 bytes
+ .../paired_gt/paired_21_viton_00008.png            |  Bin 0 -> 1169037 bytes
+ .../paired_gt/paired_22_viton_00009.png            |  Bin 0 -> 706511 bytes
+ .../paired_gt/paired_23_viton_00010.png            |  Bin 0 -> 725054 bytes
+ .../paired_gt/paired_24_viton_00011.png            |  Bin 0 -> 988270 bytes
+ .../m01-r01-5c1283/pytest_baseline.txt             |  Bin 0 -> 17884 bytes
+ .../segmentation_test90_per_image.csv              |  271 +++
+ .../m01-r01-5c1283/tryon_cross_24.csv              |   49 +
+ .../m01-r01-5c1283/tryon_fullbody_multicat.csv     |    6 +
+ .../m01-r01-5c1283/tryon_paired_gt_24.csv          |   49 +
+ .../cross_01_00006_00_to_00008_00.png              |  Bin 0 -> 865253 bytes
+ .../cross_02_00008_00_to_00013_00.png              |  Bin 0 -> 868804 bytes
+ .../cross_03_00013_00_to_00017_00.png              |  Bin 0 -> 741717 bytes
+ .../cross_04_00017_00_to_00034_00.png              |  Bin 0 -> 950855 bytes
+ .../cross_05_00034_00_to_00035_00.png              |  Bin 0 -> 793466 bytes
+ .../cross_06_00035_00_to_00055_00.png              |  Bin 0 -> 837991 bytes
+ .../cross_07_00055_00_to_00057_00.png              |  Bin 0 -> 973216 bytes
+ .../cross_08_00057_00_to_00064_00.png              |  Bin 0 -> 1093310 bytes
+ .../cross_09_00064_00_to_00067_00.png              |  Bin 0 -> 1058671 bytes
+ .../cross_10_00067_00_to_00069_00.png              |  Bin 0 -> 1003199 bytes
+ .../cross_11_00069_00_to_00071_00.png              |  Bin 0 -> 768549 bytes
+ .../cross_12_00071_00_to_00006_00.png              |  Bin 0 -> 815571 bytes
+ .../cross_13_viton_00000_to_viton_00001.png        |  Bin 0 -> 988468 bytes
+ .../cross_14_viton_00001_to_viton_00002.png        |  Bin 0 -> 1019123 bytes
+ .../cross_15_viton_00002_to_viton_00003.png        |  Bin 0 -> 902674 bytes
+ .../cross_16_viton_00003_to_viton_00004.png        |  Bin 0 -> 881818 bytes
+ .../cross_17_viton_00004_to_viton_00005.png        |  Bin 0 -> 771923 bytes
+ .../cross_18_viton_00005_to_viton_00006.png        |  Bin 0 -> 859291 bytes
+ .../cross_19_viton_00006_to_viton_00007.png        |  Bin 0 -> 1022681 bytes
+ .../cross_20_viton_00007_to_viton_00008.png        |  Bin 0 -> 1111413 bytes
+ .../cross_21_viton_00008_to_viton_00009.png        |  Bin 0 -> 1009503 bytes
+ .../cross_22_viton_00009_to_viton_00010.png        |  Bin 0 -> 739668 bytes
+ .../cross_23_viton_00010_to_viton_00011.png        |  Bin 0 -> 950301 bytes
+ .../cross_24_viton_00011_to_viton_00000.png        |  Bin 0 -> 991397 bytes
+ .../m01-r02-6227d2/baseline_summary.json           | 1884 ++++++++++++++++++++
+ .../m01-r02-6227d2/baseline_summary.txt            |   49 +
+ .../m01-r02-6227d2/contact_sheet_fullbody.png      |  Bin 0 -> 2009532 bytes
+ .../m01-r02-6227d2/contact_sheet_paired_gt.png     |  Bin 0 -> 6232896 bytes
+ .../contact_sheet_unpaired_cross.png               |  Bin 0 -> 6762099 bytes
+ .../m01-r02-6227d2/defect_summary_grouped.json     |  635 +++++++
+ .../m01-r02-6227d2/defect_summary_grouped.txt      |   73 +
+ .../m01-r02-6227d2/defect_taxonomy_all53.csv       |  102 ++
+ .../fullbody_01_dam_long_dress.png                 |  Bin 0 -> 879543 bytes
+ .../fullbody_multicat/fullbody_02_dam_dress.png    |  Bin 0 -> 876086 bytes
+ .../fullbody_multicat/fullbody_03_quan_pants.png   |  Bin 0 -> 901080 bytes
+ .../fullbody_multicat/fullbody_04_vay_skirt.png    |  Bin 0 -> 790668 bytes
+ .../fullbody_05_00017_short_sleeve.png             |  Bin 0 -> 857401 bytes
+ .../m01-r02-6227d2/manifest_52_inputs.csv          |   53 +
+ .../manifest_53_cases_56_outputs.csv               |   54 +
+ .../m01-r02-6227d2/manifest_56_outputs.csv         |   57 +
+ .../m01-r02-6227d2/memory_vram_profile.json        |  275 +++
+ .../m01-r02-6227d2/memory_vram_timeline.csv        | 1000 +++++++++++
+ .../paired_gt/paired_01_00006_00.png               |  Bin 0 -> 656669 bytes
+ .../paired_gt/paired_02_00008_00.png               |  Bin 0 -> 965533 bytes
+ .../paired_gt/paired_03_00013_00.png               |  Bin 0 -> 710449 bytes
+ .../paired_gt/paired_04_00017_00.png               |  Bin 0 -> 906055 bytes
+ .../paired_gt/paired_05_00034_00.png               |  Bin 0 -> 658335 bytes
+ .../paired_gt/paired_06_00035_00.png               |  Bin 0 -> 838835 bytes
+ .../paired_gt/paired_07_00055_00.png               |  Bin 0 -> 917945 bytes
+ .../paired_gt/paired_08_00057_00.png               |  Bin 0 -> 772566 bytes
+ .../paired_gt/paired_09_00064_00.png               |  Bin 0 -> 1203087 bytes
+ .../paired_gt/paired_10_00067_00.png               |  Bin 0 -> 844704 bytes
+ .../paired_gt/paired_11_00069_00.png               |  Bin 0 -> 861025 bytes
+ .../paired_gt/paired_12_00071_00.png               |  Bin 0 -> 786532 bytes
+ .../paired_gt/paired_13_viton_00000.png            |  Bin 0 -> 910071 bytes
+ .../paired_gt/paired_14_viton_00001.png            |  Bin 0 -> 945758 bytes
+ .../paired_gt/paired_15_viton_00002.png            |  Bin 0 -> 859762 bytes
+ .../paired_gt/paired_16_viton_00003.png            |  Bin 0 -> 689507 bytes
+ .../paired_gt/paired_17_viton_00004.png            |  Bin 0 -> 697806 bytes
+ .../paired_gt/paired_18_viton_00005.png            |  Bin 0 -> 809119 bytes
+ .../paired_gt/paired_19_viton_00006.png            |  Bin 0 -> 780289 bytes
+ .../paired_gt/paired_20_viton_00007.png            |  Bin 0 -> 935145 bytes
+ .../paired_gt/paired_21_viton_00008.png            |  Bin 0 -> 1173356 bytes
+ .../paired_gt/paired_22_viton_00009.png            |  Bin 0 -> 710564 bytes
+ .../paired_gt/paired_23_viton_00010.png            |  Bin 0 -> 728842 bytes
+ .../paired_gt/paired_24_viton_00011.png            |  Bin 0 -> 986079 bytes
+ .../m01-r02-6227d2/pytest_baseline.txt             |  Bin 0 -> 17884 bytes
+ .../m01-r02-6227d2/reconciliation_52_53_56.json    |   29 +
+ .../m01-r02-6227d2/reconciliation_52_53_56.txt     |   70 +
+ .../segmentation_test90_per_image.csv              |  271 +++
+ .../m01-r02-6227d2/timing_cold_warm_comparison.csv |   16 +
+ .../m01-r02-6227d2/timing_cold_warm_summary.json   |  883 +++++++++
+ .../m01-r02-6227d2/tryon_cross_24_cold_warm.csv    |  145 ++
+ .../tryon_fullbody_multicat_cold_warm.csv          |   16 +
+ .../tryon_paired_gt_24_cold_warm.csv               |  145 ++
+ .../cross_01_00006_00_to_00008_00.png              |  Bin 0 -> 872027 bytes
+ .../cross_02_00008_00_to_00013_00.png              |  Bin 0 -> 875261 bytes
+ .../cross_03_00013_00_to_00017_00.png              |  Bin 0 -> 748389 bytes
+ .../cross_04_00017_00_to_00034_00.png              |  Bin 0 -> 952331 bytes
+ .../cross_05_00034_00_to_00035_00.png              |  Bin 0 -> 800055 bytes
+ .../cross_06_00035_00_to_00055_00.png              |  Bin 0 -> 844407 bytes
+ .../cross_07_00055_00_to_00057_00.png              |  Bin 0 -> 973946 bytes
+ .../cross_08_00057_00_to_00064_00.png              |  Bin 0 -> 1100324 bytes
+ .../cross_09_00064_00_to_00067_00.png              |  Bin 0 -> 1065255 bytes
+ .../cross_10_00067_00_to_00069_00.png              |  Bin 0 -> 1010147 bytes
+ .../cross_11_00069_00_to_00071_00.png              |  Bin 0 -> 774949 bytes
+ .../cross_12_00071_00_to_00006_00.png              |  Bin 0 -> 822452 bytes
+ .../cross_13_viton_00000_to_viton_00001.png        |  Bin 0 -> 987294 bytes
+ .../cross_14_viton_00001_to_viton_00002.png        |  Bin 0 -> 1026029 bytes
+ .../cross_15_viton_00002_to_viton_00003.png        |  Bin 0 -> 903510 bytes
+ .../cross_16_viton_00003_to_viton_00004.png        |  Bin 0 -> 884793 bytes
+ .../cross_17_viton_00004_to_viton_00005.png        |  Bin 0 -> 778040 bytes
+ .../cross_18_viton_00005_to_viton_00006.png        |  Bin 0 -> 865906 bytes
+ .../cross_19_viton_00006_to_viton_00007.png        |  Bin 0 -> 1029365 bytes
+ .../cross_20_viton_00007_to_viton_00008.png        |  Bin 0 -> 1117815 bytes
+ .../cross_21_viton_00008_to_viton_00009.png        |  Bin 0 -> 1016426 bytes
+ .../cross_22_viton_00009_to_viton_00010.png        |  Bin 0 -> 745995 bytes
+ .../cross_23_viton_00010_to_viton_00011.png        |  Bin 0 -> 950274 bytes
+ .../cross_24_viton_00011_to_viton_00000.png        |  Bin 0 -> 997837 bytes
+ .../m01-r03-fa030e/baseline_summary.json           | 1884 ++++++++++++++++++++
+ .../m01-r03-fa030e/baseline_summary.txt            |   49 +
+ .../m01-r03-fa030e/contact_sheet_fullbody.png      |  Bin 0 -> 2009532 bytes
+ .../m01-r03-fa030e/contact_sheet_paired_gt.png     |  Bin 0 -> 6232896 bytes
+ .../contact_sheet_unpaired_cross.png               |  Bin 0 -> 6762099 bytes
+ .../m01-r03-fa030e/defect_summary_grouped.json     |  635 +++++++
+ .../m01-r03-fa030e/defect_summary_grouped.txt      |   73 +
+ .../m01-r03-fa030e/defect_taxonomy_all53.csv       |  102 ++
+ .../fullbody_01_dam_long_dress.png                 |  Bin 0 -> 879543 bytes
+ .../fullbody_multicat/fullbody_02_dam_dress.png    |  Bin 0 -> 876086 bytes
+ .../fullbody_multicat/fullbody_03_quan_pants.png   |  Bin 0 -> 901080 bytes
+ .../fullbody_multicat/fullbody_04_vay_skirt.png    |  Bin 0 -> 790668 bytes
+ .../fullbody_05_00017_short_sleeve.png             |  Bin 0 -> 857401 bytes
+ .../m01-r03-fa030e/m01_r03_manifest_audit.json     |  399 +++++
+ .../m01-r03-fa030e/m01_r03_verified_extract.txt    |   59 +
+ .../m01-r03-fa030e/manifest_52_inputs.csv          |   53 +
+ .../manifest_53_cases_56_outputs.csv               |   54 +
+ .../m01-r03-fa030e/manifest_56_outputs.csv         |   57 +
+ .../m01-r03-fa030e/memory_vram_profile.json        |  275 +++
+ .../m01-r03-fa030e/memory_vram_timeline.csv        | 1000 +++++++++++
+ .../paired_gt/paired_01_00006_00.png               |  Bin 0 -> 656669 bytes
+ .../paired_gt/paired_02_00008_00.png               |  Bin 0 -> 965533 bytes
+ .../paired_gt/paired_03_00013_00.png               |  Bin 0 -> 710449 bytes
+ .../paired_gt/paired_04_00017_00.png               |  Bin 0 -> 906055 bytes
+ .../paired_gt/paired_05_00034_00.png               |  Bin 0 -> 658335 bytes
+ .../paired_gt/paired_06_00035_00.png               |  Bin 0 -> 838835 bytes
+ .../paired_gt/paired_07_00055_00.png               |  Bin 0 -> 917945 bytes
+ .../paired_gt/paired_08_00057_00.png               |  Bin 0 -> 772566 bytes
+ .../paired_gt/paired_09_00064_00.png               |  Bin 0 -> 1203087 bytes
+ .../paired_gt/paired_10_00067_00.png               |  Bin 0 -> 844704 bytes
+ .../paired_gt/paired_11_00069_00.png               |  Bin 0 -> 861025 bytes
+ .../paired_gt/paired_12_00071_00.png               |  Bin 0 -> 786532 bytes
+ .../paired_gt/paired_13_viton_00000.png            |  Bin 0 -> 910071 bytes
+ .../paired_gt/paired_14_viton_00001.png            |  Bin 0 -> 945758 bytes
+ .../paired_gt/paired_15_viton_00002.png            |  Bin 0 -> 859762 bytes
+ .../paired_gt/paired_16_viton_00003.png            |  Bin 0 -> 689507 bytes
+ .../paired_gt/paired_17_viton_00004.png            |  Bin 0 -> 697806 bytes
+ .../paired_gt/paired_18_viton_00005.png            |  Bin 0 -> 809119 bytes
+ .../paired_gt/paired_19_viton_00006.png            |  Bin 0 -> 780289 bytes
+ .../paired_gt/paired_20_viton_00007.png            |  Bin 0 -> 935145 bytes
+ .../paired_gt/paired_21_viton_00008.png            |  Bin 0 -> 1173356 bytes
+ .../paired_gt/paired_22_viton_00009.png            |  Bin 0 -> 710564 bytes
+ .../paired_gt/paired_23_viton_00010.png            |  Bin 0 -> 728842 bytes
+ .../paired_gt/paired_24_viton_00011.png            |  Bin 0 -> 986079 bytes
+ .../m01-r03-fa030e/pytest_baseline.txt             |  Bin 0 -> 17884 bytes
+ .../m01-r03-fa030e/reconciliation_52_53_56.json    |   29 +
+ .../m01-r03-fa030e/reconciliation_52_53_56.txt     |   70 +
+ .../segmentation_test90_per_image.csv              |  271 +++
+ .../m01-r03-fa030e/timing_cold_warm_comparison.csv |   16 +
+ .../m01-r03-fa030e/timing_cold_warm_summary.json   |  883 +++++++++
+ .../m01-r03-fa030e/tryon_cross_24_cold_warm.csv    |  145 ++
+ .../tryon_fullbody_multicat_cold_warm.csv          |   16 +
+ .../tryon_paired_gt_24_cold_warm.csv               |  145 ++
+ .../cross_01_00006_00_to_00008_00.png              |  Bin 0 -> 872027 bytes
+ .../cross_02_00008_00_to_00013_00.png              |  Bin 0 -> 875261 bytes
+ .../cross_03_00013_00_to_00017_00.png              |  Bin 0 -> 748389 bytes
+ .../cross_04_00017_00_to_00034_00.png              |  Bin 0 -> 952331 bytes
+ .../cross_05_00034_00_to_00035_00.png              |  Bin 0 -> 800055 bytes
+ .../cross_06_00035_00_to_00055_00.png              |  Bin 0 -> 844407 bytes
+ .../cross_07_00055_00_to_00057_00.png              |  Bin 0 -> 973946 bytes
+ .../cross_08_00057_00_to_00064_00.png              |  Bin 0 -> 1100324 bytes
+ .../cross_09_00064_00_to_00067_00.png              |  Bin 0 -> 1065255 bytes
+ .../cross_10_00067_00_to_00069_00.png              |  Bin 0 -> 1010147 bytes
+ .../cross_11_00069_00_to_00071_00.png              |  Bin 0 -> 774949 bytes
+ .../cross_12_00071_00_to_00006_00.png              |  Bin 0 -> 822452 bytes
+ .../cross_13_viton_00000_to_viton_00001.png        |  Bin 0 -> 987294 bytes
+ .../cross_14_viton_00001_to_viton_00002.png        |  Bin 0 -> 1026029 bytes
+ .../cross_15_viton_00002_to_viton_00003.png        |  Bin 0 -> 903510 bytes
+ .../cross_16_viton_00003_to_viton_00004.png        |  Bin 0 -> 884793 bytes
+ .../cross_17_viton_00004_to_viton_00005.png        |  Bin 0 -> 778040 bytes
+ .../cross_18_viton_00005_to_viton_00006.png        |  Bin 0 -> 865906 bytes
+ .../cross_19_viton_00006_to_viton_00007.png        |  Bin 0 -> 1029365 bytes
+ .../cross_20_viton_00007_to_viton_00008.png        |  Bin 0 -> 1117815 bytes
+ .../cross_21_viton_00008_to_viton_00009.png        |  Bin 0 -> 1016426 bytes
+ .../cross_22_viton_00009_to_viton_00010.png        |  Bin 0 -> 745995 bytes
+ .../cross_23_viton_00010_to_viton_00011.png        |  Bin 0 -> 950274 bytes
+ .../cross_24_viton_00011_to_viton_00000.png        |  Bin 0 -> 997837 bytes
+ .../m01-r04-f079f8/baseline_summary.json           | 1884 ++++++++++++++++++++
+ .../m01-r04-f079f8/baseline_summary.txt            |   49 +
+ .../m01-r04-f079f8/contact_sheet_fullbody.png      |  Bin 0 -> 2009532 bytes
+ .../m01-r04-f079f8/contact_sheet_paired_gt.png     |  Bin 0 -> 6232896 bytes
+ .../contact_sheet_unpaired_cross.png               |  Bin 0 -> 6762099 bytes
+ .../m01-r04-f079f8/defect_summary_grouped.json     |  635 +++++++
+ .../m01-r04-f079f8/defect_summary_grouped.txt      |   73 +
+ .../m01-r04-f079f8/defect_taxonomy_all53.csv       |  102 ++
+ .../fullbody_01_dam_long_dress.png                 |  Bin 0 -> 879543 bytes
+ .../fullbody_multicat/fullbody_02_dam_dress.png    |  Bin 0 -> 876086 bytes
+ .../fullbody_multicat/fullbody_03_quan_pants.png   |  Bin 0 -> 901080 bytes
+ .../fullbody_multicat/fullbody_04_vay_skirt.png    |  Bin 0 -> 790668 bytes
+ .../fullbody_05_00017_short_sleeve.png             |  Bin 0 -> 857401 bytes
+ .../m01-r04-f079f8/m01_r04_audit_report.json       |  488 +++++
+ .../m01-r04-f079f8/m01_r04_master_evidence.txt     |   57 +
+ .../m01_r04_png_integrity_check_56.csv             |   57 +
+ .../m01_r04_summary_53cases_by_group_mode.csv      |    7 +
+ .../m01-r04-f079f8/manifest_52_inputs.csv          |   53 +
+ .../manifest_53_cases_56_outputs.csv               |   54 +
+ .../m01-r04-f079f8/manifest_56_outputs.csv         |   57 +
+ .../m01-r04-f079f8/memory_vram_profile.json        |  275 +++
+ .../m01-r04-f079f8/memory_vram_timeline.csv        | 1000 +++++++++++
+ .../paired_gt/paired_01_00006_00.png               |  Bin 0 -> 656669 bytes
+ .../paired_gt/paired_02_00008_00.png               |  Bin 0 -> 965533 bytes
+ .../paired_gt/paired_03_00013_00.png               |  Bin 0 -> 710449 bytes
+ .../paired_gt/paired_04_00017_00.png               |  Bin 0 -> 906055 bytes
+ .../paired_gt/paired_05_00034_00.png               |  Bin 0 -> 658335 bytes
+ .../paired_gt/paired_06_00035_00.png               |  Bin 0 -> 838835 bytes
+ .../paired_gt/paired_07_00055_00.png               |  Bin 0 -> 917945 bytes
+ .../paired_gt/paired_08_00057_00.png               |  Bin 0 -> 772566 bytes
+ .../paired_gt/paired_09_00064_00.png               |  Bin 0 -> 1203087 bytes
+ .../paired_gt/paired_10_00067_00.png               |  Bin 0 -> 844704 bytes
+ .../paired_gt/paired_11_00069_00.png               |  Bin 0 -> 861025 bytes
+ .../paired_gt/paired_12_00071_00.png               |  Bin 0 -> 786532 bytes
+ .../paired_gt/paired_13_viton_00000.png            |  Bin 0 -> 910071 bytes
+ .../paired_gt/paired_14_viton_00001.png            |  Bin 0 -> 945758 bytes
+ .../paired_gt/paired_15_viton_00002.png            |  Bin 0 -> 859762 bytes
+ .../paired_gt/paired_16_viton_00003.png            |  Bin 0 -> 689507 bytes
+ .../paired_gt/paired_17_viton_00004.png            |  Bin 0 -> 697806 bytes
+ .../paired_gt/paired_18_viton_00005.png            |  Bin 0 -> 809119 bytes
+ .../paired_gt/paired_19_viton_00006.png            |  Bin 0 -> 780289 bytes
+ .../paired_gt/paired_20_viton_00007.png            |  Bin 0 -> 935145 bytes
+ .../paired_gt/paired_21_viton_00008.png            |  Bin 0 -> 1173356 bytes
+ .../paired_gt/paired_22_viton_00009.png            |  Bin 0 -> 710564 bytes
+ .../paired_gt/paired_23_viton_00010.png            |  Bin 0 -> 728842 bytes
+ .../paired_gt/paired_24_viton_00011.png            |  Bin 0 -> 986079 bytes
+ .../m01-r04-f079f8/pytest_baseline.txt             |  Bin 0 -> 17884 bytes
+ .../m01-r04-f079f8/reconciliation_52_53_56.json    |   29 +
+ .../m01-r04-f079f8/reconciliation_52_53_56.txt     |   70 +
+ .../segmentation_test90_per_image.csv              |  271 +++
+ .../m01-r04-f079f8/timing_cold_warm_comparison.csv |   16 +
+ .../m01-r04-f079f8/timing_cold_warm_summary.json   |  883 +++++++++
+ .../m01-r04-f079f8/tryon_cross_24_cold_warm.csv    |  145 ++
+ .../tryon_fullbody_multicat_cold_warm.csv          |   16 +
+ .../tryon_paired_gt_24_cold_warm.csv               |  145 ++
+ .../cross_01_00006_00_to_00008_00.png              |  Bin 0 -> 872027 bytes
+ .../cross_02_00008_00_to_00013_00.png              |  Bin 0 -> 875261 bytes
+ .../cross_03_00013_00_to_00017_00.png              |  Bin 0 -> 748389 bytes
+ .../cross_04_00017_00_to_00034_00.png              |  Bin 0 -> 952331 bytes
+ .../cross_05_00034_00_to_00035_00.png              |  Bin 0 -> 800055 bytes
+ .../cross_06_00035_00_to_00055_00.png              |  Bin 0 -> 844407 bytes
+ .../cross_07_00055_00_to_00057_00.png              |  Bin 0 -> 973946 bytes
+ .../cross_08_00057_00_to_00064_00.png              |  Bin 0 -> 1100324 bytes
+ .../cross_09_00064_00_to_00067_00.png              |  Bin 0 -> 1065255 bytes
+ .../cross_10_00067_00_to_00069_00.png              |  Bin 0 -> 1010147 bytes
+ .../cross_11_00069_00_to_00071_00.png              |  Bin 0 -> 774949 bytes
+ .../cross_12_00071_00_to_00006_00.png              |  Bin 0 -> 822452 bytes
+ .../cross_13_viton_00000_to_viton_00001.png        |  Bin 0 -> 987294 bytes
+ .../cross_14_viton_00001_to_viton_00002.png        |  Bin 0 -> 1026029 bytes
+ .../cross_15_viton_00002_to_viton_00003.png        |  Bin 0 -> 903510 bytes
+ .../cross_16_viton_00003_to_viton_00004.png        |  Bin 0 -> 884793 bytes
+ .../cross_17_viton_00004_to_viton_00005.png        |  Bin 0 -> 778040 bytes
+ .../cross_18_viton_00005_to_viton_00006.png        |  Bin 0 -> 865906 bytes
+ .../cross_19_viton_00006_to_viton_00007.png        |  Bin 0 -> 1029365 bytes
+ .../cross_20_viton_00007_to_viton_00008.png        |  Bin 0 -> 1117815 bytes
+ .../cross_21_viton_00008_to_viton_00009.png        |  Bin 0 -> 1016426 bytes
+ .../cross_22_viton_00009_to_viton_00010.png        |  Bin 0 -> 745995 bytes
+ .../cross_23_viton_00010_to_viton_00011.png        |  Bin 0 -> 950274 bytes
+ .../cross_24_viton_00011_to_viton_00000.png        |  Bin 0 -> 997837 bytes
+ .../m01-r05-4a8c10/baseline_summary.json           | 1884 ++++++++++++++++++++
+ .../m01-r05-4a8c10/baseline_summary.txt            |   49 +
+ .../m01-r05-4a8c10/contact_sheet_fullbody.png      |  Bin 0 -> 2009532 bytes
+ .../m01-r05-4a8c10/contact_sheet_paired_gt.png     |  Bin 0 -> 6232896 bytes
+ .../contact_sheet_unpaired_cross.png               |  Bin 0 -> 6762099 bytes
+ .../m01-r05-4a8c10/defect_summary_grouped.json     |  635 +++++++
+ .../m01-r05-4a8c10/defect_summary_grouped.txt      |   73 +
+ .../m01-r05-4a8c10/defect_taxonomy_all53.csv       |  102 ++
+ .../fullbody_01_dam_long_dress.png                 |  Bin 0 -> 879543 bytes
+ .../fullbody_multicat/fullbody_02_dam_dress.png    |  Bin 0 -> 876086 bytes
+ .../fullbody_multicat/fullbody_03_quan_pants.png   |  Bin 0 -> 901080 bytes
+ .../fullbody_multicat/fullbody_04_vay_skirt.png    |  Bin 0 -> 790668 bytes
+ .../fullbody_05_00017_short_sleeve.png             |  Bin 0 -> 857401 bytes
+ .../m01-r05-4a8c10/m01_r05_evidence_package.json   | 1799 +++++++++++++++++++
+ .../m01_r05_pipeline_steps_timing.csv              |   18 +
+ .../m01_r05_pipeline_timing_summary.txt            |   86 +
+ .../m01-r05-4a8c10/m01_r05_raw_timing_excerpts.csv |   19 +
+ .../m01-r05-4a8c10/manifest_52_inputs.csv          |   53 +
+ .../manifest_53_cases_56_outputs.csv               |   54 +
+ .../m01-r05-4a8c10/manifest_56_outputs.csv         |   57 +
+ .../m01-r05-4a8c10/memory_vram_profile.json        |  275 +++
+ .../m01-r05-4a8c10/memory_vram_timeline.csv        | 1000 +++++++++++
+ .../paired_gt/paired_01_00006_00.png               |  Bin 0 -> 656669 bytes
+ .../paired_gt/paired_02_00008_00.png               |  Bin 0 -> 965533 bytes
+ .../paired_gt/paired_03_00013_00.png               |  Bin 0 -> 710449 bytes
+ .../paired_gt/paired_04_00017_00.png               |  Bin 0 -> 906055 bytes
+ .../paired_gt/paired_05_00034_00.png               |  Bin 0 -> 658335 bytes
+ .../paired_gt/paired_06_00035_00.png               |  Bin 0 -> 838835 bytes
+ .../paired_gt/paired_07_00055_00.png               |  Bin 0 -> 917945 bytes
+ .../paired_gt/paired_08_00057_00.png               |  Bin 0 -> 772566 bytes
+ .../paired_gt/paired_09_00064_00.png               |  Bin 0 -> 1203087 bytes
+ .../paired_gt/paired_10_00067_00.png               |  Bin 0 -> 844704 bytes
+ .../paired_gt/paired_11_00069_00.png               |  Bin 0 -> 861025 bytes
+ .../paired_gt/paired_12_00071_00.png               |  Bin 0 -> 786532 bytes
+ .../paired_gt/paired_13_viton_00000.png            |  Bin 0 -> 910071 bytes
+ .../paired_gt/paired_14_viton_00001.png            |  Bin 0 -> 945758 bytes
+ .../paired_gt/paired_15_viton_00002.png            |  Bin 0 -> 859762 bytes
+ .../paired_gt/paired_16_viton_00003.png            |  Bin 0 -> 689507 bytes
+ .../paired_gt/paired_17_viton_00004.png            |  Bin 0 -> 697806 bytes
+ .../paired_gt/paired_18_viton_00005.png            |  Bin 0 -> 809119 bytes
+ .../paired_gt/paired_19_viton_00006.png            |  Bin 0 -> 780289 bytes
+ .../paired_gt/paired_20_viton_00007.png            |  Bin 0 -> 935145 bytes
+ .../paired_gt/paired_21_viton_00008.png            |  Bin 0 -> 1173356 bytes
+ .../paired_gt/paired_22_viton_00009.png            |  Bin 0 -> 710564 bytes
+ .../paired_gt/paired_23_viton_00010.png            |  Bin 0 -> 728842 bytes
+ .../paired_gt/paired_24_viton_00011.png            |  Bin 0 -> 986079 bytes
+ .../m01-r05-4a8c10/pytest_baseline.txt             |  Bin 0 -> 17884 bytes
+ .../m01-r05-4a8c10/reconciliation_52_53_56.json    |   29 +
+ .../m01-r05-4a8c10/reconciliation_52_53_56.txt     |   70 +
+ .../segmentation_test90_per_image.csv              |  271 +++
+ .../m01-r05-4a8c10/timing_cold_warm_comparison.csv |   16 +
+ .../m01-r05-4a8c10/timing_cold_warm_summary.json   |  883 +++++++++
+ .../m01-r05-4a8c10/tryon_cross_24_cold_warm.csv    |  145 ++
+ .../tryon_fullbody_multicat_cold_warm.csv          |   16 +
+ .../tryon_paired_gt_24_cold_warm.csv               |  145 ++
+ .../cross_01_00006_00_to_00008_00.png              |  Bin 0 -> 872027 bytes
+ .../cross_02_00008_00_to_00013_00.png              |  Bin 0 -> 875261 bytes
+ .../cross_03_00013_00_to_00017_00.png              |  Bin 0 -> 748389 bytes
+ .../cross_04_00017_00_to_00034_00.png              |  Bin 0 -> 952331 bytes
+ .../cross_05_00034_00_to_00035_00.png              |  Bin 0 -> 800055 bytes
+ .../cross_06_00035_00_to_00055_00.png              |  Bin 0 -> 844407 bytes
+ .../cross_07_00055_00_to_00057_00.png              |  Bin 0 -> 973946 bytes
+ .../cross_08_00057_00_to_00064_00.png              |  Bin 0 -> 1100324 bytes
+ .../cross_09_00064_00_to_00067_00.png              |  Bin 0 -> 1065255 bytes
+ .../cross_10_00067_00_to_00069_00.png              |  Bin 0 -> 1010147 bytes
+ .../cross_11_00069_00_to_00071_00.png              |  Bin 0 -> 774949 bytes
+ .../cross_12_00071_00_to_00006_00.png              |  Bin 0 -> 822452 bytes
+ .../cross_13_viton_00000_to_viton_00001.png        |  Bin 0 -> 987294 bytes
+ .../cross_14_viton_00001_to_viton_00002.png        |  Bin 0 -> 1026029 bytes
+ .../cross_15_viton_00002_to_viton_00003.png        |  Bin 0 -> 903510 bytes
+ .../cross_16_viton_00003_to_viton_00004.png        |  Bin 0 -> 884793 bytes
+ .../cross_17_viton_00004_to_viton_00005.png        |  Bin 0 -> 778040 bytes
+ .../cross_18_viton_00005_to_viton_00006.png        |  Bin 0 -> 865906 bytes
+ .../cross_19_viton_00006_to_viton_00007.png        |  Bin 0 -> 1029365 bytes
+ .../cross_20_viton_00007_to_viton_00008.png        |  Bin 0 -> 1117815 bytes
+ .../cross_21_viton_00008_to_viton_00009.png        |  Bin 0 -> 1016426 bytes
+ .../cross_22_viton_00009_to_viton_00010.png        |  Bin 0 -> 745995 bytes
+ .../cross_23_viton_00010_to_viton_00011.png        |  Bin 0 -> 950274 bytes
+ .../cross_24_viton_00011_to_viton_00000.png        |  Bin 0 -> 997837 bytes
+ .../m01-r06-2354c2/baseline_summary.json           | 1884 ++++++++++++++++++++
+ .../m01-r06-2354c2/baseline_summary.txt            |   49 +
+ .../m01-r06-2354c2/contact_sheet_fullbody.png      |  Bin 0 -> 2009532 bytes
+ .../m01-r06-2354c2/contact_sheet_paired_gt.png     |  Bin 0 -> 6232896 bytes
+ .../contact_sheet_unpaired_cross.png               |  Bin 0 -> 6762099 bytes
+ .../m01-r06-2354c2/defect_summary_grouped.json     |  635 +++++++
+ .../m01-r06-2354c2/defect_summary_grouped.txt      |   73 +
+ .../m01-r06-2354c2/defect_taxonomy_all53.csv       |  102 ++
+ .../fullbody_01_dam_long_dress.png                 |  Bin 0 -> 879543 bytes
+ .../fullbody_multicat/fullbody_02_dam_dress.png    |  Bin 0 -> 876086 bytes
+ .../fullbody_multicat/fullbody_03_quan_pants.png   |  Bin 0 -> 901080 bytes
+ .../fullbody_multicat/fullbody_04_vay_skirt.png    |  Bin 0 -> 790668 bytes
+ .../fullbody_05_00017_short_sleeve.png             |  Bin 0 -> 857401 bytes
+ .../m01-r06-2354c2/m01_r06_14steps_cold_warm.csv   |   17 +
+ .../m01-r06-2354c2/m01_r06_concise_summary.txt     |  127 ++
+ .../m01-r06-2354c2/m01_r06_csv_peak_excerpts.csv   |   17 +
+ .../m01_r06_quality_valid_vs_rejected.csv          |   21 +
+ .../m01-r06-2354c2/m01_r06_summary.json            | 1358 ++++++++++++++
+ .../m01-r06-2354c2/manifest_52_inputs.csv          |   53 +
+ .../manifest_53_cases_56_outputs.csv               |   54 +
+ .../m01-r06-2354c2/manifest_56_outputs.csv         |   57 +
+ .../m01-r06-2354c2/memory_vram_profile.json        |  275 +++
+ .../m01-r06-2354c2/memory_vram_timeline.csv        | 1000 +++++++++++
+ .../paired_gt/paired_01_00006_00.png               |  Bin 0 -> 656669 bytes
+ .../paired_gt/paired_02_00008_00.png               |  Bin 0 -> 965533 bytes
+ .../paired_gt/paired_03_00013_00.png               |  Bin 0 -> 710449 bytes
+ .../paired_gt/paired_04_00017_00.png               |  Bin 0 -> 906055 bytes
+ .../paired_gt/paired_05_00034_00.png               |  Bin 0 -> 658335 bytes
+ .../paired_gt/paired_06_00035_00.png               |  Bin 0 -> 838835 bytes
+ .../paired_gt/paired_07_00055_00.png               |  Bin 0 -> 917945 bytes
+ .../paired_gt/paired_08_00057_00.png               |  Bin 0 -> 772566 bytes
+ .../paired_gt/paired_09_00064_00.png               |  Bin 0 -> 1203087 bytes
+ .../paired_gt/paired_10_00067_00.png               |  Bin 0 -> 844704 bytes
+ .../paired_gt/paired_11_00069_00.png               |  Bin 0 -> 861025 bytes
+ .../paired_gt/paired_12_00071_00.png               |  Bin 0 -> 786532 bytes
+ .../paired_gt/paired_13_viton_00000.png            |  Bin 0 -> 910071 bytes
+ .../paired_gt/paired_14_viton_00001.png            |  Bin 0 -> 945758 bytes
+ .../paired_gt/paired_15_viton_00002.png            |  Bin 0 -> 859762 bytes
+ .../paired_gt/paired_16_viton_00003.png            |  Bin 0 -> 689507 bytes
+ .../paired_gt/paired_17_viton_00004.png            |  Bin 0 -> 697806 bytes
+ .../paired_gt/paired_18_viton_00005.png            |  Bin 0 -> 809119 bytes
+ .../paired_gt/paired_19_viton_00006.png            |  Bin 0 -> 780289 bytes
+ .../paired_gt/paired_20_viton_00007.png            |  Bin 0 -> 935145 bytes
+ .../paired_gt/paired_21_viton_00008.png            |  Bin 0 -> 1173356 bytes
+ .../paired_gt/paired_22_viton_00009.png            |  Bin 0 -> 710564 bytes
+ .../paired_gt/paired_23_viton_00010.png            |  Bin 0 -> 728842 bytes
+ .../paired_gt/paired_24_viton_00011.png            |  Bin 0 -> 986079 bytes
+ .../m01-r06-2354c2/pytest_baseline.txt             |  Bin 0 -> 17884 bytes
+ .../m01-r06-2354c2/reconciliation_52_53_56.json    |   29 +
+ .../m01-r06-2354c2/reconciliation_52_53_56.txt     |   70 +
+ .../segmentation_test90_per_image.csv              |  271 +++
+ .../m01-r06-2354c2/timing_cold_warm_comparison.csv |   16 +
+ .../m01-r06-2354c2/timing_cold_warm_summary.json   |  883 +++++++++
+ .../m01-r06-2354c2/tryon_cross_24_cold_warm.csv    |  145 ++
+ .../tryon_fullbody_multicat_cold_warm.csv          |   16 +
+ .../tryon_paired_gt_24_cold_warm.csv               |  145 ++
+ .../cross_01_00006_00_to_00008_00.png              |  Bin 0 -> 872027 bytes
+ .../cross_02_00008_00_to_00013_00.png              |  Bin 0 -> 875261 bytes
+ .../cross_03_00013_00_to_00017_00.png              |  Bin 0 -> 748389 bytes
+ .../cross_04_00017_00_to_00034_00.png              |  Bin 0 -> 952331 bytes
+ .../cross_05_00034_00_to_00035_00.png              |  Bin 0 -> 800055 bytes
+ .../cross_06_00035_00_to_00055_00.png              |  Bin 0 -> 844407 bytes
+ .../cross_07_00055_00_to_00057_00.png              |  Bin 0 -> 973946 bytes
+ .../cross_08_00057_00_to_00064_00.png              |  Bin 0 -> 1100324 bytes
+ .../cross_09_00064_00_to_00067_00.png              |  Bin 0 -> 1065255 bytes
+ .../cross_10_00067_00_to_00069_00.png              |  Bin 0 -> 1010147 bytes
+ .../cross_11_00069_00_to_00071_00.png              |  Bin 0 -> 774949 bytes
+ .../cross_12_00071_00_to_00006_00.png              |  Bin 0 -> 822452 bytes
+ .../cross_13_viton_00000_to_viton_00001.png        |  Bin 0 -> 987294 bytes
+ .../cross_14_viton_00001_to_viton_00002.png        |  Bin 0 -> 1026029 bytes
+ .../cross_15_viton_00002_to_viton_00003.png        |  Bin 0 -> 903510 bytes
+ .../cross_16_viton_00003_to_viton_00004.png        |  Bin 0 -> 884793 bytes
+ .../cross_17_viton_00004_to_viton_00005.png        |  Bin 0 -> 778040 bytes
+ .../cross_18_viton_00005_to_viton_00006.png        |  Bin 0 -> 865906 bytes
+ .../cross_19_viton_00006_to_viton_00007.png        |  Bin 0 -> 1029365 bytes
+ .../cross_20_viton_00007_to_viton_00008.png        |  Bin 0 -> 1117815 bytes
+ .../cross_21_viton_00008_to_viton_00009.png        |  Bin 0 -> 1016426 bytes
+ .../cross_22_viton_00009_to_viton_00010.png        |  Bin 0 -> 745995 bytes
+ .../cross_23_viton_00010_to_viton_00011.png        |  Bin 0 -> 950274 bytes
+ .../cross_24_viton_00011_to_viton_00000.png        |  Bin 0 -> 997837 bytes
+ 454 files changed, 34273 insertions(+)
+
+--- git show --stat --oneline 7998419 ---
+7998419 feat(eval): add M01 baseline evaluation and defect diagnosis suite
+ evaluation/m01_baseline.py | 2095 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 2095 insertions(+)

@@ -1,0 +1,57 @@
+{
+  "sample": "viton_00001.jpg",
+  "physical_gt_collar": "v_neck",
+  "gt_verdict": "CONFIRMED_CORRECT_V_NECK",
+  "gt_justification": "On person viton_00001.jpg, the camisole clearly shows two straight diagonal chest edges meeting at a sharp V-apex (classified v_neck, conf=0.88). On product viton_00001.jpg, off-white fabric RGB~(244,246,241) sits directly on studio background RGB=(246,246,246) (local neckline edge contrast p25=3.3 RGB units, bg_mad=0.00). Mini U-Net mask smears the right strap corner and rounds the center apex (mask apex=(168,146), lw80_20=0.556, lv_err=0.192, lu_err=0.044 -> false scoop_neck). Direct RGB-vs-background studio contour recovers the true V-edges and apex=(160,144) (lw80_20=0.391, lv_err=0.091 < lu_err=0.146, lower_auc=0.520 -> v_neck, conf=0.86).",
+  "mask_contour_apex_xy": [
+    168,
+    146
+  ],
+  "rgb_contour_apex_xy": [
+    160,
+    144
+  ],
+  "mask_neck_stats": {
+    "depth_norm": 0.2389,
+    "width_norm": 0.7598,
+    "auc": 0.7296,
+    "lower_auc": 0.6889,
+    "w80_over_w20": 0.5525,
+    "lower_w80_over_w20": 0.5563,
+    "lower_v_err": 0.1921,
+    "lower_u_err": 0.0442
+  },
+  "rgb_neck_stats": {
+    "depth_norm": 0.2345,
+    "width_norm": 0.7598,
+    "auc": 0.7134,
+    "lower_auc": 0.5197,
+    "w80_over_w20": 0.5114,
+    "lower_w80_over_w20": 0.3906,
+    "lower_v_err": 0.0907,
+    "lower_u_err": 0.146
+  },
+  "edge_contrast_diag": {
+    "neck_edge_contrast_med": 12.03,
+    "neck_edge_contrast_p25": 3.28,
+    "neck_bg_mad": 0.0,
+    "neck_rgb_curve_mae_norm": 0.0202,
+    "low_contrast_collar_rgb_refined": true
+  },
+  "before_r04": {
+    "collar_type": "scoop_neck",
+    "collar_confidence": 0.76,
+    "flags": [
+      "low_contrast_collar_edge"
+    ]
+  },
+  "after_r04": {
+    "collar_type": "v_neck",
+    "collar_confidence": 0.86,
+    "flags": [
+      "low_contrast_collar_edge",
+      "low_contrast_collar_rgb_refined"
+    ],
+    "overall_confidence": 0.916
+  }
+}

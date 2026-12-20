@@ -1,0 +1,49 @@
+=== M02.2 ROUND 3 — FOCUSED VERIFICATION REPORT ===
+Repo / Branch : D:\Mini-U-Net-V4 (branch: pha-agent-v1)
+Scope         : M02.2 — Phân loại và kiểm tra tương thích (Round 3 targeted verification)
+Artifact Dir  : D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m02-r03-5da455
+
+[1] MẪU 1 (viton_00000.jpg) DIRECT SLEEVE-LENGTH VERIFICATION
+- Visual & pixel-level measurement confirms Mẫu 1 (navy 'MON CHÉRI') is PHYSICALLY a 3/4 sleeve top:
+  * Person (viton_00000.jpg): Left forearm coverage = 34.0% (total arm 68.1%), Right forearm coverage = 26.0% (total arm 66.8%), eff_reach=1.25, eff_forearm_top=0.262, arms/top=0.069 -> lower ~66-74% forearm & wrists are bare skin.
+  * Product (viton_00000.jpg): sleeve_reach_y=0.707 (stops ~29.3% above hem), three_run_count=9, three_run_max_y=0.69.
+  * Comparison vs true full long_sleeve (00006_00.jpg): Person forearm=100%/100%, total arm=100%/100%, eff_reach=2.00, arms/top=0.000; Product sleeve_reach_y=0.998, three_run_count=21.
+- Verdict: Fine-grained label sleeve_type='three_quarter_sleeve' (conf=0.88) AND canonical coarse garment_type='long_sleeve' are BOTH CORRECT (no misclassification).
+- Compatibility rule maps three_quarter_sleeve (level 2) as 2-step incompatible with sleeveless (level 0) -> REJECT on both directions of 1-2.
+- Added targeted regression tests in tests/test_garment_compatibility.py asserting exact sleeve labels for Mẫu 1 (both directions) AND true full long_sleeve (00006_00).
+
+[2] 2-WAY SUMMARY TABLE: PAIRS 1-2, 3-2, AND FULL LONG-SLEEVE REFERENCE
+- pair_1_to_2 (P=viton_00000.jpg + G=viton_00001.jpg): P[gt=three_quarter_sleeve/regular_shoulder/round_neck, pred=three_quarter_sleeve/regular_shoulder/round_neck, conf=0.894] | G[gt=sleeveless/spaghetti_strap/v_neck, pred=sleeveless/spaghetti_strap/scoop_neck, conf=0.904] | axes(slv=incompatible (0.00), sh=incompatible (0.05), col=partial (0.68)) -> decision=REJECT (gate_blocked=1, warped_px=0)
+  Reasons: Cùng loại 'top' nhưng KHÔNG tương thích cấu trúc. | [sleeve] Tay áo không tương thích cấu trúc: sản phẩm 'sleeveless' vs trang phục đang mặc 'three_quarter_sleeve' (khác hẳn topo tay dài và không tay). | [shoulder] Cấu trúc vai không tương thích: 'spaghetti_strap' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'regular_shoulder'. | [collar] Kiểu cổ gần nhau (scoop_neck vs round_neck) nhưng chênh lệch độ sâu lớn (Δdepth=0.19); cần chỉnh thủ công mép cổ. | Từ chối fitting tự động do chênh lệch cấu trúc quá lớn.
+- pair_2_to_1 (P=viton_00001.jpg + G=viton_00000.jpg): P[gt=sleeveless/spaghetti_strap/v_neck, pred=sleeveless/spaghetti_strap/v_neck, conf=0.913] | G[gt=three_quarter_sleeve/regular_shoulder/round_neck, pred=three_quarter_sleeve/regular_shoulder/round_neck, conf=0.888] | axes(slv=incompatible (0.00), sh=incompatible (0.05), col=partial (0.65)) -> decision=REJECT (gate_blocked=1, warped_px=0)
+  Reasons: Cùng loại 'top' nhưng KHÔNG tương thích cấu trúc. | [sleeve] Tay áo không tương thích cấu trúc: sản phẩm 'three_quarter_sleeve' vs trang phục đang mặc 'sleeveless' (khác hẳn topo tay dài và không tay). | [shoulder] Cấu trúc vai không tương thích: 'regular_shoulder' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'spaghetti_strap'. | [collar] Kiểu cổ khác nhau (round_neck vs v_neck, Δdepth=0.15); cần chú ý giữ đúng dáng cổ sản phẩm. | Từ chối fitting tự động do chênh lệch cấu trúc quá lớn.
+- pair_3_to_2 (P=viton_00002.jpg + G=viton_00001.jpg): P[gt=short_sleeve/regular_shoulder/v_neck, pred=short_sleeve/regular_shoulder/v_neck, conf=0.895] | G[gt=sleeveless/spaghetti_strap/v_neck, pred=sleeveless/spaghetti_strap/scoop_neck, conf=0.904] | axes(slv=incompatible (0.25), sh=incompatible (0.05), col=partial (0.65)) -> decision=REJECT (gate_blocked=1, warped_px=0)
+  Reasons: Cùng loại 'top' nhưng KHÔNG tương thích cấu trúc. | [sleeve] Khác cấu trúc có tay / không tay: sản phẩm 'sleeveless' vs trang phục đang mặc 'short_sleeve'. | [shoulder] Cấu trúc vai không tương thích: 'spaghetti_strap' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'regular_shoulder'. | [collar] Kiểu cổ khác nhau (scoop_neck vs v_neck, Δdepth=0.03); cần chú ý giữ đúng dáng cổ sản phẩm. | Từ chối fitting tự động do chênh lệch cấu trúc quá lớn.
+- pair_2_to_3 (P=viton_00001.jpg + G=viton_00002.jpg): P[gt=sleeveless/spaghetti_strap/v_neck, pred=sleeveless/spaghetti_strap/v_neck, conf=0.913] | G[gt=short_sleeve/regular_shoulder/v_neck, pred=short_sleeve/regular_shoulder/v_neck, conf=0.917] | axes(slv=incompatible (0.25), sh=incompatible (0.05), col=compatible (0.95)) -> decision=MANUAL_EDIT_REQUIRED (gate_blocked=1, warped_px=0)
+  Reasons: Cùng loại 'top' nhưng cấu trúc không tương thích hoàn toàn để tự động khớp contour. | [sleeve] Khác cấu trúc có tay / không tay: sản phẩm 'short_sleeve' vs trang phục đang mặc 'sleeveless'. | [shoulder] Cấu trúc vai không tương thích: 'regular_shoulder' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'spaghetti_strap'. | Yêu cầu chỉnh thủ công các điểm neo vai/tay/cổ để tránh biến dạng hình học.
+- ref_full_ls_to_2 (P=00006_00.jpg + G=viton_00001.jpg): P[gt=long_sleeve/regular_shoulder/round_neck, pred=long_sleeve/regular_shoulder/round_neck, conf=0.921] | G[gt=sleeveless/spaghetti_strap/v_neck, pred=sleeveless/spaghetti_strap/scoop_neck, conf=0.904] | axes(slv=incompatible (0.00), sh=incompatible (0.05), col=compatible (0.82)) -> decision=REJECT (gate_blocked=1, warped_px=0)
+  Reasons: Cùng loại 'top' nhưng KHÔNG tương thích cấu trúc. | [sleeve] Tay áo không tương thích cấu trúc: sản phẩm 'sleeveless' vs trang phục đang mặc 'long_sleeve' (khác hẳn topo tay dài và không tay). | [shoulder] Cấu trúc vai không tương thích: 'spaghetti_strap' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'regular_shoulder'. | [body] Độ dài thân áo chênh lệch (standard_torso vs long_torso); cần lưu ý vị trí gấu áo. | Từ chối fitting tự động do chênh lệch cấu trúc quá lớn.
+- ref_2_to_full_ls (P=viton_00001.jpg + G=00006_00.jpg): P[gt=sleeveless/spaghetti_strap/v_neck, pred=sleeveless/spaghetti_strap/v_neck, conf=0.913] | G[gt=long_sleeve/regular_shoulder/round_neck, pred=long_sleeve/regular_shoulder/round_neck, conf=0.918] | axes(slv=incompatible (0.00), sh=incompatible (0.05), col=partial (0.65)) -> decision=REJECT (gate_blocked=1, warped_px=0)
+  Reasons: Cùng loại 'top' nhưng KHÔNG tương thích cấu trúc. | [sleeve] Tay áo không tương thích cấu trúc: sản phẩm 'long_sleeve' vs trang phục đang mặc 'sleeveless' (khác hẳn topo tay dài và không tay). | [shoulder] Cấu trúc vai không tương thích: 'regular_shoulder' (vai phủ đầu vai / dây mảnh) khác topo neo vai với 'spaghetti_strap'. | [collar] Kiểu cổ khác nhau (round_neck vs v_neck, Δdepth=0.13); cần chú ý giữ đúng dáng cổ sản phẩm. | Từ chối fitting tự động do chênh lệch cấu trúc quá lớn.
+
+[3] VALID AUTO_FIT & LOW-CONFIDENCE BLOCKED EVIDENCE (enforce_compatibility_gate=True)
+- autofit_unpaired_long_sleeve (P=00006_00.jpg + G=00008_00.jpg, parse=auto): same_cat=True, struct_ok=True, auto_ok=True, decision=AUTO_FIT, conf=0.918, warped_px=109518, untouched=False
+  P=top/long_sleeve/regular_shoulder/round_neck(col_conf=0.860) [flags=] | G=top/long_sleeve/regular_shoulder/round_neck(col_conf=0.880) [flags=]
+  Axes: category=compatible, sleeve=compatible, shoulder=compatible, collar=compatible, body=partial | Reasons: (none)
+- autofit_paired_mau1 (P=viton_00000.jpg + G=viton_00000.jpg, parse=auto): same_cat=True, struct_ok=True, auto_ok=True, decision=AUTO_FIT, conf=0.888, warped_px=63848, untouched=False
+  P=top/three_quarter_sleeve/regular_shoulder/round_neck(col_conf=0.860) [flags=] | G=top/three_quarter_sleeve/regular_shoulder/round_neck(col_conf=0.880) [flags=]
+  Axes: category=compatible, sleeve=compatible, shoulder=compatible, collar=compatible, body=compatible | Reasons: (none)
+- lowconf_blocked_natural_hair_occlusion (P=viton_00004.jpg + G=00034_00.jpg, parse=auto): same_cat=True, struct_ok=True, auto_ok=False, decision=MANUAL_EDIT_REQUIRED, conf=0.870, warped_px=0, untouched=True
+  P=top/sleeveless/wide_strap/high_neck(col_conf=0.558) [flags=hair_occludes_shoulder;hair_occludes_neckline;narrow_neckline_visibility] | G=top/sleeveless/wide_strap/shirt_collar(col_conf=0.840) [flags=]
+  Axes: category=compatible, sleeve=compatible, shoulder=compatible, collar=compatible, body=compatible | Reasons: Độ tin cậy nhận diện kiểu cổ chưa đủ (0.56 < 0.58). | Yêu cầu kiểm tra và chỉnh thủ công do thiếu tin cậy.
+- lowconf_blocked_parsing_unavailable (P=viton_00000.jpg + G=viton_00000.jpg, parse=none): same_cat=False, struct_ok=False, auto_ok=False, decision=MANUAL_EDIT_REQUIRED, conf=0.000, warped_px=0, untouched=True
+  P=unknown/unknown/unknown/unknown(col_conf=0.000) [flags=parsing_unavailable] | G=top/three_quarter_sleeve/regular_shoulder/round_neck(col_conf=0.880) [flags=]
+  Axes: category=uncertain, sleeve=uncertain, shoulder=uncertain, collar=uncertain, body=uncertain | Reasons: Không đủ tin cậy để xác định loại trang phục (sản phẩm=top, người mẫu=unknown). | Cảnh báo nhận diện người mẫu: parsing_unavailable. | Yêu cầu kiểm tra và chỉnh thủ công do thiếu tin cậy nhận diện loại trang phục.
+
+[4] TARGETED TEST COMMAND & RESULT
+Command: $env:PYTHONPATH='D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages'; & 'C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe' -m pytest tests/test_garment_compatibility.py tests/test_onnx_and_ui.py -v
+Result : 14 PASSED, 0 FAILED (24.58s) — verbatim log in pytest_m02_2_r03_targeted.txt.
+
+[5] KNOWN REMAINING LIMITATIONS (UNCHANGED, HONESTLY REPORTED)
+- Product viton_00001.jpg (white floral camisole on white studio bg): mask rounds the shallow white V-dip into scoop_neck (conf=0.76, flag=low_contrast_collar_edge); does not affect any reject/manual decision on pairs 1-2 or 3-2.
+- Pre-existing baseline failure tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized belongs to M02.3/M02.4 and was not touched.

@@ -1,0 +1,135 @@
+{
+  "module": "M02.1 — Xac minh baseline V5 Stage A va M01 (Round 3)",
+  "scope": "Read-only verification of git state, live pytest vs M01 baseline, M01 artifact integrity, V5 Stage A module reusability, and landmark error measurement status. No repo code edited; full M01 baseline NOT re-run; visual=False.",
+  "git_verification": {
+    "branch": "pha-agent-v1",
+    "head_commit": "4bba9d658d17f2d897beb354b9ba4b9a38c4493c",
+    "head_short": "4bba9d6",
+    "m01_eval_commit": "79984198d8ef84216624dd636d2dbf81bd7ffbda",
+    "code_drift_7998419_to_head": "EMPTY",
+    "tracked_working_tree_changes": "EMPTY",
+    "log_excerpt": [
+      "4bba9d6 chore(eval): add M01 baseline evaluation artifacts (m01-r01 to m01-r06)",
+      "7998419 feat(eval): add M01 baseline evaluation and defect diagnosis suite",
+      "cf97e33 docs: add V5 architecture, theory, evaluation, and limitations documentation",
+      "c1cad08 test: add lower garment try-on and sample images test suites",
+      "3ed540f feat(ui): update Gradio interface for V5 Stage A and add sample image gallery"
+    ],
+    "evidence_file": "git_and_pytest_excerpts.txt"
+  },
+  "pytest_reconciliation": {
+    "command": "$env:PYTHONPATH='D:\\Mini-U-Net-V4;D:\\Mini-U-Net-V4\\.venv\\Lib\\site-packages'; & 'C:\\Users\\Pha\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\python.exe' -m pytest -v --tb=short",
+    "live_head": {
+      "total": 42,
+      "passed": 41,
+      "failed": 1,
+      "duration_sec": 25.61,
+      "failing_test": "tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized",
+      "assertion_line": "tests/test_processing.py:105 (assert int((wres.warped_mask > 127).sum()) > 500 -> assert 0 > 500)"
+    },
+    "m01_baseline_log": {
+      "path": "D:\\Mini-U-Net-V4\\.pha-artifacts\\20261220-134703-2d6ce9\\m01-r06-2354c2\\pytest_baseline.txt",
+      "total": 42,
+      "passed": 41,
+      "failed": 1,
+      "duration_sec": 24.65,
+      "failing_test": "tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized"
+    },
+    "matches_m01_exactly": true,
+    "failure_signature": {
+      "method_used": "affine_degenerate_fallback",
+      "flipped_triangles": [[12, 10, 9]],
+      "bad_point_names": ["armpit_right", "cuff_inner_right", "cuff_outer_right"],
+      "max_stretch": 3.492,
+      "min_stretch": 0.329,
+      "tps_fold_ratio": 0.04459,
+      "fallback_rejected_count": 5
+    }
+  },
+  "m01_artifact_verification": {
+    "canonical_m01_dir": "D:\\Mini-U-Net-V4\\.pha-artifacts\\20261220-134703-2d6ce9\\m01-r06-2354c2",
+    "non_png_files_verified": "24/24 OK (all non-empty, all JSON valid)",
+    "png_files_verified": "56/56 OK (PNG header + IEND intact, 0 corrupt)",
+    "recomputed_cold_metrics": {
+      "follow_product": {
+        "total": 53,
+        "valid": 41,
+        "rejected": 12,
+        "valid_mask_vs_old_iou_mean": 0.6413,
+        "flipped_cases": 10,
+        "self_intersect_cases": 8
+      },
+      "match_old_garment": {
+        "total": 48,
+        "valid": 35,
+        "rejected": 13,
+        "valid_mask_vs_old_iou_mean": 0.8416,
+        "flipped_cases": 13,
+        "self_intersect_cases": 9
+      }
+    },
+    "segmentation_test90_macro3_iou": 0.8891,
+    "peak_ram_working_set_mib": 1714.62,
+    "process_peak_vram_mib": 0.0
+  },
+  "v5_modules_reusability": [
+    {
+      "group": "Segmentation",
+      "paths": ["processing/segmentation.py", "processing/guided_filter.py", "processing/morphology.py"],
+      "main_functions": ["GarmentSegmenter.segment", "MiniUNetONNXSegmenter.segment", "refine_prob_with_guided_filter", "refine_garment_mask"],
+      "status": "REUSE_DIRECT",
+      "gaps": "Binary mask only; no garment category/style classification (Req 3)."
+    },
+    {
+      "group": "Human Parsing",
+      "paths": ["processing/human_parsing.py"],
+      "main_functions": ["HumanParser.parse", "HumanParsingResult.get_mask", "HumanParsingResult.get_old_garment_mask"],
+      "status": "REUSE_AND_EXTEND",
+      "gaps": "No worn-garment category/sleeve-style classifier from parsing+pose; merges top|dress without compatibility gate."
+    },
+    {
+      "group": "Pose & Body Coverage",
+      "paths": ["processing/pose_detection.py", "processing/body_validation.py"],
+      "main_functions": ["PoseDetector.detect", "PoseResult.get_image_ordered_torso", "validate_person_coverage"],
+      "status": "REUSE_DIRECT",
+      "gaps": "validate_person_coverage only wired in ui/interface.py, not pipeline/eval."
+    },
+    {
+      "group": "Landmark Matching & Adaptive Fit",
+      "paths": ["processing/landmark_matching.py", "processing/adaptive_fit.py"],
+      "main_functions": ["get_schema", "detect_garment_landmarks_v2", "match_garment_to_body", "apply_global_transform_point", "refine_auto_fit"],
+      "status": "REUSE_AND_EXTEND (BUG_TO_FIX in adaptive_fit hook)",
+      "gaps": "refine_auto_fit() dead code at landmark_matching.py:1697-1717; 4/6 rejected garments fail source contour; synthetic mask fails test_processing.py:105; match_old_garment snaps 92% without preserving product collar/sleeve/print; no compatibility check."
+    },
+    {
+      "group": "Warp & Geometry Validation V5",
+      "paths": ["processing/geometric_transform.py"],
+      "main_functions": ["build_anatomical_mesh", "validate_warp_mesh", "regularize_warp_landmarks", "warp_tps", "warp_mesh", "warp_garment"],
+      "status": "REUSE_AND_EXTEND",
+      "gaps": "regularize_warp_landmarks only damps target toward source similarity fit (cannot fix source contour errors -> 12/53 & 13/48 rejected); TPS fold-over in 16/53 & 19/48 notes; no landmark error metric."
+    },
+    {
+      "group": "Pipeline, UI & Eval",
+      "paths": ["processing/pipeline.py", "ui/landmark_state.py", "ui/interactive_canvas.py", "evaluation/m01_baseline.py"],
+      "main_functions": ["VirtualTryOnPipeline.prepare_context", "VirtualTryOnPipeline.render_from_context", "LandmarkEditorState", "run_m01_baseline"],
+      "status": "REUSE_AND_EXTEND",
+      "gaps": "pipeline couples warp with coverage_refine/color_correction/restore/blending (no pure geometry output/diagnostic bundle); m01_baseline hardcodes short_sleeve and lacks landmark alignment error."
+    }
+  ],
+  "landmark_error_status": {
+    "measured_in_v5_stage_a_or_m01": false,
+    "m01_csv_files_audited": 13,
+    "m01_tryon_columns_audited": 69,
+    "only_landmark_column_found": "t_landmark_ms (timing only)",
+    "evaluation_py_files_audited": 7,
+    "landmark_error_functions_found": 0,
+    "existing_spatial_proxies": ["mask_vs_old_iou", "top_y_shift_px", "bottom_y_shift_px", "width_ratio_vs_old", "exposed_old_ratio"]
+  },
+  "missing_for_m02": [
+    "Garment & worn-clothing category/style classifier + same-category compatibility gate (Req 3).",
+    "Fix dead refine_auto_fit() hook (landmark_matching.py:1697-1717), source contour self-intersection bugs, and test_processing.py:105 flipped right-sleeve triangle.",
+    "Design-preserving landmark mapping (preserve collar shape, sleeve length, print aspect ratio while aligning to compatible old garment) (Req 4, 5, 7).",
+    "Isolated geometry-only pipeline output & diagnostic bundle decoupled from coverage_refine, color_correction, restore, and blending (Req 9, 10).",
+    "Landmark alignment error metrics (px & shoulder-normalized NME overall + per-region: collar, shoulder, armpit, sleeve, torso, hem) and geometry-only before/after benchmark including match_old_garment on fullbody_multicat_5."
+  ]
+}

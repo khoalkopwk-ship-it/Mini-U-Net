@@ -1,0 +1,9 @@
+case,garment_type,v5_valid,m02_2_decision,m02_3_standalone_status,m02_3_only_reasons,combined_extraction_status,requires_manual_edit,observed,inferred,gt_valid,poly_iou_unoccluded,obs_contour_err_px,indep_gt_semantic_err_obs_px,indep_gt_semantic_err_inf_px,max_sleeve_arm_drift_norm,gt_pixel_leak_count,occluded_landmark_gt_leak_count,tucked_in,arm_occ,hair_occ,unclear_edge,clarity
+28_synth_clean_short_sleeve,short_sleeve,True,manual_edit_required,extracted_ok,,manual_edit_required,True,22,0,22,0.9326,0.17,0.96,,0.0116,0,0,False,False,False,False,1.0
+29_synth_arm_occlusion,short_sleeve,True,manual_edit_required,extracted_ok,,manual_edit_required,True,20,2,20,0.9213,0.63,1.04,0.2,0.0116,0,0,False,True,False,False,1.0
+30_synth_tucked_in_hem,short_sleeve,True,manual_edit_required,extracted_ok,,manual_edit_required,True,17,5,17,0.9154,0.22,1.37,0.0,0.0116,0,0,True,False,False,False,1.0
+31_synth_untucked_over_pants,short_sleeve,True,manual_edit_required,extracted_ok,,manual_edit_required,True,22,0,22,0.9326,0.17,0.96,,0.0116,0,0,False,False,False,False,1.0
+32_synth_hair_occlusion,short_sleeve,True,manual_edit_required,extracted_ok,,manual_edit_required,True,19,3,19,0.9415,0.17,1.02,2.93,0.0116,0,0,False,False,True,False,1.0
+33_synth_unclear_boundary,short_sleeve,True,manual_edit_required,manual_edit_required,"unclear_boundary_insufficient_evidence(clarity=0.08,obs=0.00); missing_upper_anchor_evidence(sh_obs=0,col_obs=0); missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0); missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)",manual_edit_required,True,0,22,0,0.9534,,,0.96,0.0116,0,0,False,False,False,True,0.0829
+34_synth_long_sleeve_arm_aligned,long_sleeve,True,manual_edit_required,extracted_ok,,manual_edit_required,True,26,0,26,0.9571,0.28,2.26,,0.0292,0,0,False,False,False,False,1.0
+35_synth_narrow_pants,pants,True,reject,extracted_ok,,blocked_incompatible,False,14,0,14,0.8879,1.0,0.0,,,0,0,False,False,False,False,1.0

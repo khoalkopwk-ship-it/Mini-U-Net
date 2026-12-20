@@ -1,0 +1,105 @@
+{
+  "baseline_head_commit": "4bba9d658d17f2d897beb354b9ba4b9a38c4493c",
+  "baseline_already_failing_in_m01": true,
+  "baseline_failure": {
+    "flipped_triangles": [
+      [
+        12,
+        10,
+        9
+      ]
+    ],
+    "bad_point_names": [
+      "armpit_right",
+      "cuff_inner_right",
+      "cuff_outer_right"
+    ],
+    "source_armpit_right": [
+      184.0,
+      130.0
+    ],
+    "source_cuff_inner_right": [
+      188.0,
+      129.0
+    ],
+    "source_cuff_outer_right": [
+      219.0,
+      129.0
+    ],
+    "cross_source_baseline": -31.0,
+    "cross_target_baseline": 768.01,
+    "tps_fold_ratio_no_adj_baseline": 0.01899,
+    "tps_fold_ratio_with_adj_baseline": 0.04459,
+    "warped_mask_px_all_methods": 0
+  },
+  "after_source_landmark_fix": {
+    "geometry_validation_v5_modified": false,
+    "test_processing_py_modified": false,
+    "no_adj_mesh_valid": true,
+    "no_adj_tps_valid": true,
+    "no_adj_tps_fold_ratio": 0.0,
+    "with_adj_mesh_valid": true,
+    "with_adj_flipped_triangles": 0,
+    "with_adj_tps_fold_ratio": 0.01952,
+    "right_sleeve_triangle_after_fix": {
+      "triangle_indices": [
+        12,
+        10,
+        9
+      ],
+      "triangle_names": [
+        "armpit_right",
+        "cuff_outer_right",
+        "cuff_inner_right"
+      ],
+      "cross_source_after_fix": 88.0,
+      "cross_target_after_fix": 659.05
+    },
+    "warp_garment_methods": {
+      "affine": {
+        "method_used": "affine",
+        "is_valid": true,
+        "warped_mask_px": 14402,
+        "tps_fold_ratio": 0.0,
+        "fallback_history": []
+      },
+      "perspective": {
+        "method_used": "perspective",
+        "is_valid": true,
+        "warped_mask_px": 14252,
+        "tps_fold_ratio": 0.0,
+        "fallback_history": []
+      },
+      "piecewise_affine": {
+        "method_used": "mesh (fallback from piecewise_affine)",
+        "is_valid": true,
+        "warped_mask_px": 15773,
+        "tps_fold_ratio": 0.0,
+        "fallback_history": [
+          "piecewise_affine: rejected (piecewise triangulation: 0 flipped, 5 degenerate)"
+        ]
+      },
+      "mesh": {
+        "method_used": "mesh",
+        "is_valid": true,
+        "warped_mask_px": 15773,
+        "tps_fold_ratio": 0.0,
+        "fallback_history": []
+      },
+      "tps": {
+        "method_used": "mesh (fallback from tps)",
+        "is_valid": true,
+        "warped_mask_px": 15773,
+        "tps_fold_ratio": 0.0,
+        "fallback_history": [
+          "tps: rejected (TPS fold-over (1.952% ROI))"
+        ]
+      }
+    }
+  },
+  "root_causes": [
+    "1. _detect_torso_and_armpits set armpit_y = y + 1 (130.0) on rectangular sleeves ending at y = 129.0, creating a 1-px concavity along the sleeve bottom.",
+    "2. _detect_sleeve_landmarks placed cuff_inner at ax +- 4 px (only 4.1 px from armpit) and build_anatomical_mesh split the right sleeve quad along (armpit_right, cuff_outer_right), exposing the negative cross product (-31.0 vs target +768.0) -> flipped triangle (12, 10, 9) that caused Geometry Validation V5 to reject all 5 warp candidates.",
+    "3. TPS fold-over 4.459% ROI had two components: ~2.51% ROI from the 4-px armpit-to-cuff_inner bunching (eliminated completely -> 0.000% without adj) and ~1.95% ROI from the test's extreme manual override collar_center=(128,105) (+30.4 px spike between collar_left/right +-9 px apart), which Geometry Validation V5 legitimately catches and safely falls back to valid Contour Mesh (15773 px)."
+  ]
+}

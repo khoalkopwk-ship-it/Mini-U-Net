@@ -1,0 +1,85 @@
+=== M02.2 ROUND 2 — TARGETED FIXES & VERIFICATION REPORT ===
+Repo / Branch : D:\Mini-U-Net-V4 (branch: pha-agent-v1)
+Scope         : M02.2 — Phân loại và kiểm tra tương thích (Round 2 targeted fixes only; CPU/ONNX only)
+Artifact Dir  : D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m02-r02-3927b2
+
+[1] MODIFIED / ADDED FILES (STRICT M02.2 SCOPE)
+- processing/garment_compatibility.py (MODIFIED from R01):
+  * Person neckline classifier: slope-detrended relative to shoulder line y_sh(x), filtered hair-occluded columns (skin-to-garment contact only), chin-to-shoulder & neck-skin-area cues for high_neck vs round_neck, geometric w80/w20 slit guard (< 0.22 filters narrow keyhole slits while [0.24..0.465] separates V-neck from U-neck).
+  * Product neckline classifier: minimum neck-span guard (>= 22% bbox width) and lace luminance/Laplacian texture guard in `_refine_product_collar_for_classification` (stops carving black lace mock-neck `00064_00`), raised mock-neck stand detector, U-vs-V error consistency guard (fixes `00035_00`), wide scoop_neck rule (fixes `viton_00011`), low-contrast background edge flag & penalty.
+  * Confidence calibration & AUTO_FIT safety thresholds:
+    MIN_OVERALL_CONFIDENCE=0.65, MIN_CATEGORY_CONFIDENCE=0.70, MIN_SLEEVE_CONFIDENCE=0.60,
+    MIN_SHOULDER_CONFIDENCE=0.60, MIN_COLLAR_CONFIDENCE=0.58,
+    MAX_AUTO_FIT_COLLAR_DEPTH_DELTA=0.12, MAX_PARTIAL_COLLAR_DEPTH_DELTA=0.08,
+    MIN_PARTIAL_COLLAR_CONFIDENCE=0.70.
+    High/shirt collar vs round_neck no longer leaks into AUTO_FIT -> downgraded to `manual_edit_required`.
+    Hair-occluded/narrow/borderline necklines penalize `collar_confidence` and downgrade to `manual_edit_required` when below threshold.
+  * Diagnostic card expanded (540px height, 500px card width) so collar confidence and full reasons are never truncated.
+- tests/test_garment_compatibility.py (MODIFIED from R01):
+  * Expanded from 7 -> 10 targeted tests (+3 new suites: `test_collar_round_vs_high_neck_safety_and_confidence_thresholds`, `test_real_samples_round_neck_vs_high_neck_accuracy_and_gating`, `test_missing_parsing_and_gate_blocks_autowarp_for_manual_and_allows_autofit`).
+- config.py & processing/pipeline.py (UNCHANGED since R01; `enforce_compatibility_gate` + `TryOnOutput.compatibility`).
+
+[2] TEST COMMANDS & RESULTS
+- Targeted M02.2 tests (log: pytest_m02_2_r02_targeted.txt):
+  Command: $env:PYTHONPATH='D:\Mini-U-Net-V4;D:\Mini-U-Net-V4\.venv\Lib\site-packages'; & 'C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe' -m pytest tests/test_garment_compatibility.py -v
+  Result : 10 PASSED, 0 FAILED (23.56s)
+- Full regression suite (log: pytest_m02_2_r02_full_regression.txt):
+  Command: ... -m pytest tests/ -v
+  Result : 51 PASSED, 1 FAILED (48.92s)
+- Baseline regression proof (log: m02_2_r02_baseline_regression_proof.txt):
+  * The sole failure (`tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized` at line 105, `flipped_triangles=[(12, 10, 9)]`) is IDENTICAL to M01 baseline (`m01-r06-2354c2/pytest_baseline.txt`: 1 failed, 41 passed) and clean HEAD 4bba9d6 (`m01-r01-e17277/pytest_m02_1_verify.txt`: 1 failed, 41 passed).
+  * 0 regressions introduced by M02.2; `test_onnx_inference_requires_no_pytorch_import` & `test_main_py_cpu_import_requires_no_pytorch` PASS.
+
+[3] BEFORE (R01) VS AFTER (R02) MEASURED METRICS
+- Person worn classification (N=25; m02_2_r02_persons_classification.csv):
+  * category / garment_type / sleeve / shoulder: 25/25 (100.0%) -> 25/25 (100.0%)
+  * body                                       : 24/25 (96.0%)  -> 24/25 (96.0%) [1: 00006_00 long_torso vs standard_torso]
+  * collar_type                                : 17/25 (68.0%)  -> 25/25 (100.0%) [+8 fixed: 00006, 00055, 00057, 00069, 00071, viton_00006, viton_00007, viton_00008]
+- Product garment classification (N=27; m02_2_r02_products_classification.csv):
+  * category / garment_type / sleeve / shoulder / body: 27/27 (100.0%) -> 27/27 (100.0%)
+  * collar_type                                       : 23/27 (85.2%)  -> 26/27 (96.3%) [+3 fixed: 00035, 00064, viton_00011; 1 remaining: viton_00001 white-on-white mask curve is U-shaped, flagged `low_contrast_collar_edge`]
+- Compatibility matrix (N=65 cases; m02_2_r02_compatibility_matrix.csv):
+  * `round_neck` vs `high_neck` AUTO_FIT leaks: 6 (R01) -> 0 (R02)
+  * Paired GT (24): 21 -> 22 auto_fit, 3 -> 2 manual_edit_required (00034 buttoned collar vs open worn; viton_00004 bodysuit vs tucked), 0 reject
+  * Unpaired Cross (24): 5 -> 3 auto_fit, 4 -> 6 manual_edit_required (cross_17 high vs round & cross_21 v vs high now safely gated), 15 reject
+  * Multi-cat & Edge (11): 1 auto_fit (fullbody+quan), 5 manual_edit_required (incl. 2 missing-parsing & 2 high-vs-round gate checks), 5 reject
+  * Latency (compatibility_check, CPU): mean=44.14 ms, median=37.59 ms, max=100.52 ms.
+
+[4] MANDATORY FOCUS PAIRS 1-2 AND 3-2 DETAIL (m02_2_r02_focus_pairs_1_2_and_3_2.csv / .json)
+Sample mapping: Mẫu 1 = viton_00000.jpg (3/4-long sleeve, regular_shoulder, round_neck),
+                Mẫu 2 = viton_00001.jpg (sleeveless, spaghetti_strap, v_neck/scoop_neck),
+                Mẫu 3 = viton_00002.jpg (short_sleeve, regular_shoulder, v_neck).
+
+1) Pair 1-2a: person=viton_00000.jpg, garment=viton_00001.jpg
+   - Person : cat=top, sleeve=three_quarter_sleeve(0.88), shoulder=regular_shoulder(0.88), collar=round_neck(0.86), overall=0.894
+   - Product: cat=top, sleeve=sleeveless(0.95), shoulder=spaghetti_strap(0.93), collar=scoop_neck(0.76), overall=0.904
+   - Decision: REJECT (same_category=True, structurally_compatible=False, auto_fit_allowed=False, conf=0.894)
+   - Gate check (enforce_compatibility_gate=True): BLOCKED (warped_mask_px=0, person_rgb untouched)
+   - Reasons : Same 'top' but structurally incompatible — sleeve (sleeveless vs three_quarter_sleeve), shoulder (spaghetti_strap vs regular_shoulder), collar depth delta=0.19.
+
+2) Pair 1-2b: person=viton_00001.jpg, garment=viton_00000.jpg
+   - Person : cat=top, sleeve=sleeveless(0.92), shoulder=spaghetti_strap(0.90), collar=v_neck(0.88), overall=0.913
+   - Product: cat=top, sleeve=three_quarter_sleeve(0.88), shoulder=regular_shoulder(0.88), collar=round_neck(0.88), overall=0.888
+   - Decision: REJECT (same_category=True, structurally_compatible=False, auto_fit_allowed=False, conf=0.888)
+   - Gate check (enforce_compatibility_gate=True): BLOCKED (warped_mask_px=0, person_rgb untouched)
+   - Reasons : Same 'top' but structurally incompatible — sleeve (three_quarter_sleeve vs sleeveless), shoulder (regular_shoulder vs spaghetti_strap), collar (round_neck vs v_neck, delta=0.15).
+
+3) Pair 3-2a: person=viton_00002.jpg, garment=viton_00001.jpg
+   - Person : cat=top, sleeve=short_sleeve(0.90), shoulder=regular_shoulder(0.90), collar=v_neck(0.78), overall=0.895
+   - Product: cat=top, sleeve=sleeveless(0.95), shoulder=spaghetti_strap(0.93), collar=scoop_neck(0.76), overall=0.904
+   - Decision: REJECT (same_category=True, structurally_compatible=False, auto_fit_allowed=False, conf=0.895)
+   - Gate check (enforce_compatibility_gate=True): BLOCKED (warped_mask_px=0, person_rgb untouched)
+   - Reasons : Same 'top' but structurally incompatible — sleeve (sleeveless vs short_sleeve, exposes old sleeves), shoulder (spaghetti_strap vs regular_shoulder = incompatible), collar (scoop_neck vs v_neck = partial, delta=0.03).
+
+4) Pair 3-2b: person=viton_00001.jpg, garment=viton_00002.jpg
+   - Person : cat=top, sleeve=sleeveless(0.92), shoulder=spaghetti_strap(0.90), collar=v_neck(0.88), overall=0.913
+   - Product: cat=top, sleeve=short_sleeve(0.939), shoulder=regular_shoulder(0.939), collar=v_neck(0.882), overall=0.917
+   - Decision: MANUAL_EDIT_REQUIRED (same_category=True, structurally_compatible=False, auto_fit_allowed=False, conf=0.913)
+   - Gate check (enforce_compatibility_gate=True): BLOCKED (warped_mask_px=0, person_rgb untouched)
+   - Reasons : Same 'top', collar compatible (v_neck vs v_neck, delta=0.04), product covers camisole, BUT shoulder (regular_shoulder vs spaghetti_strap = incompatible) & sleeve (short_sleeve vs sleeveless = incompatible) lack target anchors on worn camisole -> manual landmark edit required.
+
+[5] REMAINING LIMITATIONS
+- Product `viton_00001.jpg` (white floral camisole on off-white studio background): Mini U-Net mask smooths the gentle sweetheart-V apex into a U curve -> classified `scoop_neck` with `low_contrast_collar_edge` flag and reduced collar_conf=0.76 (26/27 product collar accuracy).
+- Person `00006_00.jpg`: body_structure classified `long_torso` vs `standard_torso` (24/25 body accuracy; minor hem-below-hip ratio offset, allowed with advisory).
+- Pre-existing baseline failure `tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized` remains untouched per strict M02.2 scope (belongs to M02.3/M02.4).
+- Exported evidence: 69 unfiltered PNGs (6 focus + 24 paired_gt + 24 unpaired_cross + 11 multicat_and_edge + 4 contact sheets) + 10 text/CSV/JSON logs in m02-r02-3927b2.

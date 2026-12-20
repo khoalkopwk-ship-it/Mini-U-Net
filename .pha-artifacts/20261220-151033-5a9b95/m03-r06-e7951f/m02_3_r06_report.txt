@@ -1,0 +1,71 @@
+=== M02.3 ROUND 6 — TARGET GEOMETRY EXTRACTION R4 -> R5 -> R6 REPORT ===
+Artifact Dir: D:\Mini-U-Net-V4\.pha-artifacts\20261220-151033-5a9b95\m03-r06-e7951f
+Geometry Validation V5 modified: False | Elapsed: 47.32s
+
+[1] REAL COMPATIBLE BENCHMARK (n=27 exact same M02.2 auto_fit pairs: R4 -> R5 -> R6)
+  V5 Valid / Invalid     : 26/27 (1 inv) -> 26/27 (1 inv) -> 26/27 (1 inv) | Leaked: 0
+  Routing (M02.3)        : auto 17->17->8 | manual 10->10->19
+  Mesh Errors (R6)       : flipped=0 deg=0 dup=0 self-X=0
+  Poly IoU (unoccluded)  : 0.9043 -> 0.9135 -> 0.9147
+  Poly IoU (raw)         : 0.8677 -> 0.8773 -> 0.8788
+  Obs Contour Error (px) : 0.57 -> 0.55 -> 0.50 px (NME: 0.0030)
+  Sleeve-to-Arm Drift    : 19.23 -> 21.95 -> 19.06 px (max-norm: 0.1641->0.1771->0.1594 sh | auto-max: 9.82 px)
+  Target Obs / Inf Ratio : 36.0% -> 37.0% -> 37.6% (225/598)
+  Tucked-In Audit (n=26) : 26/26 (FP=0, FN=0)
+  GT Leakage (27 pairs)  : pixel_leaks=0 | landmark_leaks=0
+
+[2] PER-REGION R4 -> R5 -> R6 (Observed %, Contour Err, Independent-GT Semantic Err)
+  armpit      : obs%  17.3-> 17.3-> 15.4% | cerr 0.56->0.56-> 0.5px | indepGT_obs 2.18->1.51->1.51px | indepGT_inf 1.41->1.41->1.41px
+  collar      : obs%  67.7-> 72.3-> 72.3% | cerr 0.73->0.75->0.65px | indepGT_obs  1.1->1.06-> 1.1px | indepGT_inf 1.82->1.82->1.82px
+  hem         : obs%  15.4-> 15.4-> 15.4% | cerr 0.36->0.41->0.41px | indepGT_obs  0.0-> 0.0-> 0.0px | indepGT_inf  0.0-> 0.0-> 0.0px
+  lower_body  : obs%  57.1-> 71.4-> 71.4% | cerr 0.21->0.81->0.81px | indepGT_obs 7.04->0.14-> 0.0px | indepGT_inf     ->    ->    px
+  shoulder    : obs%  63.5-> 65.4-> 67.3% | cerr  0.1->0.07->0.24px | indepGT_obs 7.89->2.32->2.32px | indepGT_inf  6.0->1.41->1.41px
+  side_left   : obs%  15.4-> 15.4-> 15.4% | cerr  0.0-> 0.0-> 0.0px | indepGT_obs  1.0-> 0.2->0.37px | indepGT_inf  0.0-> 0.0-> 0.2px
+  side_right  : obs%  15.4-> 15.4-> 15.4% | cerr  0.0-> 0.0-> 0.0px | indepGT_obs  1.0-> 0.2->0.37px | indepGT_inf  0.0-> 0.0-> 0.2px
+  sleeve_left : obs%  37.9-> 36.2-> 39.7% | cerr 0.86->0.64->0.64px | indepGT_obs 2.57->3.08->2.46px | indepGT_inf 2.39->3.09->2.24px
+  sleeve_right: obs%  32.8-> 29.3-> 32.8% | cerr 0.59->0.31->0.37px | indepGT_obs 2.57->3.08->2.46px | indepGT_inf 2.39->3.09->2.24px
+  waist       : obs%  15.4-> 15.4-> 15.4% | cerr  0.0-> 0.0-> 0.0px | indepGT_obs 0.51->0.17->0.47px | indepGT_inf  0.0-> 0.0-> 0.4px
+
+[3] INDEPENDENT-GT SYNTHETIC SUITE (n=8)
+  V5 Valid / Invalid     : 8/8 (0 inv)
+  M02.3 Standalone Route : auto=7/8, manual=1/8
+  Indep-GT Semantic Err  : obs 2.53->1.18->1.14 px | inf 1.45->1.01->0.95 px
+  GT Exclusion Audit     : pixel_leaks=0 | landmark_leaks=0
+
+[4] INDEPENDENT BRIDGE VERIFICATION (Arm-split + Hair-split)
+  Arm bridge  : raw_cc=2 -> clean_cc=1 | bridged_px=3808 | obs_valid_leaks=0 | obs_bound_leaks=0
+  Hair bridge : bridged_px=1904 | collar_opening_leaks=0 | obs_valid_leaks=0
+
+[5] V5 INVALID AUTO-BLOCK VERIFICATION
+  - focus_05_viton3_person_vs_mau2_garment: v5_valid=False warn=kéo giãn cục bộ quá mức (4.7x) warped_px(gate=True)=0 warped_px(gate=False)=0
+
+[6] MANUAL-ROUTED CASES ON 27-PAIR BENCHMARK (n=19)
+  - focus_05_viton3_person_vs_mau2_garment (sleeveless): v5=False obs=7/18 iou=0.9211 drift=None warped_px=0 reasons=[v5_invalid:kéo giãn cục bộ quá mức (4.7x)]
+  - paired_02_00008_00 (long_sleeve): v5=True obs=11/26 iou=0.864 drift=0.1047 warped_px=0 reasons=[missing_shoulder_and_torso_anchors(sh=0,ap=0,side=0,waist=0)]
+  - paired_03_00013_00 (short_sleeve): v5=True obs=8/22 iou=0.952 drift=0.1148 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - paired_04_00017_00 (short_sleeve): v5=True obs=4/22 iou=0.8728 drift=0.3219 warped_px=0 reasons=[insufficient_observed_landmarks(obs=0.18,cnt=4); excessive_sleeve_arm_drift(max=0.32sh,px=73.7); missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0); missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)]
+  - paired_07_00055_00 (short_sleeve): v5=True obs=11/22 iou=0.9397 drift=0.1187 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - paired_08_00057_00 (short_sleeve): v5=True obs=3/22 iou=0.9234 drift=0.2299 warped_px=0 reasons=[insufficient_observed_landmarks(obs=0.14,cnt=3); missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0); missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)]
+  - paired_09_00064_00 (long_sleeve): v5=True obs=3/26 iou=0.776 drift=0.8527 warped_px=0 reasons=[insufficient_observed_landmarks(obs=0.12,cnt=3); poor_unoccluded_mask_fit(iou=0.78<0.80); excessive_sleeve_arm_drift(max=0.85sh,px=216.4); missing_upper_anchor_evidence(sh_obs=0,col_obs=2); missing_both_sleeve_anchors(sl_l=0,sl_r=0)]
+  - paired_10_00067_00 (short_sleeve): v5=True obs=7/22 iou=0.9493 drift=0.0989 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0); missing_sleeve_and_lower_anchors(sl_l=0,sl_r=0,low=0)]
+  - paired_11_00069_00 (long_sleeve): v5=True obs=11/26 iou=0.8449 drift=0.3723 warped_px=0 reasons=[excessive_sleeve_arm_drift(max=0.37sh,px=68.1); unanchored_drifting_sleeve(sl_l=1,sl_r=0,drift=0.37sh)]
+  - paired_12_00071_00 (short_sleeve): v5=True obs=9/22 iou=0.9667 drift=0.1379 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - paired_14_viton_00001 (sleeveless): v5=True obs=5/18 iou=0.9794 drift=None warped_px=0 reasons=[missing_upper_anchor_evidence(sh_obs=0,col_obs=2); missing_sleeveless_armpit_and_side_anchors(ap=0,side=0,waist=0)]
+  - paired_15_viton_00002 (short_sleeve): v5=True obs=7/22 iou=0.9297 drift=0.1013 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - paired_18_viton_00005 (sleeveless): v5=True obs=3/18 iou=0.9471 drift=None warped_px=0 reasons=[insufficient_observed_landmarks(obs=0.17,cnt=3); missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - paired_19_viton_00006 (long_sleeve): v5=True obs=5/26 iou=0.943 drift=0.0255 warped_px=0 reasons=[unclear_boundary_insufficient_evidence(clarity=0.05,obs=0.19); missing_upper_anchor_evidence(sh_obs=0,col_obs=2); missing_shoulder_and_torso_anchors(sh=0,ap=0,side=0,waist=0); missing_both_sleeve_anchors(sl_l=0,sl_r=0)]
+  - paired_20_viton_00007 (sleeveless): v5=True obs=4/18 iou=0.972 drift=None warped_px=0 reasons=[insufficient_observed_landmarks(obs=0.22,cnt=4); missing_sleeveless_armpit_and_side_anchors(ap=0,side=0,waist=0)]
+  - paired_21_viton_00008 (short_sleeve): v5=True obs=9/22 iou=0.9674 drift=0.1023 warped_px=0 reasons=[missing_armpit_side_and_sleeve_anchors(ap=0,side=0,sl_l=0,sl_r=0)]
+  - paired_24_viton_00011 (sleeveless): v5=True obs=4/18 iou=0.9013 drift=None warped_px=0 reasons=[insufficient_observed_landmarks(obs=0.22,cnt=4); missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - cross_03_00013_00_to_00017_00 (short_sleeve): v5=True obs=8/22 iou=0.952 drift=0.1148 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+  - cross_07_00055_00_to_00057_00 (short_sleeve): v5=True obs=11/22 iou=0.9397 drift=0.1187 warped_px=0 reasons=[missing_armpit_side_and_hem_anchors(ap=0,side=0,waist=0,hem=0)]
+
+[7] COMPARISON OVERLAYS (R5 BEFORE vs R6 AFTER, max 3)
+  - compare_r05_vs_r06_01_paired16_viton00003.png
+  - compare_r05_vs_r06_02_paired07_00055.png
+  - compare_r05_vs_r06_03_paired12_00071.png
+
+[8] PYTEST VERIFICATION (COMPLETED)
+  - Bridge standalone : pytest tests/test_target_geometry_bridge.py -vv -> 4 passed in 0.86s (pytest_r06_bridge_standalone.txt)
+  - M02.3 targeted    : pytest tests/test_target_geometry_bridge.py tests/test_target_geometry.py -vv -> 28 passed in 50.70s (pytest_r06_targeted.txt)
+  - Full regression   : pytest tests/ -vv -> 83 passed in 109.23s (pytest_r06_full_regression.txt)

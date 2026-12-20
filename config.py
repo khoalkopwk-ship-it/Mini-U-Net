@@ -124,6 +124,7 @@ class ProcessingConfig:
     human_parsing_backend: str = "auto"  # auto | fashn_onnx | schp_atr_onnx | schp_lip_onnx | none
     garment_type: str = "short_sleeve"  # sleeveless | short_sleeve | long_sleeve | dress
     fit_preset: str = "follow_product"  # match_old_garment | follow_product
+    enforce_compatibility_gate: bool = False  # M02.2: when True, block auto-warp if decision != auto_fit (unless manual adjustments are provided)
     enable_old_garment_restore: bool = True
     restore_method: str = "opencv"  # opencv | auto | lama_onnx | none
     blending_method: str = "alpha"  # alpha | poisson_normal | poisson_mixed

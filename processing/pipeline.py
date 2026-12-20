@@ -45,6 +45,14 @@ from processing.blending import (
     make_before_after_comparison,
 )
 from processing.color_correction import correct_garment_color
+from processing.garment_compatibility import (
+    CompatibilityDecision,
+    assess_garment_compatibility,
+)
+from processing.target_geometry import (
+    GeometryExtractionBundle,
+    extract_target_geometry_bundle,
+)
 from processing.geometric_transform import (
     MeshValidationResult,
     regularize_warp_landmarks,
@@ -116,6 +124,8 @@ class TryOnOutput:
     warped_alpha: Optional[np.ndarray] = None
     restore_result: Optional[RestoreResult] = None
     restore_vis: Optional[np.ndarray] = None
+    compatibility: Optional[CompatibilityDecision] = None
+    target_geometry: Optional[GeometryExtractionBundle] = None
 
 
 @dataclass
@@ -352,15 +362,65 @@ class VirtualTryOnPipeline:
         parsing = ctx.human_parsing
 
         t0 = time.perf_counter()
-        matched = match_garment_to_body(
-            refined_mask,
-            pose,
-            adjustments=adjustments,
-            garment_type=cfg.garment_type,
-            fit_preset=cfg.fit_preset,
+        compatibility = assess_garment_compatibility(
+            person_rgb=person_rgb,
+            garment_rgb=garment_rgb,
+            garment_mask=refined_mask,
+            pose=pose,
             parsing=parsing if parsing.available else None,
-            legacy_12_mode=legacy_12_mode,
+            soft_alpha=soft_alpha,
+            segmentation_info=ctx.segmentation_info,
         )
+        timings["compatibility_check"] = (time.perf_counter() - t0) * 1000.0
+        if compatibility.decision != "auto_fit":
+            reason_summary = "; ".join(compatibility.reasons[:2]) if compatibility.reasons else compatibility.decision
+            extra_notes.append(
+                f"Compatibility [{compatibility.decision}]: {reason_summary}"
+            )
+
+        compatibility_blocked = (
+            bool(cfg.enforce_compatibility_gate)
+            and adjustments is None
+            and not compatibility.auto_fit_allowed
+        )
+
+        t0 = time.perf_counter()
+        target_geometry: Optional[GeometryExtractionBundle] = None
+        if not legacy_12_mode and parsing.available:
+            target_geometry = extract_target_geometry_bundle(
+                person_rgb=person_rgb,
+                garment_rgb=garment_rgb,
+                garment_mask=refined_mask,
+                pose=pose,
+                parsing=parsing,
+                soft_alpha=soft_alpha,
+                segmentation_info=ctx.segmentation_info,
+                compatibility=compatibility,
+                enforce_compatibility_gate=bool(cfg.enforce_compatibility_gate),
+                adjustments=adjustments,
+                garment_type_override=cfg.garment_type,
+            )
+            timings["target_geometry"] = target_geometry.elapsed_ms
+        else:
+            timings["target_geometry"] = 0.0
+
+        t0 = time.perf_counter()
+        if (
+            target_geometry is not None
+            and (cfg.fit_preset or "follow_product").lower().strip() == "match_old_garment"
+            and not legacy_12_mode
+        ):
+            matched = target_geometry.matched
+        else:
+            matched = match_garment_to_body(
+                refined_mask,
+                pose,
+                adjustments=adjustments,
+                garment_type=cfg.garment_type,
+                fit_preset=cfg.fit_preset,
+                parsing=parsing if parsing.available else None,
+                legacy_12_mode=legacy_12_mode,
+            )
         timings["landmark_matching"] = (time.perf_counter() - t0) * 1000.0
         t0 = time.perf_counter()
         original_matched = matched
@@ -405,11 +465,44 @@ class VirtualTryOnPipeline:
         timings["warping"] = warp_res.elapsed_ms
         for rejected_method in warp_res.fallback_history:
             extra_notes.append(f"Warp fallback: {rejected_method}")
+        v5_target_invalid_blocked = bool(
+            adjustments is None
+            and (cfg.fit_preset or "follow_product").lower().strip() == "match_old_garment"
+            and target_geometry is not None
+            and not target_geometry.validation.is_valid
+        )
+        geometry_manual_blocked = bool(
+            v5_target_invalid_blocked
+            or (
+                cfg.enforce_compatibility_gate
+                and adjustments is None
+                and (cfg.fit_preset or "follow_product").lower().strip() == "match_old_garment"
+                and target_geometry is not None
+                and target_geometry.requires_manual_edit
+            )
+        )
         warp_rejected = (
-            warp_res.validation is None
+            compatibility_blocked
+            or geometry_manual_blocked
+            or warp_res.validation is None
             or not warp_res.validation.is_valid
             or not np.any(warp_res.warped_mask > 127)
         )
+        if compatibility_blocked:
+            warp_res.warped_mask = np.zeros_like(warp_res.warped_mask)
+            warp_res.warped_alpha = np.zeros_like(warp_res.warped_alpha)
+            extra_notes.append(
+                f"Auto-fit gated by M02.2 compatibility ({compatibility.decision}); manual edit remains available."
+            )
+        elif geometry_manual_blocked and target_geometry is not None:
+            warp_res.warped_mask = np.zeros_like(warp_res.warped_mask)
+            warp_res.warped_alpha = np.zeros_like(warp_res.warped_alpha)
+            extra_notes.append(
+                f"M02.3 routed to manual edit ({'; '.join(target_geometry.manual_edit_reasons[:2])}); manual edit remains available."
+            )
+        elif warp_rejected:
+            warp_res.warped_mask = np.zeros_like(warp_res.warped_mask)
+            warp_res.warped_alpha = np.zeros_like(warp_res.warped_alpha)
 
         # Refine narrow exposed old-garment seams
         t0 = time.perf_counter()
@@ -614,6 +707,8 @@ class VirtualTryOnPipeline:
             warped_alpha=warp_res.warped_alpha,
             restore_result=restore_res,
             restore_vis=restore_vis,
+            compatibility=compatibility,
+            target_geometry=target_geometry,
         )
 
     def run(

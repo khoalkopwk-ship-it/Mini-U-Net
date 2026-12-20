@@ -1,0 +1,133 @@
+{
+  "module": "M02.2 Round 2 - Garment Classification & Compatibility Gate",
+  "safety_thresholds": {
+    "MIN_OVERALL_CONFIDENCE": 0.65,
+    "MIN_CATEGORY_CONFIDENCE": 0.7,
+    "MIN_SLEEVE_CONFIDENCE": 0.6,
+    "MIN_SHOULDER_CONFIDENCE": 0.6,
+    "MIN_COLLAR_CONFIDENCE": 0.58,
+    "MAX_AUTO_FIT_COLLAR_DEPTH_DELTA": 0.12,
+    "MAX_PARTIAL_COLLAR_DEPTH_DELTA": 0.08,
+    "MIN_PARTIAL_COLLAR_CONFIDENCE": 0.7,
+    "high_neck_vs_round_neck_blocks_auto_fit": true
+  },
+  "product_classification_n27": {
+    "category": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "garment_type": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "sleeve": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "shoulder": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    },
+    "collar": {
+      "correct": 26,
+      "total": 27,
+      "accuracy": 0.963
+    },
+    "body": {
+      "correct": 27,
+      "total": 27,
+      "accuracy": 1.0
+    }
+  },
+  "person_classification_n25": {
+    "category": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "garment_type": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "sleeve": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "shoulder": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "collar": {
+      "correct": 25,
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "body": {
+      "correct": 24,
+      "total": 25,
+      "accuracy": 0.96
+    }
+  },
+  "before_vs_after_r01_to_r02": {
+    "person_collar_accuracy": {
+      "r01": "17/25 (68.0%)",
+      "r02": "25/25 (100.0%)"
+    },
+    "product_collar_accuracy": {
+      "r01": "23/27 (85.2%)",
+      "r02": "26/27 (96.3%)"
+    },
+    "round_vs_high_neck_auto_fit_leaks": {
+      "r01": 6,
+      "r02": 0
+    }
+  },
+  "compatibility_cases_total": 65,
+  "group_summary": {
+    "focus": {
+      "total": 6,
+      "same_category_true": 6,
+      "structurally_compatible_true": 1,
+      "auto_fit": 1,
+      "manual_edit_required": 2,
+      "reject": 3
+    },
+    "paired_gt": {
+      "total": 24,
+      "same_category_true": 24,
+      "structurally_compatible_true": 22,
+      "auto_fit": 22,
+      "manual_edit_required": 2,
+      "reject": 0
+    },
+    "unpaired_cross": {
+      "total": 24,
+      "same_category_true": 24,
+      "structurally_compatible_true": 3,
+      "auto_fit": 3,
+      "manual_edit_required": 6,
+      "reject": 15
+    },
+    "multicat_and_edge": {
+      "total": 11,
+      "same_category_true": 7,
+      "structurally_compatible_true": 1,
+      "auto_fit": 1,
+      "manual_edit_required": 5,
+      "reject": 5
+    }
+  },
+  "compatibility_check_latency_ms": {
+    "mean": 44.14,
+    "median": 37.59,
+    "max": 100.52
+  },
+  "exported_png_count": 69
+}

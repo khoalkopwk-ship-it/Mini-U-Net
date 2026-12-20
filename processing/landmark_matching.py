@@ -564,10 +564,18 @@ def _detect_torso_and_armpits(
     Returns:
         (torso_lx, torso_rx, armpit_ly, armpit_ry, body_hem_y)
     """
-    # Estimate central torso width in the safe waist band (free of short sleeves;
-    # for long sleeves, `_central_row_span` picks ONLY the central torso segment!)
     is_dress = garment_type in DRESS_TYPES
-    waist_fracs = (0.50, 0.56, 0.62, 0.68) if not is_dress else (0.34, 0.39, 0.44, 0.49)
+    is_sleeveless = garment_type == "sleeveless"
+
+    if is_dress:
+        waist_fracs = (0.34, 0.39, 0.44, 0.49)
+    elif garment_type == "short_sleeve":
+        # Sample lower-mid torso so wide relaxed short sleeves (hanging to ~50-55% H)
+        # do not pollute the central ribcage width estimate.
+        waist_fracs = (0.58, 0.64, 0.70, 0.76)
+    else:
+        waist_fracs = (0.50, 0.56, 0.62, 0.68)
+
     lefts, rights = [], []
     for f in waist_fracs:
         sp = _central_row_span(binary, y0 + int(round(bh * f)), cx)
@@ -585,10 +593,84 @@ def _detect_torso_and_armpits(
     torso_w = max(12.0, torso_rx - torso_lx)
     body_cx = 0.5 * (torso_lx + torso_rx)
 
+    # Detect actual central torso bottom hem y (ignoring hanging long sleeves below hem!)
+    hem_ys = []
+    for f in (-0.30, -0.15, 0.0, 0.15, 0.30):
+        bx = int(round(body_cx + f * torso_w))
+        by = _col_bottom(binary, bx, y0 + int(bh * 0.50), y0 + bh)
+        if by is not None:
+            hem_ys.append(by)
+    body_hem_y = float(np.median(hem_ys)) if hem_ys else float(y0 + bh * 0.96)
+
+    # Sleeveless / strap tops have NO sleeves: locate outer armhole bottom notches
+    # without ever climbing into the neckline strap split (`len(segs) >= 2`).
+    if is_sleeveless:
+        y_ap_lo = y0 + int(round(bh * 0.24))
+        y_ap_hi = y0 + int(round(bh * 0.50))
+        armpit_ly = float(y0 + bh * 0.34)
+        armpit_ry = armpit_ly
+        armpit_lx = torso_lx
+        armpit_rx = torso_rx
+        inward_thresh = max(4.0, torso_w * 0.06)
+        found_l = False
+        found_r = False
+        for y in range(y_ap_hi, max(y0 + 2, y_ap_lo), -1):
+            sp = _row_span(binary, y)
+            if sp is None:
+                continue
+            if not found_l:
+                if sp[0] > torso_lx + inward_thresh:
+                    armpit_ly = float(y + 1)
+                    sp_below = _row_span(binary, min(y0 + bh - 1, y + 1))
+                    armpit_lx = float(sp_below[0]) if sp_below is not None else torso_lx
+                    found_l = True
+                else:
+                    armpit_lx = float(sp[0])
+            if not found_r:
+                if sp[1] < torso_rx - inward_thresh:
+                    armpit_ry = float(y + 1)
+                    sp_below = _row_span(binary, min(y0 + bh - 1, y + 1))
+                    armpit_rx = float(sp_below[1]) if sp_below is not None else torso_rx
+                    found_r = True
+                else:
+                    armpit_rx = float(sp[1])
+            if found_l and found_r:
+                break
+        # Strictly keep left/right armpits on their respective sides of centerline
+        armpit_lx = min(armpit_lx, body_cx - max(10.0, torso_w * 0.25))
+        armpit_rx = max(armpit_rx, body_cx + max(10.0, torso_w * 0.25))
+        return armpit_lx, armpit_rx, armpit_ly, armpit_ry, body_hem_y
+
+    # Tucked/folded long-sleeve flat-lay check: when sleeves are pressed flush
+    # against the torso with no background gap, the central span spans >72% of bbox width.
+    # Estimate true inner torso crease from the lower hem/torso width so armpits
+    # do not sit on the outer sleeve border.
+    if garment_type == "long_sleeve" and torso_w > bw * 0.72:
+        low_lefts, low_rights = [], []
+        for f in (0.76, 0.82, 0.88):
+            sp_low = _central_row_span(binary, y0 + int(round(bh * f)), body_cx)
+            if sp_low is not None:
+                low_lefts.append(sp_low[0])
+                low_rights.append(sp_low[1])
+        if low_lefts:
+            low_w = float(np.median(low_rights) - np.median(low_lefts))
+            inner_w = float(np.clip(low_w, bw * 0.44, bw * 0.62))
+        else:
+            inner_w = bw * 0.54
+        inner_lx = max(float(x0) + bw * 0.14, body_cx - inner_w * 0.5)
+        inner_rx = min(float(x0 + bw) - bw * 0.14, body_cx + inner_w * 0.5)
+        ap_y = float(y0 + bh * 0.30)
+        return inner_lx, inner_rx, ap_y, ap_y, body_hem_y
+
     # Scan upward from mid-torso toward top to locate the exact armpit notch on each side:
     # Armpit = highest row where the central segment edge stays near torso width before
     # jumping sharply outward into the sleeve (or where a background gap separates sleeve & body).
-    y_start = y0 + int(round(bh * (0.55 if not is_dress else 0.40)))
+    if is_dress:
+        y_start = y0 + int(round(bh * 0.40))
+    elif garment_type == "short_sleeve":
+        y_start = y0 + int(round(bh * 0.66))
+    else:
+        y_start = y0 + int(round(bh * 0.55))
     y_end = y0 + int(round(bh * 0.14))
 
     armpit_ly = float(y0 + bh * (0.34 if not is_dress else 0.24))
@@ -597,7 +679,6 @@ def _detect_torso_and_armpits(
     armpit_rx = torso_rx
 
     jump_thresh = max(8.0, torso_w * 0.11)
-    # Track running central span from y_start upward
     prev_sp = _central_row_span(binary, y_start, body_cx)
     if prev_sp is None:
         prev_sp = (int(round(torso_lx)), int(round(torso_rx)))
@@ -609,20 +690,19 @@ def _detect_torso_and_armpits(
         sp = _central_row_span(binary, y, body_cx)
         if sp is None:
             continue
-        # Left armpit: central segment left edge suddenly widens outward by > jump_thresh
-        # OR transitioning from multiple segments (sleeve | body) to merged single span
         if not found_l:
             if (prev_sp[0] - sp[0]) > jump_thresh:
-                armpit_ly = float(y + 1)
+                # Anchor on junction row `y` (sleeve bottom), not `y + 1` below the sleeve,
+                # so flat/boxy sleeve bottoms never create a 1-px concave flipped triangle.
+                armpit_ly = float(y)
                 armpit_lx = float(prev_sp[0])
                 found_l = True
             elif len(segs) >= 2 and any(s1 < sp[0] - 2 for _, s1 in segs):
-                # Still separated from left sleeve -> keep climbing to top of the gap
                 armpit_ly = float(y)
                 armpit_lx = float(sp[0])
         if not found_r:
             if (sp[1] - prev_sp[1]) > jump_thresh:
-                armpit_ry = float(y + 1)
+                armpit_ry = float(y)
                 armpit_rx = float(prev_sp[1])
                 found_r = True
             elif len(segs) >= 2 and any(s0 > sp[1] + 2 for s0, _ in segs):
@@ -631,15 +711,6 @@ def _detect_torso_and_armpits(
         prev_sp = sp
         if found_l and found_r:
             break
-
-    # Detect actual central torso bottom hem y (ignoring hanging long sleeves below hem!)
-    hem_ys = []
-    for f in (-0.30, -0.15, 0.0, 0.15, 0.30):
-        bx = int(round(body_cx + f * torso_w))
-        by = _col_bottom(binary, bx, y0 + int(bh * 0.50), y0 + bh)
-        if by is not None:
-            hem_ys.append(by)
-    body_hem_y = float(np.median(hem_ys)) if hem_ys else float(y0 + bh * 0.96)
 
     return armpit_lx, armpit_rx, armpit_ly, armpit_ry, body_hem_y
 
@@ -692,27 +763,36 @@ def _detect_sleeve_landmarks(
         )
         ys_s, xs_s = np.where(labels == best_cc)
 
-    # Sleeveless / tank top fallback: place cuff anchors gently along the armhole
+    # Sleeveless / tucked-sleeve fallback: keep outer strictly outside inner and
+    # monotonic downward (shoulder -> elbow -> cuff) so no sleeve quad self-intersects.
     has_sleeve = xs_s.size >= 40 and (
         (ax - float(xs_s.min()) if side == "left" else float(xs_s.max()) - ax) > max(8.0, bw * 0.05)
     )
     if not has_sleeve:
-        mid_x = 0.5 * (sx + ax)
-        mid_y = 0.5 * (sy + ay)
-        out_dx = -6.0 if side == "left" else 6.0
-        out = {
-            f"cuff_outer_{side}": (mid_x + out_dx, mid_y),
-            f"cuff_inner_{side}": (ax + out_dx * 0.5, ay - 2.0),
-        }
+        sign = -1.0 if side == "left" else 1.0
+        sl_w = max(12.0, bw * 0.08)
+        inner_x = ax + sign * 6.0
+        outer_x = inner_x + sign * sl_w
         if garment_type == "long_sleeve":
-            out[f"elbow_outer_{side}"] = (0.5 * (sx + mid_x) + out_dx, 0.5 * (sy + mid_y))
-            out[f"elbow_inner_{side}"] = (0.5 * (ax + mid_x), 0.5 * (ay + mid_y))
-        return out
+            cuff_y = min(float(y0 + bh * 0.88), max(ay + bh * 0.42, sy + bh * 0.55))
+            elbow_y = 0.5 * (max(ay + 8.0, sy + bh * 0.18) + cuff_y)
+            return {
+                f"elbow_outer_{side}": (outer_x, elbow_y),
+                f"elbow_inner_{side}": (inner_x, elbow_y),
+                f"cuff_outer_{side}": (outer_x, cuff_y),
+                f"cuff_inner_{side}": (inner_x, cuff_y),
+            }
+        cuff_y = max(ay + 4.0, sy + max(18.0, (ay - sy) * 0.85))
+        return {
+            f"cuff_outer_{side}": (outer_x, max(sy + 12.0, cuff_y - 4.0)),
+            f"cuff_inner_{side}": (inner_x, cuff_y),
+        }
 
     if garment_type == "long_sleeve":
         # Long sleeve extends far below armpit: trace bottom wrist cuff & midpoint elbow
         cuff_y = float(np.percentile(ys_s, 96.5))
-        cuff_band = np.abs(ys_s - cuff_y) <= max(4.0, bh * 0.015)
+        cuff_y = max(cuff_y, ay + max(24.0, bh * 0.16))
+        cuff_band = np.abs(ys_s - cuff_y) <= max(6.0, bh * 0.025)
         cxs = xs_s[cuff_band]
         if cxs.size >= 2:
             c_min, c_max = float(cxs.min()), float(cxs.max())
@@ -720,16 +800,21 @@ def _detect_sleeve_landmarks(
             c_min = float(xs_s.min())
             c_max = float(xs_s.max())
 
+        min_sl_w = max(10.0, bw * 0.04)
         if side == "left":
-            cuff_outer = (c_min, cuff_y)
-            cuff_inner = (min(c_max, ax - 4.0), cuff_y)
+            cuff_inner_x = min(c_max, ax - 5.0)
+            cuff_outer_x = min(c_min, cuff_inner_x - min_sl_w)
+            cuff_outer = (cuff_outer_x, cuff_y)
+            cuff_inner = (cuff_inner_x, cuff_y)
         else:
-            cuff_outer = (c_max, cuff_y)
-            cuff_inner = (max(c_min, ax + 4.0), cuff_y)
+            cuff_inner_x = max(c_min, ax + 5.0)
+            cuff_outer_x = max(c_max, cuff_inner_x + min_sl_w)
+            cuff_outer = (cuff_outer_x, cuff_y)
+            cuff_inner = (cuff_inner_x, cuff_y)
 
         # Elbow at halfway between armpit/shoulder and wrist cuff
-        elbow_y = 0.5 * (max(ay, sy + bh * 0.12) + cuff_y)
-        eband = np.abs(ys_s - elbow_y) <= max(4.0, bh * 0.02)
+        elbow_y = 0.5 * (max(ay + 6.0, sy + bh * 0.12) + cuff_y)
+        eband = np.abs(ys_s - elbow_y) <= max(6.0, bh * 0.025)
         exs = xs_s[eband]
         if exs.size >= 2:
             e_min, e_max = float(exs.min()), float(exs.max())
@@ -737,11 +822,15 @@ def _detect_sleeve_landmarks(
             e_min = 0.5 * (sx + cuff_outer[0])
             e_max = 0.5 * (ax + cuff_inner[0])
         if side == "left":
-            elbow_outer = (e_min, elbow_y)
-            elbow_inner = (min(e_max, ax - 4.0), elbow_y)
+            elbow_inner_x = min(e_max, ax - 5.0)
+            elbow_outer_x = min(e_min, elbow_inner_x - min_sl_w)
+            elbow_outer = (elbow_outer_x, elbow_y)
+            elbow_inner = (elbow_inner_x, elbow_y)
         else:
-            elbow_outer = (e_max, elbow_y)
-            elbow_inner = (max(e_min, ax + 4.0), elbow_y)
+            elbow_inner_x = max(e_min, ax + 5.0)
+            elbow_outer_x = max(e_max, elbow_inner_x + min_sl_w)
+            elbow_outer = (elbow_outer_x, elbow_y)
+            elbow_inner = (elbow_inner_x, elbow_y)
 
         return {
             f"elbow_outer_{side}": elbow_outer,
@@ -752,33 +841,67 @@ def _detect_sleeve_landmarks(
 
     # Short sleeve / dress sleeve:
     # `cuff_outer`: furthest outer-lower corner of sleeve
-    # `cuff_inner`: bottom-inner corner of sleeve cleanly outside armpit
+    # `cuff_inner`: bottom-inner corner of sleeve cleanly separated from armpit
+    # (never bunched at `ax ± 4` and never concave above the `armpit -> cuff_outer` chord).
     if side == "left":
         outer_score = -xs_s.astype(np.float32) * 1.25 + ys_s.astype(np.float32) * 0.75
         idx_out = int(np.argmax(outer_score))
         cuff_outer = (float(xs_s[idx_out]), float(ys_s[idx_out]))
-        inner_sel = (xs_s >= cuff_outer[0] + 0.35 * (ax - cuff_outer[0])) & (xs_s <= ax - 4)
+        sl_span = max(8.0, ax - cuff_outer[0])
+        inner_lo = cuff_outer[0] + 0.25 * sl_span
+        inner_hi = ax - max(6.0, 0.30 * sl_span)
+        if inner_hi < inner_lo:
+            inner_lo = cuff_outer[0] + 0.20 * sl_span
+            inner_hi = ax - 4.0
+        inner_sel = (xs_s >= inner_lo) & (xs_s <= inner_hi)
         if np.any(inner_sel):
             ixs, iys = xs_s[inner_sel], ys_s[inner_sel]
-            idx_in = int(np.argmax(iys.astype(np.float32) + 0.25 * ixs.astype(np.float32)))
+            idx_in = int(np.argmax(iys.astype(np.float32) + 0.15 * ixs.astype(np.float32)))
             cuff_inner = (float(ixs[idx_in]), float(iys[idx_in]))
         else:
-            cuff_inner = (min(ax - 5.0, 0.5 * (cuff_outer[0] + ax)), max(cuff_outer[1], ay + 4.0))
+            cuff_inner = (0.5 * (cuff_outer[0] + ax), max(cuff_outer[1], ay + 2.0))
         if cuff_outer[0] >= cuff_inner[0] - 4.0:
             cuff_outer = (cuff_inner[0] - 8.0, cuff_outer[1])
+        # Keep sleeve quad convex on flat/horizontal boxy sleeves: `cuff_inner` must not
+        # sit strictly above the `armpit -> cuff_outer` chord (which flips right/left sleeve tri).
+        t_ch = float(np.clip((cuff_inner[0] - ax) / min(-1.0, cuff_outer[0] - ax), 0.0, 1.0))
+        chord_y = ay + t_ch * (cuff_outer[1] - ay)
+        if cuff_inner[1] <= chord_y + 1.5:
+            # Lift cuff_outer slightly along the outer sleeve rim if sleeve bottom is flat
+            rim_sel = (xs_s <= cuff_outer[0] + 3.0) & (ys_s >= sy + 0.45 * (ay - sy)) & (ys_s <= cuff_outer[1] - 3.0)
+            if np.any(rim_sel):
+                new_oy = float(np.percentile(ys_s[rim_sel], 85))
+                cuff_outer = (cuff_outer[0], min(cuff_outer[1] - 3.0, new_oy))
+            else:
+                cuff_outer = (cuff_outer[0], max(sy + 8.0, cuff_outer[1] - 4.0))
     else:
         outer_score = xs_s.astype(np.float32) * 1.25 + ys_s.astype(np.float32) * 0.75
         idx_out = int(np.argmax(outer_score))
         cuff_outer = (float(xs_s[idx_out]), float(ys_s[idx_out]))
-        inner_sel = (xs_s <= cuff_outer[0] - 0.35 * (cuff_outer[0] - ax)) & (xs_s >= ax + 4)
+        sl_span = max(8.0, cuff_outer[0] - ax)
+        inner_lo = ax + max(6.0, 0.30 * sl_span)
+        inner_hi = cuff_outer[0] - 0.25 * sl_span
+        if inner_lo > inner_hi:
+            inner_lo = ax + 4.0
+            inner_hi = cuff_outer[0] - 0.20 * sl_span
+        inner_sel = (xs_s >= inner_lo) & (xs_s <= inner_hi)
         if np.any(inner_sel):
             ixs, iys = xs_s[inner_sel], ys_s[inner_sel]
-            idx_in = int(np.argmax(iys.astype(np.float32) - 0.25 * ixs.astype(np.float32)))
+            idx_in = int(np.argmax(iys.astype(np.float32) - 0.15 * ixs.astype(np.float32)))
             cuff_inner = (float(ixs[idx_in]), float(iys[idx_in]))
         else:
-            cuff_inner = (max(ax + 5.0, 0.5 * (cuff_outer[0] + ax)), max(cuff_outer[1], ay + 4.0))
+            cuff_inner = (0.5 * (cuff_outer[0] + ax), max(cuff_outer[1], ay + 2.0))
         if cuff_outer[0] <= cuff_inner[0] + 4.0:
             cuff_outer = (cuff_inner[0] + 8.0, cuff_outer[1])
+        t_ch = float(np.clip((cuff_inner[0] - ax) / max(1.0, cuff_outer[0] - ax), 0.0, 1.0))
+        chord_y = ay + t_ch * (cuff_outer[1] - ay)
+        if cuff_inner[1] <= chord_y + 1.5:
+            rim_sel = (xs_s >= cuff_outer[0] - 3.0) & (ys_s >= sy + 0.45 * (ay - sy)) & (ys_s <= cuff_outer[1] - 3.0)
+            if np.any(rim_sel):
+                new_oy = float(np.percentile(ys_s[rim_sel], 85))
+                cuff_outer = (cuff_outer[0], min(cuff_outer[1] - 3.0, new_oy))
+            else:
+                cuff_outer = (cuff_outer[0], max(sy + 8.0, cuff_outer[1] - 4.0))
 
     return {
         f"cuff_outer_{side}": cuff_outer,
@@ -943,24 +1066,50 @@ def detect_garment_landmarks_v2(
     armpit_lx, armpit_rx, armpit_ly, armpit_ry, body_hem_y = _detect_torso_and_armpits(
         binary, x0, y0, bw, bh, cx, gt
     )
+    # On deep-V sleeveless/camisole tops, ensure armpit chest line sits strictly below
+    # the collar apex so the upper-chest neckline fan triangles never invert or cross.
+    collar_max_y = max(collar_left[1], cc[1], collar_right[1])
+    min_armpit_y = collar_max_y + max(8.0, bh * 0.03)
+    if armpit_ly < min_armpit_y:
+        armpit_ly = min_armpit_y
+        sp_ap = _central_row_span(binary, int(round(armpit_ly)), cx)
+        if sp_ap is not None and sp_ap[0] < cx - 8.0:
+            armpit_lx = min(armpit_lx, float(sp_ap[0]))
+    if armpit_ry < min_armpit_y:
+        armpit_ry = min_armpit_y
+        sp_ap = _central_row_span(binary, int(round(armpit_ry)), cx)
+        if sp_ap is not None and sp_ap[1] > cx + 8.0:
+            armpit_rx = max(armpit_rx, float(sp_ap[1]))
     armpit_left = (armpit_lx, armpit_ly)
     armpit_right = (armpit_rx, armpit_ry)
 
     # 3. Shoulders: sit along the upper outer shoulder crest between collar peak and outer sleeve
-    sh_y_l = int(round(min(clp[1] + bh * 0.08, armpit_ly - 6)))
-    sh_y_r = int(round(min(crp[1] + bh * 0.08, armpit_ry - 6)))
+    sh_y_l = int(round(min(clp[1] + bh * 0.08, armpit_ly - 10)))
+    sh_y_r = int(round(min(crp[1] + bh * 0.08, armpit_ry - 10)))
     sp_sl = _row_span(binary, sh_y_l)
     sp_sr = _row_span(binary, sh_y_r)
-    # Place shoulder point at outer shoulder curve (just outside torso/armpit vertical)
-    sh_lx_raw = float(sp_sl[0]) if sp_sl is not None else float(armpit_lx - bw * 0.08)
-    sh_rx_raw = float(sp_sr[1]) if sp_sr is not None else float(armpit_rx + bw * 0.08)
-    # Query exact top contour y at the shoulder x for snug shoulder-line adherence
-    sh_lx = min(clp[0] - 6.0, max(sh_lx_raw, armpit_lx - bw * 0.16))
-    sh_rx = max(crp[0] + 6.0, min(sh_rx_raw, armpit_rx + bw * 0.16))
-    sh_ly_top = _median_col_top(binary, sh_lx, y0, int(armpit_ly), half_w=2)
-    sh_ry_top = _median_col_top(binary, sh_rx, y0, int(armpit_ry), half_w=2)
-    shoulder_left = (float(sh_lx), float(sh_ly_top if sh_ly_top is not None else sh_y_l))
-    shoulder_right = (float(sh_rx), float(sh_ry_top if sh_ry_top is not None else sh_y_r))
+    if gt == "sleeveless":
+        # For spaghetti/wide-strap sleeveless tops, shoulder outer corner sits just
+        # outside the collar peak on the strap crest, strictly above the armpit.
+        sh_lx_raw = float(sp_sl[0]) if sp_sl is not None else float(clp[0] - max(8.0, bw * 0.04))
+        sh_rx_raw = float(sp_sr[1]) if sp_sr is not None else float(crp[0] + max(8.0, bw * 0.04))
+        sh_lx = min(clp[0] - 6.0, max(sh_lx_raw, armpit_lx - bw * 0.08))
+        sh_rx = max(crp[0] + 6.0, min(sh_rx_raw, armpit_rx + bw * 0.08))
+        sh_ly_top = _median_col_top(binary, sh_lx, y0, int(armpit_ly) - 8, half_w=2)
+        sh_ry_top = _median_col_top(binary, sh_rx, y0, int(armpit_ry) - 8, half_w=2)
+        sh_ly = min(float(sh_ly_top if sh_ly_top is not None else sh_y_l), armpit_ly - 12.0)
+        sh_ry = min(float(sh_ry_top if sh_ry_top is not None else sh_y_r), armpit_ry - 12.0)
+        shoulder_left = (float(sh_lx), float(max(y0, sh_ly)))
+        shoulder_right = (float(sh_rx), float(max(y0, sh_ry)))
+    else:
+        sh_lx_raw = float(sp_sl[0]) if sp_sl is not None else float(armpit_lx - bw * 0.08)
+        sh_rx_raw = float(sp_sr[1]) if sp_sr is not None else float(armpit_rx + bw * 0.08)
+        sh_lx = min(clp[0] - 6.0, max(sh_lx_raw, armpit_lx - bw * 0.16))
+        sh_rx = max(crp[0] + 6.0, min(sh_rx_raw, armpit_rx + bw * 0.16))
+        sh_ly_top = _median_col_top(binary, sh_lx, y0, int(armpit_ly), half_w=2)
+        sh_ry_top = _median_col_top(binary, sh_rx, y0, int(armpit_ry), half_w=2)
+        shoulder_left = (float(sh_lx), float(sh_ly_top if sh_ly_top is not None else sh_y_l))
+        shoulder_right = (float(sh_rx), float(sh_ry_top if sh_ry_top is not None else sh_y_r))
 
     # 4. Sleeve landmarks. Sleeveless topology ends at the armhole and deliberately
     # does not infer cuffs or elbow points.
@@ -993,15 +1142,45 @@ def detect_garment_landmarks_v2(
         hip_left, hip_right = _side_pair(0.78)
         skirt_mid_left, skirt_mid_right = _side_pair(0.88)
 
+    # Prevent wide/tucked sleeves touching the upper ribcage from pulling side_upper
+    # or waist outward across the sleeve boundary.
+    if gt in ("short_sleeve", "long_sleeve"):
+        l_ref = min(armpit_lx, waist_left[0]) if gt == "short_sleeve" else armpit_lx
+        r_ref = max(armpit_rx, waist_right[0]) if gt == "short_sleeve" else armpit_rx
+        if gt == "short_sleeve":
+            l_bound = min(armpit_lx, waist_left[0]) - max(6.0, bw * 0.03)
+            r_bound = max(armpit_rx, waist_right[0]) + max(6.0, bw * 0.03)
+            if side_upper_left[0] < l_bound:
+                side_upper_left = (0.5 * (armpit_lx + waist_left[0]), side_upper_left[1])
+            if side_upper_right[0] > r_bound:
+                side_upper_right = (0.5 * (armpit_rx + waist_right[0]), side_upper_right[1])
+        else:
+            # For tucked long-sleeve flat-lays, keep side/waist within torso bounds
+            if side_upper_left[0] < armpit_lx - max(10.0, bw * 0.06):
+                side_upper_left = (armpit_lx, side_upper_left[1])
+            if side_upper_right[0] > armpit_rx + max(10.0, bw * 0.06):
+                side_upper_right = (armpit_rx, side_upper_right[1])
+            if waist_left[0] < armpit_lx - max(12.0, bw * 0.08):
+                waist_left = (armpit_lx, waist_left[1])
+            if waist_right[0] > armpit_rx + max(12.0, bw * 0.08):
+                waist_right = (armpit_rx, waist_right[1])
+
     # 6. 5 Hem points along the central torso bottom edge
     hem_row_y = int(round(body_hem_y - max(2.0, body_span_h * 0.03)))
     h_sp = _central_row_span(binary, hem_row_y, body_cx)
-    if h_sp is None:
-        h_sp = _central_row_span(binary, int(round(body_hem_y - body_span_h * 0.08)), body_cx)
-    if h_sp is not None:
+    waist_w = max(20.0, waist_right[0] - waist_left[0])
+    if h_sp is None or (h_sp[1] - h_sp[0]) < waist_w * 0.45:
+        alt_sp = _central_row_span(binary, int(round(body_hem_y - body_span_h * 0.09)), body_cx)
+        if alt_sp is not None and (h_sp is None or (alt_sp[1] - alt_sp[0]) > (h_sp[1] - h_sp[0])):
+            h_sp = alt_sp
+    if h_sp is not None and (h_sp[1] - h_sp[0]) >= waist_w * 0.35:
         hl_x, hr_x = float(h_sp[0]), float(h_sp[1])
     else:
         hl_x, hr_x = waist_left[0], waist_right[0]
+    if gt == "long_sleeve":
+        # Guard against tucked sleeves widening the hem row span
+        hl_x = max(hl_x, armpit_lx - max(12.0, bw * 0.08))
+        hr_x = min(hr_x, armpit_rx + max(12.0, bw * 0.08))
 
     def _hem_pt(t: float) -> Tuple[float, float]:
         hx = hl_x + t * (hr_x - hl_x)
@@ -1014,16 +1193,35 @@ def detect_garment_landmarks_v2(
     hem_mid_right = _hem_pt(0.75)
     hem_right = (hr_x, float(_median_col_bottom(binary, hr_x - 2, int(armpit_mid_y), y0 + bh, half_w=2) or hem_row_y))
 
-    # Enforce non-overlapping sleeve vs torso geometry on long sleeves (e.g. flared hem touching cuff)
+    # Enforce non-overlapping sleeve vs torso geometry on long sleeves (keeping outer strictly outside inner!)
     if gt == "long_sleeve":
         min_l_torso_x = min(armpit_left[0], side_upper_left[0], waist_left[0], hem_left[0])
         max_r_torso_x = max(armpit_right[0], side_upper_right[0], waist_right[0], hem_right[0])
-        for sk in ("elbow_inner_left", "cuff_inner_left"):
-            if sk in sleeve_l and sleeve_l[sk][0] > min_l_torso_x - 4.0:
-                sleeve_l[sk] = (min_l_torso_x - 4.0, sleeve_l[sk][1])
-        for sk in ("elbow_inner_right", "cuff_inner_right"):
-            if sk in sleeve_r and sleeve_r[sk][0] < max_r_torso_x + 4.0:
-                sleeve_r[sk] = (max_r_torso_x + 4.0, sleeve_r[sk][1])
+        min_sl_w = max(10.0, bw * 0.04)
+        for in_k, out_k in (("elbow_inner_left", "elbow_outer_left"), ("cuff_inner_left", "cuff_outer_left")):
+            if in_k in sleeve_l and out_k in sleeve_l:
+                ix, iy = sleeve_l[in_k]
+                ox, oy = sleeve_l[out_k]
+                if ix > min_l_torso_x - 5.0:
+                    shift = (min_l_torso_x - 5.0) - ix
+                    ix += shift
+                    ox += shift
+                if ox > ix - min_sl_w:
+                    ox = ix - min_sl_w
+                sleeve_l[in_k] = (ix, iy)
+                sleeve_l[out_k] = (ox, oy)
+        for in_k, out_k in (("elbow_inner_right", "elbow_outer_right"), ("cuff_inner_right", "cuff_outer_right")):
+            if in_k in sleeve_r and out_k in sleeve_r:
+                ix, iy = sleeve_r[in_k]
+                ox, oy = sleeve_r[out_k]
+                if ix < max_r_torso_x + 5.0:
+                    shift = (max_r_torso_x + 5.0) - ix
+                    ix += shift
+                    ox += shift
+                if ox < ix + min_sl_w:
+                    ox = ix + min_sl_w
+                sleeve_r[in_k] = (ix, iy)
+                sleeve_r[out_k] = (ox, oy)
 
     all_pts: Dict[str, Tuple[float, float]] = {
         "collar_left_peak": clp,
