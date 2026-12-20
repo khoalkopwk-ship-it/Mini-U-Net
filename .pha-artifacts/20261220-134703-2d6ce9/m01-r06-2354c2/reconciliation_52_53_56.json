@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "input_files_total": 52,
+    "input_persons": 25,
+    "input_garments": 27,
+    "input_files_covered": 52,
+    "input_files_missing": [],
+    "test_cases_total": 53,
+    "test_cases_paired_gt": 24,
+    "test_cases_unpaired_cross": 24,
+    "test_cases_fullbody_multicat": 5,
+    "output_images_total": 56,
+    "output_images_per_case_strips": 53,
+    "output_images_contact_sheets": 3,
+    "actual_pngs_verified_on_disk": 56
+  },
+  "reconciliation_formula": {
+    "inputs": "25 persons (12 VITON-HD + 12 VITON + 1 fullbody.png) + 27 garments (12 VITON-HD + 12 VITON + dam.png + quan.png + vay.png) = 52 files",
+    "cases": "24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat (dam x2 [long_dress, dress], quan, vay, 00017_00) = 53 cases",
+    "person_ref_balance": "24 persons x 2 cases (1 paired + 1 cross) + 1 fullbody.png x 5 cases = 53 case person slots",
+    "garment_ref_balance": "23 garments x 2 cases + 00017_00.jpg x 3 cases + dam.png x 2 cases + quan.png x 1 + vay.png x 1 = 53 case garment slots",
+    "outputs": "24 paired_gt strips + 24 unpaired_cross strips + 5 fullbody_multicat strips + 3 contact sheets = 56 PNG images"
+  },
+  "integrity_checks": {
+    "all_52_inputs_covered": true,
+    "exactly_53_cases": true,
+    "exactly_56_outputs_on_disk": true
+  }
+}

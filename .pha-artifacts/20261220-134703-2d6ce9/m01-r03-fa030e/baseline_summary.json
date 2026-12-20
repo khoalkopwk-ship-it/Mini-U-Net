@@ -1,0 +1,1884 @@
+{
+  "module": "M01_baseline_round2",
+  "elapsed_total_sec": 297.76,
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count_logical": 12,
+    "ram_total_gib": 15.86,
+    "ram_available_gib": 6.23,
+    "python_executable": "C:\\Users\\Pha\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\python.exe",
+    "python_version": "3.11.18",
+    "cv2_version": "4.11.0",
+    "numpy_version": "1.26.4",
+    "mediapipe_version": "0.10.21",
+    "onnxruntime_version": "1.32.0",
+    "onnxruntime_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "torch_version": "2.16.0+cpu",
+    "torch_cuda_available": false,
+    "skimage_available": false,
+    "gpu": {
+      "available": true,
+      "device_name": "NVIDIA GeForce RTX 3060",
+      "driver_version": "610.88",
+      "vram_total_mib": 12288.0,
+      "vram_used_mib": 850.0,
+      "vram_free_mib": 11264.0,
+      "process_vram_mib": 0.0,
+      "compute_app_count": 14
+    }
+  },
+  "memory_vram_profile": {
+    "session_peaks": {
+      "process_peak_rss_sampled_mib": 1698.3,
+      "process_peak_rss_sampled_phase": "paired_gt_24",
+      "process_os_peak_working_set_mib": 1714.62,
+      "process_os_peak_working_set_gib": 1.6744,
+      "process_os_peak_working_set_first_seen_phase": "unpaired_cross_24",
+      "process_peak_private_mib": 2717.5,
+      "process_peak_private_gib": 2.6538,
+      "process_peak_private_phase": "unpaired_cross_24",
+      "process_rss_end_mib": 1614.24,
+      "process_peak_vram_mib": 0.0,
+      "device_peak_vram_used_mib": 898.0,
+      "device_peak_vram_used_phase": "paired_gt_24",
+      "device_total_vram_mib": 12288.0,
+      "system_ram_total_gib": 15.857,
+      "system_ram_peak_used_gib": 10.952,
+      "system_ram_min_avail_gib": 4.905
+    },
+    "budget_verification": {
+      "ram_budget_limit_gb": 14.0,
+      "ram_budget_limit_mib": 14336.0,
+      "process_os_peak_working_set_gib": 1.6744,
+      "process_peak_private_gib": 2.6538,
+      "process_peak_within_14gb_limit": true,
+      "headroom_vs_14gb_working_set_gib": 12.326,
+      "headroom_vs_14gb_private_gib": 11.346,
+      "vram_note": "NVIDIA GeForce RTX 3060 (12,288 MiB) is detected by nvidia-smi, but current .venv has CPU-only torch (+cpu) and CPU-only onnxruntime (providers: AzureExecutionProvider, CPUExecutionProvider — no CUDAExecutionProvider). Therefore process VRAM is verified 0.0 MiB across all GPU polls while desktop/OS device VRAM baseline sits around ~800-1300 MiB."
+    },
+    "phase_peaks": {
+      "session_start": {
+        "n_samples": 1,
+        "rss_min_mib": 286.77,
+        "rss_max_mib": 286.77,
+        "os_peak_wset_mib": 286.78,
+        "private_max_mib": 959.18,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 850.0
+      },
+      "seg_test90_3domains": {
+        "n_samples": 68,
+        "rss_min_mib": 303.12,
+        "rss_max_mib": 379.93,
+        "os_peak_wset_mib": 380.93,
+        "private_max_mib": 1067.43,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 852.0
+      },
+      "after_seg_test90": {
+        "n_samples": 1,
+        "rss_min_mib": 302.86,
+        "rss_max_mib": 302.86,
+        "os_peak_wset_mib": 380.93,
+        "private_max_mib": 969.86,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 852.0
+      },
+      "pipeline_init_warmup": {
+        "n_samples": 10,
+        "rss_min_mib": 349.06,
+        "rss_max_mib": 986.09,
+        "os_peak_wset_mib": 1012.44,
+        "private_max_mib": 1838.66,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 852.0
+      },
+      "after_pipeline_warmup": {
+        "n_samples": 1,
+        "rss_min_mib": 976.24,
+        "rss_max_mib": 976.24,
+        "os_peak_wset_mib": 1012.44,
+        "private_max_mib": 1828.51,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 851.0
+      },
+      "paired_gt_24": {
+        "n_samples": 501,
+        "rss_min_mib": 1018.57,
+        "rss_max_mib": 1698.3,
+        "os_peak_wset_mib": 1702.31,
+        "private_max_mib": 2716.05,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 898.0
+      },
+      "after_paired_gt_24": {
+        "n_samples": 1,
+        "rss_min_mib": 1481.32,
+        "rss_max_mib": 1481.32,
+        "os_peak_wset_mib": 1702.31,
+        "private_max_mib": 2497.56,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 837.0
+      },
+      "unpaired_cross_24": {
+        "n_samples": 368,
+        "rss_min_mib": 1468.58,
+        "rss_max_mib": 1693.37,
+        "os_peak_wset_mib": 1714.62,
+        "private_max_mib": 2717.5,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 841.0
+      },
+      "after_unpaired_cross_24": {
+        "n_samples": 1,
+        "rss_min_mib": 1485.24,
+        "rss_max_mib": 1485.24,
+        "os_peak_wset_mib": 1714.62,
+        "private_max_mib": 2502.8,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 825.0
+      },
+      "fullbody_multicat_5": {
+        "n_samples": 45,
+        "rss_min_mib": 1514.14,
+        "rss_max_mib": 1674.63,
+        "os_peak_wset_mib": 1714.62,
+        "private_max_mib": 2703.4,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 825.0
+      },
+      "after_fullbody_multicat_5": {
+        "n_samples": 1,
+        "rss_min_mib": 1617.84,
+        "rss_max_mib": 1617.84,
+        "os_peak_wset_mib": 1714.62,
+        "private_max_mib": 2633.26,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 824.0
+      },
+      "session_end": {
+        "n_samples": 1,
+        "rss_min_mib": 1614.24,
+        "rss_max_mib": 1614.24,
+        "os_peak_wset_mib": 1714.62,
+        "private_max_mib": 2629.64,
+        "proc_vram_max_mib": 0.0,
+        "dev_vram_used_max_mib": 824.0
+      }
+    }
+  },
+  "reconciliation_52_53_56": {
+    "counts": {
+      "input_files_total": 52,
+      "input_persons": 25,
+      "input_garments": 27,
+      "input_files_covered": 52,
+      "input_files_missing": [],
+      "test_cases_total": 53,
+      "test_cases_paired_gt": 24,
+      "test_cases_unpaired_cross": 24,
+      "test_cases_fullbody_multicat": 5,
+      "output_images_total": 56,
+      "output_images_per_case_strips": 53,
+      "output_images_contact_sheets": 3,
+      "actual_pngs_verified_on_disk": 56
+    },
+    "reconciliation_formula": {
+      "inputs": "25 persons (12 VITON-HD + 12 VITON + 1 fullbody.png) + 27 garments (12 VITON-HD + 12 VITON + dam.png + quan.png + vay.png) = 52 files",
+      "cases": "24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat (dam x2 [long_dress, dress], quan, vay, 00017_00) = 53 cases",
+      "person_ref_balance": "24 persons x 2 cases (1 paired + 1 cross) + 1 fullbody.png x 5 cases = 53 case person slots",
+      "garment_ref_balance": "23 garments x 2 cases + 00017_00.jpg x 3 cases + dam.png x 2 cases + quan.png x 1 + vay.png x 1 = 53 case garment slots",
+      "outputs": "24 paired_gt strips + 24 unpaired_cross strips + 5 fullbody_multicat strips + 3 contact sheets = 56 PNG images"
+    },
+    "integrity_checks": {
+      "all_52_inputs_covered": true,
+      "exactly_53_cases": true,
+      "exactly_56_outputs_on_disk": true
+    }
+  },
+  "segmentation_test90": {
+    "n_test_images": 90,
+    "domains": {
+      "studio": {
+        "raw": {
+          "iou": 0.94285,
+          "dice": 0.96946,
+          "precision": 0.95494,
+          "recall": 0.98629,
+          "boundary_iou": 0.72121
+        },
+        "full_gf_morph": {
+          "iou": 0.95306,
+          "dice": 0.97495,
+          "precision": 0.96596,
+          "recall": 0.98597,
+          "boundary_iou": 0.77855
+        },
+        "timing_ms": {
+          "seg_mean": 15.65,
+          "gf_mean": 20.67,
+          "morph_mean": 4.09,
+          "total_mean": 40.46,
+          "total_median": 38.81,
+          "total_p95": 50.73
+        },
+        "worst5_by_iou": [
+          {
+            "id": "viton_00081",
+            "iou": 0.6931,
+            "biou": 0.64371
+          },
+          {
+            "id": "viton_00284",
+            "iou": 0.72631,
+            "biou": 0.529
+          },
+          {
+            "id": "viton_00228",
+            "iou": 0.74364,
+            "biou": 0.30937
+          },
+          {
+            "id": "viton_00459",
+            "iou": 0.77457,
+            "biou": 0.33595
+          },
+          {
+            "id": "viton_00323",
+            "iou": 0.83022,
+            "biou": 0.41796
+          }
+        ]
+      },
+      "synthetic_near_color": {
+        "raw": {
+          "iou": 0.87114,
+          "dice": 0.9278,
+          "precision": 0.88482,
+          "recall": 0.98271,
+          "boundary_iou": 0.52946
+        },
+        "full_gf_morph": {
+          "iou": 0.89506,
+          "dice": 0.94088,
+          "precision": 0.90521,
+          "recall": 0.98784,
+          "boundary_iou": 0.6406
+        },
+        "timing_ms": {
+          "seg_mean": 16.04,
+          "gf_mean": 21.32,
+          "morph_mean": 4.42,
+          "total_mean": 41.85,
+          "total_median": 40.64,
+          "total_p95": 48.79
+        },
+        "worst5_by_iou": [
+          {
+            "id": "viton_00284",
+            "iou": 0.50645,
+            "biou": 0.09382
+          },
+          {
+            "id": "viton_00027",
+            "iou": 0.57311,
+            "biou": 0.14668
+          },
+          {
+            "id": "viton_00081",
+            "iou": 0.64037,
+            "biou": 0.60518
+          },
+          {
+            "id": "viton_00214",
+            "iou": 0.67158,
+            "biou": 0.16433
+          },
+          {
+            "id": "viton_00590",
+            "iou": 0.67235,
+            "biou": 0.27146
+          }
+        ]
+      },
+      "synthetic_cluttered": {
+        "raw": {
+          "iou": 0.77908,
+          "dice": 0.86914,
+          "precision": 0.79935,
+          "recall": 0.95749,
+          "boundary_iou": 0.44959
+        },
+        "full_gf_morph": {
+          "iou": 0.81924,
+          "dice": 0.89285,
+          "precision": 0.83963,
+          "recall": 0.96011,
+          "boundary_iou": 0.58301
+        },
+        "timing_ms": {
+          "seg_mean": 16.51,
+          "gf_mean": 22.14,
+          "morph_mean": 4.62,
+          "total_mean": 43.34,
+          "total_median": 39.45,
+          "total_p95": 59.78
+        },
+        "worst5_by_iou": [
+          {
+            "id": "viton_00432",
+            "iou": 0.34844,
+            "biou": 0.1927
+          },
+          {
+            "id": "viton_00271",
+            "iou": 0.45977,
+            "biou": 0.17959
+          },
+          {
+            "id": "viton_00081",
+            "iou": 0.48079,
+            "biou": 0.33674
+          },
+          {
+            "id": "viton_00030",
+            "iou": 0.49509,
+            "biou": 0.20179
+          },
+          {
+            "id": "viton_00228",
+            "iou": 0.49758,
+            "biou": 0.16492
+          }
+        ]
+      }
+    },
+    "macro3_full_iou": 0.88912,
+    "macro3_full_dice": 0.93623,
+    "macro3_full_boundary_iou": 0.66739,
+    "macro3_full_precision": 0.9036,
+    "macro3_full_recall": 0.97797
+  },
+  "timing_cold_warm": {
+    "cache_mechanism_audit": {
+      "pipeline_caches": [
+        "VirtualTryOnPipeline._garment_cache (LRU max_cache=6, key=garment_sha1|seg_method|gf|morph — independent of fit_preset and garment_type)",
+        "VirtualTryOnPipeline._person_cache (LRU max_cache=6, key=person_sha1|human_parsing_backend — independent of fit_preset and garment_type)",
+        "HumanParser._cache (LRU per person_sha1|backend, cleared via pipe.human_parser.clear_cache())"
+      ],
+      "round1_discrepancy_explained": "In Round 1, follow_product was run COLD (caches cleared), immediately followed by match_old_garment with warm caches (not cleared), producing 0.0 ms for seg/gf/morph/pose/parsing while the summary heading labeled all suites as Cold. Round 2 measures BOTH presets in BOTH true COLD (all caches cleared, verified 0/5 zero-ms stages) and WARM (warm_run + warm_ctx_render).",
+      "cache_mode_definitions": {
+        "cold": "All 3 caches cleared before each case; executes full preprocessing + seg + GF + morph + pose + FASHN parsing + fusion/render.",
+        "warm_run": "pipe.run() with populated caches; skips seg/GF/morph/pose/parsing (0.0 ms each), still runs disk load/resize/sha1 + neckline + fusion/render.",
+        "warm_ctx_render": "pipe.render_from_context(ctx) directly; skips disk load/resize/sha1/neckline too (UI interactive drag/preset-switch path)."
+      },
+      "cold_vs_warm_pixel_parity": {
+        "follow_product_cold_vs_warm_identical": 48,
+        "follow_product_cold_vs_warm_total": 48,
+        "match_old_cold_vs_warm_identical": 48,
+        "match_old_cold_vs_warm_total": 48,
+        "fullbody_cold_vs_warm_identical": 5,
+        "fullbody_cold_vs_warm_total": 5
+      }
+    },
+    "groups": {
+      "paired_gt_24__follow_product__cold": {
+        "n_cases": 24,
+        "cache_mode": "cold",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 0,
+          "cached_stages_zero_count_max": 0,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": true,
+          "warm_all_5_stages_skipped_0ms": false
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "paired_05_00034_00",
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_24_viton_00011"
+        ],
+        "geometry_damped_count": 4,
+        "warp_fallback_count": 9,
+        "wall_ms_mean": 1465.7283,
+        "wall_ms_median": 1434.205,
+        "wall_ms_p95": 1733.39,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 10.1996,
+          "t_segmentation_ms": 21.0904,
+          "t_guided_filter_ms": 59.3,
+          "t_morphology_ms": 8.6688,
+          "t_pose_ms": 39.9571,
+          "t_parsing_ms": 955.3075,
+          "t_landmark_ms": 18.4767,
+          "t_geo_safety_ms": 16.49,
+          "t_occlusion_ms": 31.7146,
+          "t_warping_ms": 18.2662,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 21.0358,
+          "t_restore_ms": 101.1483,
+          "t_blending_ms": 42.1975
+        },
+        "exposed_old_ratio_mean_all": 0.4194,
+        "exposed_old_ratio_mean_valid": 0.2051,
+        "occ_leak_ratio_mean_valid": 0.0019,
+        "mask_vs_old_iou_mean_valid": 0.6752,
+        "max_stretch_mean_valid": 2.1693,
+        "max_stretch_max_all": 12.135,
+        "delta_e_core_mean_valid": 0.6028,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1702.31,
+        "gt_metrics_valid_only": {
+          "n_valid": 18,
+          "full_psnr_db_mean": 18.1657,
+          "full_ssim_mean": 0.8558,
+          "full_l1_mean": 11.5154,
+          "roi_psnr_db_mean": 12.6338,
+          "roi_ssim_mean": 0.4965,
+          "roi_l1_mean": 39.5258
+        },
+        "gt_metrics_all_incl_rejected_caveat": {
+          "note": "Rejected cases return unchanged GT -> artificially inflate PSNR=100dB, SSIM=1.0; use valid_only for quality.",
+          "full_psnr_db_mean": 38.6243,
+          "full_ssim_mean": 0.8918,
+          "roi_psnr_db_mean": 34.4754,
+          "roi_ssim_mean": 0.6224
+        }
+      },
+      "paired_gt_24__follow_product__warm_run": {
+        "n_cases": 24,
+        "cache_mode": "warm_run",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "paired_05_00034_00",
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_24_viton_00011"
+        ],
+        "geometry_damped_count": 4,
+        "warp_fallback_count": 9,
+        "wall_ms_mean": 334.8421,
+        "wall_ms_median": 294.355,
+        "wall_ms_p95": 521.653,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 10.0092,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 15.9104,
+          "t_geo_safety_ms": 19.0429,
+          "t_occlusion_ms": 29.7683,
+          "t_warping_ms": 18.1762,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 21.0888,
+          "t_restore_ms": 95.5371,
+          "t_blending_ms": 43.4583
+        },
+        "exposed_old_ratio_mean_all": 0.4194,
+        "exposed_old_ratio_mean_valid": 0.2051,
+        "occ_leak_ratio_mean_valid": 0.0019,
+        "mask_vs_old_iou_mean_valid": 0.6752,
+        "max_stretch_mean_valid": 2.1693,
+        "max_stretch_max_all": 12.135,
+        "delta_e_core_mean_valid": 0.6028,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1702.31,
+        "gt_metrics_valid_only": {
+          "n_valid": 18,
+          "full_psnr_db_mean": 18.1657,
+          "full_ssim_mean": 0.8558,
+          "full_l1_mean": 11.5154,
+          "roi_psnr_db_mean": 12.6338,
+          "roi_ssim_mean": 0.4965,
+          "roi_l1_mean": 39.5258
+        },
+        "gt_metrics_all_incl_rejected_caveat": {
+          "note": "Rejected cases return unchanged GT -> artificially inflate PSNR=100dB, SSIM=1.0; use valid_only for quality.",
+          "full_psnr_db_mean": 38.6243,
+          "full_ssim_mean": 0.8918,
+          "roi_psnr_db_mean": 34.4754,
+          "roi_ssim_mean": 0.6224
+        }
+      },
+      "paired_gt_24__follow_product__warm_ctx_render": {
+        "n_cases": 24,
+        "cache_mode": "warm_ctx_render",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "paired_05_00034_00",
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_24_viton_00011"
+        ],
+        "geometry_damped_count": 4,
+        "warp_fallback_count": 9,
+        "wall_ms_mean": 295.4621,
+        "wall_ms_median": 249.87,
+        "wall_ms_p95": 476.4015,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 0.0,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 15.6358,
+          "t_geo_safety_ms": 16.7442,
+          "t_occlusion_ms": 28.6379,
+          "t_warping_ms": 18.4604,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 18.5512,
+          "t_restore_ms": 97.1808,
+          "t_blending_ms": 40.3613
+        },
+        "exposed_old_ratio_mean_all": 0.4194,
+        "exposed_old_ratio_mean_valid": 0.2051,
+        "occ_leak_ratio_mean_valid": 0.0019,
+        "mask_vs_old_iou_mean_valid": 0.6752,
+        "max_stretch_mean_valid": 2.1693,
+        "max_stretch_max_all": 12.135,
+        "delta_e_core_mean_valid": 0.6028,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1702.31,
+        "gt_metrics_valid_only": {
+          "n_valid": 18,
+          "full_psnr_db_mean": 18.1657,
+          "full_ssim_mean": 0.8558,
+          "full_l1_mean": 11.5154,
+          "roi_psnr_db_mean": 12.6338,
+          "roi_ssim_mean": 0.4965,
+          "roi_l1_mean": 39.5258
+        },
+        "gt_metrics_all_incl_rejected_caveat": {
+          "note": "Rejected cases return unchanged GT -> artificially inflate PSNR=100dB, SSIM=1.0; use valid_only for quality.",
+          "full_psnr_db_mean": 38.6243,
+          "full_ssim_mean": 0.8918,
+          "roi_psnr_db_mean": 34.4754,
+          "roi_ssim_mean": 0.6224
+        }
+      },
+      "paired_gt_24__match_old_garment__cold": {
+        "n_cases": 24,
+        "cache_mode": "cold",
+        "fit_preset": "match_old_garment",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 0,
+          "cached_stages_zero_count_max": 0,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": true,
+          "warm_all_5_stages_skipped_0ms": false
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_21_viton_00008",
+          "paired_24_viton_00011"
+        ],
+        "geometry_damped_count": 12,
+        "warp_fallback_count": 12,
+        "wall_ms_mean": 1481.5288,
+        "wall_ms_median": 1462.115,
+        "wall_ms_p95": 1699.1965,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 10.3171,
+          "t_segmentation_ms": 18.49,
+          "t_guided_filter_ms": 58.3792,
+          "t_morphology_ms": 7.9363,
+          "t_pose_ms": 40.7196,
+          "t_parsing_ms": 947.3462,
+          "t_landmark_ms": 34.9621,
+          "t_geo_safety_ms": 29.78,
+          "t_occlusion_ms": 27.9838,
+          "t_warping_ms": 17.2629,
+          "t_coverage_refine_ms": 6.5154,
+          "t_color_corr_ms": 17.1346,
+          "t_restore_ms": 109.5908,
+          "t_blending_ms": 43.9013
+        },
+        "exposed_old_ratio_mean_all": 0.3829,
+        "exposed_old_ratio_mean_valid": 0.1575,
+        "occ_leak_ratio_mean_valid": 0.0016,
+        "mask_vs_old_iou_mean_valid": 0.8523,
+        "max_stretch_mean_valid": 2.2237,
+        "max_stretch_max_all": 7.683,
+        "delta_e_core_mean_valid": 0.3711,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1702.31,
+        "gt_metrics_valid_only": {
+          "n_valid": 18,
+          "full_psnr_db_mean": 20.323,
+          "full_ssim_mean": 0.8905,
+          "full_l1_mean": 8.7766,
+          "roi_psnr_db_mean": 14.0851,
+          "roi_ssim_mean": 0.5606,
+          "roi_l1_mean": 34.4339
+        },
+        "gt_metrics_all_incl_rejected_caveat": {
+          "note": "Rejected cases return unchanged GT -> artificially inflate PSNR=100dB, SSIM=1.0; use valid_only for quality.",
+          "full_psnr_db_mean": 40.2423,
+          "full_ssim_mean": 0.9179,
+          "roi_psnr_db_mean": 35.5638,
+          "roi_ssim_mean": 0.6705
+        }
+      },
+      "paired_gt_24__match_old_garment__warm_run": {
+        "n_cases": 24,
+        "cache_mode": "warm_run",
+        "fit_preset": "match_old_garment",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_21_viton_00008",
+          "paired_24_viton_00011"
+        ],
+        "geometry_damped_count": 12,
+        "warp_fallback_count": 12,
+        "wall_ms_mean": 374.6783,
+        "wall_ms_median": 329.94,
+        "wall_ms_p95": 559.1675,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 9.9396,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 35.01,
+          "t_geo_safety_ms": 29.6992,
+          "t_occlusion_ms": 27.3429,
+          "t_warping_ms": 16.055,
+          "t_coverage_refine_ms": 6.1808,
+          "t_color_corr_ms": 17.7167,
+          "t_restore_ms": 109.8325,
+          "t_blending_ms": 42.3071
+        },
+        "exposed_old_ratio_mean_all": 0.3829,
+        "exposed_old_ratio_mean_valid": 0.1575,
+        "occ_leak_ratio_mean_valid": 0.0016,
+        "mask_vs_old_iou_mean_valid": 0.8523,
+        "max_stretch_mean_valid": 2.2237,
+        "max_stretch_max_all": 7.683,
+        "delta_e_core_mean_valid": 0.3711,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1702.31,
+        "gt_metrics_valid_only": {
+          "n_valid": 18,
+          "full_psnr_db_mean": 20.323,
+          "full_ssim_mean": 0.8905,
+          "full_l1_mean": 8.7766,
+          "roi_psnr_db_mean": 14.0851,
+          "roi_ssim_mean": 0.5606,
+          "roi_l1_mean": 34.4339
+        },
+        "gt_metrics_all_incl_rejected_caveat": {
+          "note": "Rejected cases return unchanged GT -> artificially inflate PSNR=100dB, SSIM=1.0; use valid_only for quality.",
+          "full_psnr_db_mean": 40.2423,
+          "full_ssim_mean": 0.9179,
+          "roi_psnr_db_mean": 35.5638,
+          "roi_ssim_mean": 0.6705
+        }
+      },
+      "paired_gt_24__match_old_garment__warm_ctx_render": {
+        "n_cases": 24,
+        "cache_mode": "warm_ctx_render",
+        "fit_preset": "match_old_garment",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_21_viton_00008",
+          "paired_24_viton_00011"
+        ],
+        "geometry_damped_count": 12,
+        "warp_fallback_count": 12,
+        "wall_ms_mean": 345.7979,
+        "wall_ms_median": 297.875,
+        "wall_ms_p95": 517.4895,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 0.0,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 35.7492,
+          "t_geo_safety_ms": 28.5275,
+          "t_occlusion_ms": 28.4037,
+          "t_warping_ms": 17.4808,
+          "t_coverage_refine_ms": 6.3675,
+          "t_color_corr_ms": 17.305,
+          "t_restore_ms": 108.6063,
+          "t_blending_ms": 41.2492
+        },
+        "exposed_old_ratio_mean_all": 0.3829,
+        "exposed_old_ratio_mean_valid": 0.1575,
+        "occ_leak_ratio_mean_valid": 0.0016,
+        "mask_vs_old_iou_mean_valid": 0.8523,
+        "max_stretch_mean_valid": 2.2237,
+        "max_stretch_max_all": 7.683,
+        "delta_e_core_mean_valid": 0.3711,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1702.31,
+        "gt_metrics_valid_only": {
+          "n_valid": 18,
+          "full_psnr_db_mean": 20.323,
+          "full_ssim_mean": 0.8905,
+          "full_l1_mean": 8.7766,
+          "roi_psnr_db_mean": 14.0851,
+          "roi_ssim_mean": 0.5606,
+          "roi_l1_mean": 34.4339
+        },
+        "gt_metrics_all_incl_rejected_caveat": {
+          "note": "Rejected cases return unchanged GT -> artificially inflate PSNR=100dB, SSIM=1.0; use valid_only for quality.",
+          "full_psnr_db_mean": 40.2423,
+          "full_ssim_mean": 0.9179,
+          "roi_psnr_db_mean": 35.5638,
+          "roi_ssim_mean": 0.6705
+        }
+      },
+      "unpaired_cross_24__follow_product__cold": {
+        "n_cases": 24,
+        "cache_mode": "cold",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 0,
+          "cached_stages_zero_count_max": 0,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": true,
+          "warm_all_5_stages_skipped_0ms": false
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_23_viton_00010_to_viton_00011"
+        ],
+        "geometry_damped_count": 2,
+        "warp_fallback_count": 12,
+        "wall_ms_mean": 1446.0321,
+        "wall_ms_median": 1422.305,
+        "wall_ms_p95": 1688.485,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 9.05,
+          "t_segmentation_ms": 19.3633,
+          "t_guided_filter_ms": 55.9179,
+          "t_morphology_ms": 8.5258,
+          "t_pose_ms": 38.9492,
+          "t_parsing_ms": 949.8183,
+          "t_landmark_ms": 18.1521,
+          "t_geo_safety_ms": 17.1579,
+          "t_occlusion_ms": 29.6779,
+          "t_warping_ms": 16.9796,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 19.0658,
+          "t_restore_ms": 98.4808,
+          "t_blending_ms": 41.7137
+        },
+        "exposed_old_ratio_mean_all": 0.4239,
+        "exposed_old_ratio_mean_valid": 0.2084,
+        "occ_leak_ratio_mean_valid": 0.003,
+        "mask_vs_old_iou_mean_valid": 0.6252,
+        "max_stretch_mean_valid": 2.1707,
+        "max_stretch_max_all": 10.382,
+        "delta_e_core_mean_valid": 0.5983,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "unpaired_cross_24__follow_product__warm_run": {
+        "n_cases": 24,
+        "cache_mode": "warm_run",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_23_viton_00010_to_viton_00011"
+        ],
+        "geometry_damped_count": 2,
+        "warp_fallback_count": 12,
+        "wall_ms_mean": 336.0071,
+        "wall_ms_median": 285.145,
+        "wall_ms_p95": 512.748,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 8.3979,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 19.0783,
+          "t_geo_safety_ms": 14.0121,
+          "t_occlusion_ms": 28.4112,
+          "t_warping_ms": 17.495,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 19.0133,
+          "t_restore_ms": 100.2687,
+          "t_blending_ms": 42.4854
+        },
+        "exposed_old_ratio_mean_all": 0.4239,
+        "exposed_old_ratio_mean_valid": 0.2084,
+        "occ_leak_ratio_mean_valid": 0.003,
+        "mask_vs_old_iou_mean_valid": 0.6252,
+        "max_stretch_mean_valid": 2.1707,
+        "max_stretch_max_all": 10.382,
+        "delta_e_core_mean_valid": 0.5983,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "unpaired_cross_24__follow_product__warm_ctx_render": {
+        "n_cases": 24,
+        "cache_mode": "warm_ctx_render",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 18,
+        "warp_rejected_count": 6,
+        "warp_rejected_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_23_viton_00010_to_viton_00011"
+        ],
+        "geometry_damped_count": 2,
+        "warp_fallback_count": 12,
+        "wall_ms_mean": 293.1613,
+        "wall_ms_median": 247.3,
+        "wall_ms_p95": 461.4815,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 0.0,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 16.2808,
+          "t_geo_safety_ms": 13.5375,
+          "t_occlusion_ms": 29.0008,
+          "t_warping_ms": 16.4883,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 16.7908,
+          "t_restore_ms": 94.7758,
+          "t_blending_ms": 40.0867
+        },
+        "exposed_old_ratio_mean_all": 0.4239,
+        "exposed_old_ratio_mean_valid": 0.2084,
+        "occ_leak_ratio_mean_valid": 0.003,
+        "mask_vs_old_iou_mean_valid": 0.6252,
+        "max_stretch_mean_valid": 2.1707,
+        "max_stretch_max_all": 10.382,
+        "delta_e_core_mean_valid": 0.5983,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "unpaired_cross_24__match_old_garment__cold": {
+        "n_cases": 24,
+        "cache_mode": "cold",
+        "fit_preset": "match_old_garment",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 0,
+          "cached_stages_zero_count_max": 0,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": true,
+          "warm_all_5_stages_skipped_0ms": false
+        },
+        "warp_valid_count": 17,
+        "warp_rejected_count": 7,
+        "warp_rejected_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_21_viton_00008_to_viton_00009",
+          "cross_23_viton_00010_to_viton_00011"
+        ],
+        "geometry_damped_count": 11,
+        "warp_fallback_count": 15,
+        "wall_ms_mean": 1473.1546,
+        "wall_ms_median": 1435.275,
+        "wall_ms_p95": 1749.1795,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 9.6067,
+          "t_segmentation_ms": 19.7317,
+          "t_guided_filter_ms": 59.8,
+          "t_morphology_ms": 8.3371,
+          "t_pose_ms": 39.4979,
+          "t_parsing_ms": 942.4871,
+          "t_landmark_ms": 33.3562,
+          "t_geo_safety_ms": 29.0883,
+          "t_occlusion_ms": 30.0996,
+          "t_warping_ms": 14.565,
+          "t_coverage_refine_ms": 7.6204,
+          "t_color_corr_ms": 16.3217,
+          "t_restore_ms": 102.4417,
+          "t_blending_ms": 40.85
+        },
+        "exposed_old_ratio_mean_all": 0.4173,
+        "exposed_old_ratio_mean_valid": 0.151,
+        "occ_leak_ratio_mean_valid": 0.0029,
+        "mask_vs_old_iou_mean_valid": 0.8303,
+        "max_stretch_mean_valid": 2.4854,
+        "max_stretch_max_all": 13.888,
+        "delta_e_core_mean_valid": 0.6365,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "unpaired_cross_24__match_old_garment__warm_run": {
+        "n_cases": 24,
+        "cache_mode": "warm_run",
+        "fit_preset": "match_old_garment",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 17,
+        "warp_rejected_count": 7,
+        "warp_rejected_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_21_viton_00008_to_viton_00009",
+          "cross_23_viton_00010_to_viton_00011"
+        ],
+        "geometry_damped_count": 11,
+        "warp_fallback_count": 15,
+        "wall_ms_mean": 372.6988,
+        "wall_ms_median": 304.735,
+        "wall_ms_p95": 570.432,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 8.3921,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 38.1388,
+          "t_geo_safety_ms": 27.8417,
+          "t_occlusion_ms": 29.5446,
+          "t_warping_ms": 14.3517,
+          "t_coverage_refine_ms": 6.6446,
+          "t_color_corr_ms": 16.815,
+          "t_restore_ms": 99.9779,
+          "t_blending_ms": 42.5304
+        },
+        "exposed_old_ratio_mean_all": 0.4173,
+        "exposed_old_ratio_mean_valid": 0.151,
+        "occ_leak_ratio_mean_valid": 0.0029,
+        "mask_vs_old_iou_mean_valid": 0.8303,
+        "max_stretch_mean_valid": 2.4854,
+        "max_stretch_max_all": 13.888,
+        "delta_e_core_mean_valid": 0.6365,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "unpaired_cross_24__match_old_garment__warm_ctx_render": {
+        "n_cases": 24,
+        "cache_mode": "warm_ctx_render",
+        "fit_preset": "match_old_garment",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 17,
+        "warp_rejected_count": 7,
+        "warp_rejected_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_21_viton_00008_to_viton_00009",
+          "cross_23_viton_00010_to_viton_00011"
+        ],
+        "geometry_damped_count": 11,
+        "warp_fallback_count": 15,
+        "wall_ms_mean": 338.5125,
+        "wall_ms_median": 275.22,
+        "wall_ms_p95": 524.194,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 0.0,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 34.0246,
+          "t_geo_safety_ms": 26.2588,
+          "t_occlusion_ms": 29.3983,
+          "t_warping_ms": 12.7346,
+          "t_coverage_refine_ms": 5.6879,
+          "t_color_corr_ms": 16.6767,
+          "t_restore_ms": 100.9283,
+          "t_blending_ms": 40.93
+        },
+        "exposed_old_ratio_mean_all": 0.4173,
+        "exposed_old_ratio_mean_valid": 0.151,
+        "occ_leak_ratio_mean_valid": 0.0029,
+        "mask_vs_old_iou_mean_valid": 0.8303,
+        "max_stretch_mean_valid": 2.4854,
+        "max_stretch_max_all": 13.888,
+        "delta_e_core_mean_valid": 0.6365,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "fullbody_multicat_5__follow_product__cold": {
+        "n_cases": 5,
+        "cache_mode": "cold",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 0,
+          "cached_stages_zero_count_max": 0,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": true,
+          "warm_all_5_stages_skipped_0ms": false
+        },
+        "warp_valid_count": 5,
+        "warp_rejected_count": 0,
+        "warp_rejected_ids": [],
+        "geometry_damped_count": 3,
+        "warp_fallback_count": 0,
+        "wall_ms_mean": 1600.798,
+        "wall_ms_median": 1612.4,
+        "wall_ms_p95": 1664.528,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 52.87,
+          "t_segmentation_ms": 20.894,
+          "t_guided_filter_ms": 95.138,
+          "t_morphology_ms": 18.64,
+          "t_pose_ms": 39.692,
+          "t_parsing_ms": 973.342,
+          "t_landmark_ms": 11.062,
+          "t_geo_safety_ms": 25.862,
+          "t_occlusion_ms": 45.288,
+          "t_warping_ms": 30.808,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 31.39,
+          "t_restore_ms": 78.894,
+          "t_blending_ms": 67.488
+        },
+        "exposed_old_ratio_mean_all": 0.2296,
+        "exposed_old_ratio_mean_valid": 0.2296,
+        "occ_leak_ratio_mean_valid": 0.0101,
+        "mask_vs_old_iou_mean_valid": 0.5769,
+        "max_stretch_mean_valid": 1.91,
+        "max_stretch_max_all": 2.216,
+        "delta_e_core_mean_valid": 0.564,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "fullbody_multicat_5__follow_product__warm_run": {
+        "n_cases": 5,
+        "cache_mode": "warm_run",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 5,
+        "warp_rejected_count": 0,
+        "warp_rejected_ids": [],
+        "geometry_damped_count": 3,
+        "warp_fallback_count": 0,
+        "wall_ms_mean": 415.368,
+        "wall_ms_median": 431.05,
+        "wall_ms_p95": 466.292,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 54.698,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 10.86,
+          "t_geo_safety_ms": 21.822,
+          "t_occlusion_ms": 40.45,
+          "t_warping_ms": 37.378,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 36.172,
+          "t_restore_ms": 65.416,
+          "t_blending_ms": 76.342
+        },
+        "exposed_old_ratio_mean_all": 0.2296,
+        "exposed_old_ratio_mean_valid": 0.2296,
+        "occ_leak_ratio_mean_valid": 0.0101,
+        "mask_vs_old_iou_mean_valid": 0.5769,
+        "max_stretch_mean_valid": 1.91,
+        "max_stretch_max_all": 2.216,
+        "delta_e_core_mean_valid": 0.564,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      },
+      "fullbody_multicat_5__follow_product__warm_ctx_render": {
+        "n_cases": 5,
+        "cache_mode": "warm_ctx_render",
+        "fit_preset": "follow_product",
+        "cache_verification": {
+          "cached_stages_zero_count_min": 5,
+          "cached_stages_zero_count_max": 5,
+          "human_parser_from_cache_hits": 0,
+          "cold_all_5_stages_executed": false,
+          "warm_all_5_stages_skipped_0ms": true
+        },
+        "warp_valid_count": 5,
+        "warp_rejected_count": 0,
+        "warp_rejected_ids": [],
+        "geometry_damped_count": 3,
+        "warp_fallback_count": 0,
+        "wall_ms_mean": 343.358,
+        "wall_ms_median": 339.95,
+        "wall_ms_p95": 401.428,
+        "stage_mean_ms": {
+          "t_preprocessing_ms": 0.0,
+          "t_segmentation_ms": 0.0,
+          "t_guided_filter_ms": 0.0,
+          "t_morphology_ms": 0.0,
+          "t_pose_ms": 0.0,
+          "t_parsing_ms": 0.0,
+          "t_landmark_ms": 10.534,
+          "t_geo_safety_ms": 21.39,
+          "t_occlusion_ms": 41.264,
+          "t_warping_ms": 30.532,
+          "t_coverage_refine_ms": 0.0,
+          "t_color_corr_ms": 32.722,
+          "t_restore_ms": 71.468,
+          "t_blending_ms": 71.182
+        },
+        "exposed_old_ratio_mean_all": 0.2296,
+        "exposed_old_ratio_mean_valid": 0.2296,
+        "occ_leak_ratio_mean_valid": 0.0101,
+        "mask_vs_old_iou_mean_valid": 0.5769,
+        "max_stretch_mean_valid": 1.91,
+        "max_stretch_max_all": 2.216,
+        "delta_e_core_mean_valid": 0.564,
+        "outside_roi_max_diff_overall": 0,
+        "peak_wset_mib_during_group": 1714.62
+      }
+    }
+  },
+  "defect_summary_grouped": {
+    "taxonomy_definitions": {
+      "Axis_A_Warp_Validity": "Binary geometric validity of the warp mesh (G0_WARP_REJECTED: warp_valid=False -> original person image retained, 0% try-on).",
+      "Axis_B_Visual_Quality_Among_Valid": "Evaluated strictly on warp_valid=True outputs so valid warp is NEVER conflated with good visual quality:",
+      "G1_SOLVER_DEGRADATION": "warp_valid=True but required landmark damping, TPS fallback to coarser mesh, or extreme local stretch (>=2.5x) / compression (<=0.35x).",
+      "G2_PLACEMENT_SILHOUETTE_MISMATCH": "warp_valid=True with spatial misalignment (mask_vs_old_iou < 0.70) or lower-body/dress fit mismatch (width ratio < 0.75 or exposed_old >= 20%).",
+      "G3_RESTORE_SMEAR_OR_SKIN_TUBE": "warp_valid=True with wide exposed old-garment restoration (exposed_old_ratio >= 15%, Telea r_max >= 12 px, or synthetic arm-skin capsule >= 2000 px).",
+      "G4_COLLAR_OR_OCCLUSION_ARTIFACT": "warp_valid=True with front-neckline cutout notch (neckline_removed_px > 0) or occlusion leakage >= 200 px (note: missed dark inner back-collars with 0 px removed are also observed visually on 00017_00, 00006_00, 00008_00, 00071_00, viton_00002, viton_00009).",
+      "G5_LOW_FIDELITY_OR_COLOR_DRIFT": "warp_valid=True with low paired-GT ROI fidelity (ROI_SSIM < 0.55 or ROI_PSNR < 14 dB) or opaque-core color drift (Delta-E >= 1.5)."
+    },
+    "all_53_default_follow_product": {
+      "group_label": "all_53_cases_follow_product",
+      "n_cases": 53,
+      "axis_a_warp_validity": {
+        "warp_valid_count": 41,
+        "warp_valid_rate": 0.7736,
+        "warp_rejected_count": 12,
+        "warp_rejected_rate": 0.2264,
+        "warp_rejected_case_ids": [
+          "paired_05_00034_00",
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_24_viton_00011",
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_23_viton_00010_to_viton_00011"
+        ]
+      },
+      "axis_b_visual_quality_among_valid_warps": {
+        "n_valid_evaluated": 41,
+        "valid_with_any_visual_defect_count": 41,
+        "valid_with_multi_visual_defects_count": 39,
+        "valid_with_single_visual_defect_count": 2,
+        "valid_no_flagged_defect_count": 0,
+        "valid_no_flagged_defect_ids": [],
+        "by_defect_group": {
+          "G1_SOLVER_DEGRADATION": {
+            "count": 21,
+            "case_ids": [
+              "paired_03_00013_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_18_viton_00005",
+              "paired_19_viton_00006",
+              "paired_20_viton_00007",
+              "paired_22_viton_00009",
+              "cross_02_00008_00_to_00013_00",
+              "cross_03_00013_00_to_00017_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_10_00067_00_to_00069_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_17_viton_00004_to_viton_00005",
+              "cross_18_viton_00005_to_viton_00006",
+              "cross_19_viton_00006_to_viton_00007",
+              "cross_22_viton_00009_to_viton_00010",
+              "fullbody_01_dam_long_dress",
+              "fullbody_02_dam_dress",
+              "fullbody_03_quan_pants",
+              "fullbody_04_vay_skirt"
+            ]
+          },
+          "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+            "count": 28,
+            "case_ids": [
+              "paired_04_00017_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_15_viton_00002",
+              "paired_18_viton_00005",
+              "paired_20_viton_00007",
+              "paired_23_viton_00010",
+              "cross_01_00006_00_to_00008_00",
+              "cross_03_00013_00_to_00017_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_06_00035_00_to_00055_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_12_00071_00_to_00006_00",
+              "cross_14_viton_00001_to_viton_00002",
+              "cross_17_viton_00004_to_viton_00005",
+              "cross_18_viton_00005_to_viton_00006",
+              "cross_20_viton_00007_to_viton_00008",
+              "cross_22_viton_00009_to_viton_00010",
+              "cross_24_viton_00011_to_viton_00000",
+              "fullbody_01_dam_long_dress",
+              "fullbody_02_dam_dress",
+              "fullbody_03_quan_pants",
+              "fullbody_04_vay_skirt",
+              "fullbody_05_00017_short_sleeve"
+            ]
+          },
+          "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+            "count": 32,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_04_00017_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_13_viton_00000",
+              "paired_15_viton_00002",
+              "paired_19_viton_00006",
+              "paired_20_viton_00007",
+              "paired_21_viton_00008",
+              "paired_22_viton_00009",
+              "paired_23_viton_00010",
+              "cross_01_00006_00_to_00008_00",
+              "cross_02_00008_00_to_00013_00",
+              "cross_03_00013_00_to_00017_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_06_00035_00_to_00055_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_10_00067_00_to_00069_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_12_00071_00_to_00006_00",
+              "cross_14_viton_00001_to_viton_00002",
+              "cross_19_viton_00006_to_viton_00007",
+              "cross_20_viton_00007_to_viton_00008",
+              "cross_21_viton_00008_to_viton_00009",
+              "cross_22_viton_00009_to_viton_00010",
+              "fullbody_03_quan_pants",
+              "fullbody_04_vay_skirt"
+            ]
+          },
+          "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+            "count": 14,
+            "case_ids": [
+              "paired_02_00008_00",
+              "paired_03_00013_00",
+              "paired_04_00017_00",
+              "paired_09_00064_00",
+              "paired_11_00069_00",
+              "paired_20_viton_00007",
+              "cross_02_00008_00_to_00013_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_17_viton_00004_to_viton_00005",
+              "fullbody_01_dam_long_dress",
+              "fullbody_02_dam_dress",
+              "fullbody_05_00017_short_sleeve"
+            ]
+          },
+          "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+            "count": 17,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_04_00017_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_13_viton_00000",
+              "paired_15_viton_00002",
+              "paired_20_viton_00007",
+              "paired_21_viton_00008",
+              "paired_22_viton_00009",
+              "paired_23_viton_00010",
+              "cross_20_viton_00007_to_viton_00008",
+              "fullbody_03_quan_pants"
+            ]
+          }
+        }
+      }
+    },
+    "paired_gt_24_follow_product": {
+      "group_label": "paired_gt_24_follow_product",
+      "n_cases": 24,
+      "axis_a_warp_validity": {
+        "warp_valid_count": 18,
+        "warp_valid_rate": 0.75,
+        "warp_rejected_count": 6,
+        "warp_rejected_rate": 0.25,
+        "warp_rejected_case_ids": [
+          "paired_05_00034_00",
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_24_viton_00011"
+        ]
+      },
+      "axis_b_visual_quality_among_valid_warps": {
+        "n_valid_evaluated": 18,
+        "valid_with_any_visual_defect_count": 18,
+        "valid_with_multi_visual_defects_count": 18,
+        "valid_with_single_visual_defect_count": 0,
+        "valid_no_flagged_defect_count": 0,
+        "valid_no_flagged_defect_ids": [],
+        "by_defect_group": {
+          "G1_SOLVER_DEGRADATION": {
+            "count": 8,
+            "case_ids": [
+              "paired_03_00013_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_18_viton_00005",
+              "paired_19_viton_00006",
+              "paired_20_viton_00007",
+              "paired_22_viton_00009"
+            ]
+          },
+          "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+            "count": 9,
+            "case_ids": [
+              "paired_04_00017_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_15_viton_00002",
+              "paired_18_viton_00005",
+              "paired_20_viton_00007",
+              "paired_23_viton_00010"
+            ]
+          },
+          "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+            "count": 15,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_04_00017_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_13_viton_00000",
+              "paired_15_viton_00002",
+              "paired_19_viton_00006",
+              "paired_20_viton_00007",
+              "paired_21_viton_00008",
+              "paired_22_viton_00009",
+              "paired_23_viton_00010"
+            ]
+          },
+          "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+            "count": 6,
+            "case_ids": [
+              "paired_02_00008_00",
+              "paired_03_00013_00",
+              "paired_04_00017_00",
+              "paired_09_00064_00",
+              "paired_11_00069_00",
+              "paired_20_viton_00007"
+            ]
+          },
+          "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+            "count": 15,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_04_00017_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_13_viton_00000",
+              "paired_15_viton_00002",
+              "paired_20_viton_00007",
+              "paired_21_viton_00008",
+              "paired_22_viton_00009",
+              "paired_23_viton_00010"
+            ]
+          }
+        }
+      }
+    },
+    "paired_gt_24_match_old_garment": {
+      "group_label": "paired_gt_24_match_old_garment",
+      "n_cases": 24,
+      "axis_a_warp_validity": {
+        "warp_valid_count": 18,
+        "warp_valid_rate": 0.75,
+        "warp_rejected_count": 6,
+        "warp_rejected_rate": 0.25,
+        "warp_rejected_case_ids": [
+          "paired_08_00057_00",
+          "paired_14_viton_00001",
+          "paired_16_viton_00003",
+          "paired_17_viton_00004",
+          "paired_21_viton_00008",
+          "paired_24_viton_00011"
+        ]
+      },
+      "axis_b_visual_quality_among_valid_warps": {
+        "n_valid_evaluated": 18,
+        "valid_with_any_visual_defect_count": 17,
+        "valid_with_multi_visual_defects_count": 17,
+        "valid_with_single_visual_defect_count": 0,
+        "valid_no_flagged_defect_count": 1,
+        "valid_no_flagged_defect_ids": [
+          "paired_19_viton_00006"
+        ],
+        "by_defect_group": {
+          "G1_SOLVER_DEGRADATION": {
+            "count": 17,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_03_00013_00",
+              "paired_04_00017_00",
+              "paired_05_00034_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_13_viton_00000",
+              "paired_15_viton_00002",
+              "paired_18_viton_00005",
+              "paired_20_viton_00007",
+              "paired_22_viton_00009",
+              "paired_23_viton_00010"
+            ]
+          },
+          "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+            "count": 2,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_11_00069_00"
+            ]
+          },
+          "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+            "count": 12,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_04_00017_00",
+              "paired_05_00034_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_13_viton_00000",
+              "paired_18_viton_00005",
+              "paired_23_viton_00010"
+            ]
+          },
+          "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+            "count": 3,
+            "case_ids": [
+              "paired_03_00013_00",
+              "paired_04_00017_00",
+              "paired_09_00064_00"
+            ]
+          },
+          "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+            "count": 14,
+            "case_ids": [
+              "paired_01_00006_00",
+              "paired_02_00008_00",
+              "paired_04_00017_00",
+              "paired_06_00035_00",
+              "paired_07_00055_00",
+              "paired_09_00064_00",
+              "paired_10_00067_00",
+              "paired_11_00069_00",
+              "paired_12_00071_00",
+              "paired_13_viton_00000",
+              "paired_15_viton_00002",
+              "paired_20_viton_00007",
+              "paired_22_viton_00009",
+              "paired_23_viton_00010"
+            ]
+          }
+        }
+      }
+    },
+    "unpaired_cross_24_follow_product": {
+      "group_label": "unpaired_cross_24_follow_product",
+      "n_cases": 24,
+      "axis_a_warp_validity": {
+        "warp_valid_count": 18,
+        "warp_valid_rate": 0.75,
+        "warp_rejected_count": 6,
+        "warp_rejected_rate": 0.25,
+        "warp_rejected_case_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_23_viton_00010_to_viton_00011"
+        ]
+      },
+      "axis_b_visual_quality_among_valid_warps": {
+        "n_valid_evaluated": 18,
+        "valid_with_any_visual_defect_count": 18,
+        "valid_with_multi_visual_defects_count": 16,
+        "valid_with_single_visual_defect_count": 2,
+        "valid_no_flagged_defect_count": 0,
+        "valid_no_flagged_defect_ids": [],
+        "by_defect_group": {
+          "G1_SOLVER_DEGRADATION": {
+            "count": 9,
+            "case_ids": [
+              "cross_02_00008_00_to_00013_00",
+              "cross_03_00013_00_to_00017_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_10_00067_00_to_00069_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_17_viton_00004_to_viton_00005",
+              "cross_18_viton_00005_to_viton_00006",
+              "cross_19_viton_00006_to_viton_00007",
+              "cross_22_viton_00009_to_viton_00010"
+            ]
+          },
+          "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+            "count": 14,
+            "case_ids": [
+              "cross_01_00006_00_to_00008_00",
+              "cross_03_00013_00_to_00017_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_06_00035_00_to_00055_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_12_00071_00_to_00006_00",
+              "cross_14_viton_00001_to_viton_00002",
+              "cross_17_viton_00004_to_viton_00005",
+              "cross_18_viton_00005_to_viton_00006",
+              "cross_20_viton_00007_to_viton_00008",
+              "cross_22_viton_00009_to_viton_00010",
+              "cross_24_viton_00011_to_viton_00000"
+            ]
+          },
+          "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+            "count": 15,
+            "case_ids": [
+              "cross_01_00006_00_to_00008_00",
+              "cross_02_00008_00_to_00013_00",
+              "cross_03_00013_00_to_00017_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_06_00035_00_to_00055_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_10_00067_00_to_00069_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_12_00071_00_to_00006_00",
+              "cross_14_viton_00001_to_viton_00002",
+              "cross_19_viton_00006_to_viton_00007",
+              "cross_20_viton_00007_to_viton_00008",
+              "cross_21_viton_00008_to_viton_00009",
+              "cross_22_viton_00009_to_viton_00010"
+            ]
+          },
+          "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+            "count": 5,
+            "case_ids": [
+              "cross_02_00008_00_to_00013_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_17_viton_00004_to_viton_00005"
+            ]
+          },
+          "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+            "count": 1,
+            "case_ids": [
+              "cross_20_viton_00007_to_viton_00008"
+            ]
+          }
+        }
+      }
+    },
+    "unpaired_cross_24_match_old_garment": {
+      "group_label": "unpaired_cross_24_match_old_garment",
+      "n_cases": 24,
+      "axis_a_warp_validity": {
+        "warp_valid_count": 17,
+        "warp_valid_rate": 0.7083,
+        "warp_rejected_count": 7,
+        "warp_rejected_rate": 0.2917,
+        "warp_rejected_case_ids": [
+          "cross_04_00017_00_to_00034_00",
+          "cross_07_00055_00_to_00057_00",
+          "cross_13_viton_00000_to_viton_00001",
+          "cross_15_viton_00002_to_viton_00003",
+          "cross_16_viton_00003_to_viton_00004",
+          "cross_21_viton_00008_to_viton_00009",
+          "cross_23_viton_00010_to_viton_00011"
+        ]
+      },
+      "axis_b_visual_quality_among_valid_warps": {
+        "n_valid_evaluated": 17,
+        "valid_with_any_visual_defect_count": 14,
+        "valid_with_multi_visual_defects_count": 9,
+        "valid_with_single_visual_defect_count": 5,
+        "valid_no_flagged_defect_count": 3,
+        "valid_no_flagged_defect_ids": [
+          "cross_03_00013_00_to_00017_00",
+          "cross_18_viton_00005_to_viton_00006",
+          "cross_19_viton_00006_to_viton_00007"
+        ],
+        "by_defect_group": {
+          "G1_SOLVER_DEGRADATION": {
+            "count": 14,
+            "case_ids": [
+              "cross_01_00006_00_to_00008_00",
+              "cross_02_00008_00_to_00013_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_06_00035_00_to_00055_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_10_00067_00_to_00069_00",
+              "cross_11_00069_00_to_00071_00",
+              "cross_12_00071_00_to_00006_00",
+              "cross_14_viton_00001_to_viton_00002",
+              "cross_17_viton_00004_to_viton_00005",
+              "cross_20_viton_00007_to_viton_00008",
+              "cross_22_viton_00009_to_viton_00010",
+              "cross_24_viton_00011_to_viton_00000"
+            ]
+          },
+          "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+            "count": 2,
+            "case_ids": [
+              "cross_01_00006_00_to_00008_00",
+              "cross_11_00069_00_to_00071_00"
+            ]
+          },
+          "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+            "count": 8,
+            "case_ids": [
+              "cross_01_00006_00_to_00008_00",
+              "cross_02_00008_00_to_00013_00",
+              "cross_05_00034_00_to_00035_00",
+              "cross_06_00035_00_to_00055_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00",
+              "cross_10_00067_00_to_00069_00",
+              "cross_11_00069_00_to_00071_00"
+            ]
+          },
+          "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+            "count": 3,
+            "case_ids": [
+              "cross_02_00008_00_to_00013_00",
+              "cross_08_00057_00_to_00064_00",
+              "cross_09_00064_00_to_00067_00"
+            ]
+          },
+          "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+            "count": 1,
+            "case_ids": [
+              "cross_20_viton_00007_to_viton_00008"
+            ]
+          }
+        }
+      }
+    },
+    "fullbody_multicat_5_follow_product": {
+      "group_label": "fullbody_multicat_5_follow_product",
+      "n_cases": 5,
+      "axis_a_warp_validity": {
+        "warp_valid_count": 5,
+        "warp_valid_rate": 1.0,
+        "warp_rejected_count": 0,
+        "warp_rejected_rate": 0.0,
+        "warp_rejected_case_ids": []
+      },
+      "axis_b_visual_quality_among_valid_warps": {
+        "n_valid_evaluated": 5,
+        "valid_with_any_visual_defect_count": 5,
+        "valid_with_multi_visual_defects_count": 5,
+        "valid_with_single_visual_defect_count": 0,
+        "valid_no_flagged_defect_count": 0,
+        "valid_no_flagged_defect_ids": [],
+        "by_defect_group": {
+          "G1_SOLVER_DEGRADATION": {
+            "count": 4,
+            "case_ids": [
+              "fullbody_01_dam_long_dress",
+              "fullbody_02_dam_dress",
+              "fullbody_03_quan_pants",
+              "fullbody_04_vay_skirt"
+            ]
+          },
+          "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+            "count": 5,
+            "case_ids": [
+              "fullbody_01_dam_long_dress",
+              "fullbody_02_dam_dress",
+              "fullbody_03_quan_pants",
+              "fullbody_04_vay_skirt",
+              "fullbody_05_00017_short_sleeve"
+            ]
+          },
+          "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+            "count": 2,
+            "case_ids": [
+              "fullbody_03_quan_pants",
+              "fullbody_04_vay_skirt"
+            ]
+          },
+          "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+            "count": 3,
+            "case_ids": [
+              "fullbody_01_dam_long_dress",
+              "fullbody_02_dam_dress",
+              "fullbody_05_00017_short_sleeve"
+            ]
+          },
+          "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+            "count": 1,
+            "case_ids": [
+              "fullbody_03_quan_pants"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

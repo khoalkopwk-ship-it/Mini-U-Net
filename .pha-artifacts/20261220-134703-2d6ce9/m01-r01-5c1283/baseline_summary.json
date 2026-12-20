@@ -1,0 +1,459 @@
+{
+  "module": "M01_baseline",
+  "elapsed_total_sec": 133.97,
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count_logical": 12,
+    "ram_total_gb": 15.86,
+    "ram_available_gb": 5.05,
+    "python_executable": "C:\\Users\\Pha\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\python.exe",
+    "python_version": "3.11.18",
+    "cv2_version": "4.11.0",
+    "numpy_version": "1.26.4",
+    "mediapipe_version": "0.10.21",
+    "onnxruntime_version": "1.32.0",
+    "onnxruntime_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "torch_version": "2.16.0+cpu",
+    "torch_cuda_available": false,
+    "skimage_available": false,
+    "gpu": {
+      "available": true,
+      "device_name": "NVIDIA GeForce RTX 3060",
+      "driver_version": "610.88",
+      "vram_total_mib": 12288.0,
+      "vram_used_mib": 1224.0,
+      "vram_free_mib": 10890.0,
+      "process_vram_mib": 0.0
+    }
+  },
+  "memory_profile": {
+    "process_rss_end_mb": 1488.88,
+    "process_peak_rss_mb": 1573.57,
+    "process_peak_vram_mib": 0.0,
+    "device_peak_vram_used_mib": 1224.0,
+    "device_total_vram_mib": 12288.0,
+    "gpu_note": "RTX 3060 12GB detected by nvidia-smi, but current .venv has CPU-only torch (+cpu) and CPU-only onnxruntime (no CUDAExecutionProvider), so baseline process VRAM is 0 MiB and all inference executes on CPU."
+  },
+  "sample_coverage": {
+    "persons_covered": 25,
+    "persons_total": 25,
+    "garments_covered": 27,
+    "garments_total": 27,
+    "total_sample_files_covered": 52,
+    "total_sample_files": 52,
+    "missing_persons": [],
+    "missing_garments": []
+  },
+  "segmentation_test90": {
+    "n_test_images": 90,
+    "domains": {
+      "studio": {
+        "raw": {
+          "iou": 0.94285,
+          "dice": 0.96946,
+          "precision": 0.95494,
+          "recall": 0.98629,
+          "boundary_iou": 0.72121
+        },
+        "full_gf_morph": {
+          "iou": 0.95306,
+          "dice": 0.97495,
+          "precision": 0.96596,
+          "recall": 0.98597,
+          "boundary_iou": 0.77855
+        },
+        "timing_ms": {
+          "seg_mean": 18.49,
+          "gf_mean": 20.18,
+          "morph_mean": 4.01,
+          "total_mean": 42.75,
+          "total_median": 41.88,
+          "total_p95": 48.9
+        },
+        "worst5_by_iou": [
+          {
+            "id": "viton_00081",
+            "iou": 0.6931,
+            "biou": 0.64371
+          },
+          {
+            "id": "viton_00284",
+            "iou": 0.72631,
+            "biou": 0.529
+          },
+          {
+            "id": "viton_00228",
+            "iou": 0.74364,
+            "biou": 0.30937
+          },
+          {
+            "id": "viton_00459",
+            "iou": 0.77457,
+            "biou": 0.33595
+          },
+          {
+            "id": "viton_00323",
+            "iou": 0.83022,
+            "biou": 0.41796
+          }
+        ]
+      },
+      "synthetic_near_color": {
+        "raw": {
+          "iou": 0.87114,
+          "dice": 0.9278,
+          "precision": 0.88482,
+          "recall": 0.98271,
+          "boundary_iou": 0.52946
+        },
+        "full_gf_morph": {
+          "iou": 0.89506,
+          "dice": 0.94088,
+          "precision": 0.90521,
+          "recall": 0.98784,
+          "boundary_iou": 0.6406
+        },
+        "timing_ms": {
+          "seg_mean": 18.94,
+          "gf_mean": 20.19,
+          "morph_mean": 4.27,
+          "total_mean": 43.52,
+          "total_median": 43.52,
+          "total_p95": 48.65
+        },
+        "worst5_by_iou": [
+          {
+            "id": "viton_00284",
+            "iou": 0.50645,
+            "biou": 0.09382
+          },
+          {
+            "id": "viton_00027",
+            "iou": 0.57311,
+            "biou": 0.14668
+          },
+          {
+            "id": "viton_00081",
+            "iou": 0.64037,
+            "biou": 0.60518
+          },
+          {
+            "id": "viton_00214",
+            "iou": 0.67158,
+            "biou": 0.16433
+          },
+          {
+            "id": "viton_00590",
+            "iou": 0.67235,
+            "biou": 0.27146
+          }
+        ]
+      },
+      "synthetic_cluttered": {
+        "raw": {
+          "iou": 0.77908,
+          "dice": 0.86914,
+          "precision": 0.79935,
+          "recall": 0.95749,
+          "boundary_iou": 0.44959
+        },
+        "full_gf_morph": {
+          "iou": 0.81924,
+          "dice": 0.89285,
+          "precision": 0.83963,
+          "recall": 0.96011,
+          "boundary_iou": 0.58301
+        },
+        "timing_ms": {
+          "seg_mean": 18.09,
+          "gf_mean": 19.19,
+          "morph_mean": 3.94,
+          "total_mean": 41.38,
+          "total_median": 41.16,
+          "total_p95": 46.93
+        },
+        "worst5_by_iou": [
+          {
+            "id": "viton_00432",
+            "iou": 0.34844,
+            "biou": 0.1927
+          },
+          {
+            "id": "viton_00271",
+            "iou": 0.45977,
+            "biou": 0.17959
+          },
+          {
+            "id": "viton_00081",
+            "iou": 0.48079,
+            "biou": 0.33674
+          },
+          {
+            "id": "viton_00030",
+            "iou": 0.49509,
+            "biou": 0.20179
+          },
+          {
+            "id": "viton_00228",
+            "iou": 0.49758,
+            "biou": 0.16492
+          }
+        ]
+      }
+    },
+    "macro3_full_iou": 0.88912,
+    "macro3_full_dice": 0.93623,
+    "macro3_full_boundary_iou": 0.66739,
+    "macro3_full_precision": 0.9036,
+    "macro3_full_recall": 0.97797
+  },
+  "tryon_paired_gt_24_follow_product": {
+    "n_cases": 24,
+    "warp_valid_count": 18,
+    "warp_rejected_count": 6,
+    "warp_rejected_ids": [
+      "paired_05_00034_00",
+      "paired_08_00057_00",
+      "paired_14_viton_00001",
+      "paired_16_viton_00003",
+      "paired_17_viton_00004",
+      "paired_24_viton_00011"
+    ],
+    "geometry_damped_count": 4,
+    "warp_fallback_count": 9,
+    "wall_ms_mean": 1440.1475,
+    "wall_ms_median": 1363.895,
+    "wall_ms_p95": 1755.813,
+    "stage_mean_ms": {
+      "t_preprocessing_ms": 8.6617,
+      "t_segmentation_ms": 19.5021,
+      "t_guided_filter_ms": 56.3163,
+      "t_morphology_ms": 8.1133,
+      "t_pose_ms": 39.3638,
+      "t_parsing_ms": 971.2004,
+      "t_landmark_ms": 15.7917,
+      "t_geo_safety_ms": 16.8167,
+      "t_occlusion_ms": 27.2421,
+      "t_warping_ms": 17.4608,
+      "t_coverage_refine_ms": 0.0,
+      "t_color_corr_ms": 17.2117,
+      "t_restore_ms": 95.1775,
+      "t_blending_ms": 40.5958
+    },
+    "exposed_old_ratio_mean_all": 0.4194,
+    "exposed_old_ratio_mean_valid": 0.2051,
+    "occ_leak_ratio_mean_valid": 0.0019,
+    "mask_vs_old_iou_mean_valid": 0.6752,
+    "max_stretch_mean_valid": 2.1693,
+    "max_stretch_max_all": 12.135,
+    "delta_e_core_mean_valid": 0.6028,
+    "outside_roi_max_diff_overall": 0,
+    "peak_rss_mb": 1567.07,
+    "gt_metrics_valid_only": {
+      "n_valid": 18,
+      "full_psnr_db_mean": 18.1657,
+      "full_ssim_mean": 0.8558,
+      "full_l1_mean": 11.5154,
+      "roi_psnr_db_mean": 12.6338,
+      "roi_ssim_mean": 0.4965,
+      "roi_l1_mean": 39.5258
+    },
+    "gt_metrics_all_incl_rejected": {
+      "full_psnr_db_mean": 38.6243,
+      "full_ssim_mean": 0.8918,
+      "roi_psnr_db_mean": 34.4754,
+      "roi_ssim_mean": 0.6224
+    }
+  },
+  "tryon_paired_gt_24_match_old_garment": {
+    "n_cases": 24,
+    "warp_valid_count": 18,
+    "warp_rejected_count": 6,
+    "warp_rejected_ids": [
+      "paired_08_00057_00",
+      "paired_14_viton_00001",
+      "paired_16_viton_00003",
+      "paired_17_viton_00004",
+      "paired_21_viton_00008",
+      "paired_24_viton_00011"
+    ],
+    "geometry_damped_count": 12,
+    "warp_fallback_count": 12,
+    "wall_ms_mean": 361.1333,
+    "wall_ms_median": 305.295,
+    "wall_ms_p95": 552.9985,
+    "stage_mean_ms": {
+      "t_preprocessing_ms": 8.0917,
+      "t_segmentation_ms": 0.0,
+      "t_guided_filter_ms": 0.0,
+      "t_morphology_ms": 0.0,
+      "t_pose_ms": 0.0,
+      "t_parsing_ms": 0.0,
+      "t_landmark_ms": 32.4946,
+      "t_geo_safety_ms": 26.4363,
+      "t_occlusion_ms": 27.0192,
+      "t_warping_ms": 16.6713,
+      "t_coverage_refine_ms": 6.5833,
+      "t_color_corr_ms": 18.2317,
+      "t_restore_ms": 104.2946,
+      "t_blending_ms": 40.8592
+    },
+    "exposed_old_ratio_mean_all": 0.3829,
+    "exposed_old_ratio_mean_valid": 0.1575,
+    "occ_leak_ratio_mean_valid": 0.0016,
+    "mask_vs_old_iou_mean_valid": 0.8523,
+    "max_stretch_mean_valid": 2.2237,
+    "max_stretch_max_all": 7.683,
+    "delta_e_core_mean_valid": 0.3711,
+    "outside_roi_max_diff_overall": 0,
+    "peak_rss_mb": 1567.07,
+    "gt_metrics_valid_only": {
+      "n_valid": 18,
+      "full_psnr_db_mean": 20.323,
+      "full_ssim_mean": 0.8905,
+      "full_l1_mean": 8.7766,
+      "roi_psnr_db_mean": 14.0851,
+      "roi_ssim_mean": 0.5606,
+      "roi_l1_mean": 34.4339
+    },
+    "gt_metrics_all_incl_rejected": {
+      "full_psnr_db_mean": 40.2423,
+      "full_ssim_mean": 0.9179,
+      "roi_psnr_db_mean": 35.5638,
+      "roi_ssim_mean": 0.6705
+    }
+  },
+  "tryon_cross_24_follow_product": {
+    "n_cases": 24,
+    "warp_valid_count": 18,
+    "warp_rejected_count": 6,
+    "warp_rejected_ids": [
+      "cross_04_00017_00_to_00034_00",
+      "cross_07_00055_00_to_00057_00",
+      "cross_13_viton_00000_to_viton_00001",
+      "cross_15_viton_00002_to_viton_00003",
+      "cross_16_viton_00003_to_viton_00004",
+      "cross_23_viton_00010_to_viton_00011"
+    ],
+    "geometry_damped_count": 2,
+    "warp_fallback_count": 12,
+    "wall_ms_mean": 1401.2333,
+    "wall_ms_median": 1373.015,
+    "wall_ms_p95": 1639.501,
+    "stage_mean_ms": {
+      "t_preprocessing_ms": 8.2467,
+      "t_segmentation_ms": 18.1817,
+      "t_guided_filter_ms": 54.7763,
+      "t_morphology_ms": 7.82,
+      "t_pose_ms": 38.5988,
+      "t_parsing_ms": 938.4721,
+      "t_landmark_ms": 15.5637,
+      "t_geo_safety_ms": 13.4467,
+      "t_occlusion_ms": 27.7863,
+      "t_warping_ms": 16.0092,
+      "t_coverage_refine_ms": 0.0,
+      "t_color_corr_ms": 16.7233,
+      "t_restore_ms": 95.2817,
+      "t_blending_ms": 41.12
+    },
+    "exposed_old_ratio_mean_all": 0.4239,
+    "exposed_old_ratio_mean_valid": 0.2084,
+    "occ_leak_ratio_mean_valid": 0.003,
+    "mask_vs_old_iou_mean_valid": 0.6252,
+    "max_stretch_mean_valid": 2.1707,
+    "max_stretch_max_all": 10.382,
+    "delta_e_core_mean_valid": 0.5983,
+    "outside_roi_max_diff_overall": 0,
+    "peak_rss_mb": 1567.07
+  },
+  "tryon_cross_24_match_old_garment": {
+    "n_cases": 24,
+    "warp_valid_count": 17,
+    "warp_rejected_count": 7,
+    "warp_rejected_ids": [
+      "cross_04_00017_00_to_00034_00",
+      "cross_07_00055_00_to_00057_00",
+      "cross_13_viton_00000_to_viton_00001",
+      "cross_15_viton_00002_to_viton_00003",
+      "cross_16_viton_00003_to_viton_00004",
+      "cross_21_viton_00008_to_viton_00009",
+      "cross_23_viton_00010_to_viton_00011"
+    ],
+    "geometry_damped_count": 11,
+    "warp_fallback_count": 15,
+    "wall_ms_mean": 347.185,
+    "wall_ms_median": 286.02,
+    "wall_ms_p95": 535.091,
+    "stage_mean_ms": {
+      "t_preprocessing_ms": 7.8021,
+      "t_segmentation_ms": 0.0,
+      "t_guided_filter_ms": 0.0,
+      "t_morphology_ms": 0.0,
+      "t_pose_ms": 0.0,
+      "t_parsing_ms": 0.0,
+      "t_landmark_ms": 32.0237,
+      "t_geo_safety_ms": 26.0483,
+      "t_occlusion_ms": 26.3929,
+      "t_warping_ms": 12.6188,
+      "t_coverage_refine_ms": 5.7908,
+      "t_color_corr_ms": 16.0383,
+      "t_restore_ms": 95.6479,
+      "t_blending_ms": 38.7833
+    },
+    "exposed_old_ratio_mean_all": 0.4173,
+    "exposed_old_ratio_mean_valid": 0.151,
+    "occ_leak_ratio_mean_valid": 0.0029,
+    "mask_vs_old_iou_mean_valid": 0.8303,
+    "max_stretch_mean_valid": 2.4854,
+    "max_stretch_max_all": 13.888,
+    "delta_e_core_mean_valid": 0.6365,
+    "outside_roi_max_diff_overall": 0,
+    "peak_rss_mb": 1567.07
+  },
+  "tryon_fullbody_multicat_5": {
+    "n_cases": 5,
+    "warp_valid_count": 5,
+    "warp_rejected_count": 0,
+    "warp_rejected_ids": [],
+    "geometry_damped_count": 3,
+    "warp_fallback_count": 0,
+    "wall_ms_mean": 1676.124,
+    "wall_ms_median": 1687.98,
+    "wall_ms_p95": 1740.29,
+    "stage_mean_ms": {
+      "t_preprocessing_ms": 53.188,
+      "t_segmentation_ms": 21.802,
+      "t_guided_filter_ms": 94.764,
+      "t_morphology_ms": 11.47,
+      "t_pose_ms": 39.928,
+      "t_parsing_ms": 1042.59,
+      "t_landmark_ms": 12.262,
+      "t_geo_safety_ms": 25.84,
+      "t_occlusion_ms": 45.836,
+      "t_warping_ms": 31.478,
+      "t_coverage_refine_ms": 0.0,
+      "t_color_corr_ms": 35.956,
+      "t_restore_ms": 74.568,
+      "t_blending_ms": 72.236
+    },
+    "exposed_old_ratio_mean_all": 0.2296,
+    "exposed_old_ratio_mean_valid": 0.2296,
+    "occ_leak_ratio_mean_valid": 0.0101,
+    "mask_vs_old_iou_mean_valid": 0.5769,
+    "max_stretch_mean_valid": 1.91,
+    "max_stretch_max_all": 2.216,
+    "delta_e_core_mean_valid": 0.564,
+    "outside_roi_max_diff_overall": 0,
+    "peak_rss_mb": 1573.57
+  },
+  "exported_visual_counts": {
+    "paired_gt": 24,
+    "unpaired_cross": 24,
+    "fullbody_multicat": 5,
+    "contact_sheets": 3
+  }
+}

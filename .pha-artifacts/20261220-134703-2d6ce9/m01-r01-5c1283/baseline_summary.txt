@@ -1,0 +1,20 @@
+=== M01 BASELINE SUMMARY ===
+Total elapsed: 133.97 s
+Python: 3.11.18 | ORT: 1.32.0 ['AzureExecutionProvider', 'CPUExecutionProvider']
+Torch: 2.16.0+cpu (CUDA=False) | skimage=False
+RAM total: 15.86 GB | Peak Process RSS: 1573.57 MB
+GPU: NVIDIA GeForce RTX 3060 (12288.0 MiB) | Process Peak VRAM: 0.0 MiB
+Sample files covered: 52/52 (persons 25/25, garments 27/27)
+
+--- Segmentation Test (N=90 x 3 domains, Mini U-Net ONNX + GuidedFilter + Morph) ---
+  studio                 IoU=0.9531 Dice=0.9749 BIoU=0.7785 Prec=0.9660 Rec=0.9860 | mean=42.8ms p95=48.9ms
+  synthetic_near_color   IoU=0.8951 Dice=0.9409 BIoU=0.6406 Prec=0.9052 Rec=0.9878 | mean=43.5ms p95=48.6ms
+  synthetic_cluttered    IoU=0.8192 Dice=0.8929 BIoU=0.5830 Prec=0.8396 Rec=0.9601 | mean=41.4ms p95=46.9ms
+  MACRO-3 AVG            IoU=0.8891 Dice=0.9362 BIoU=0.6674
+
+--- End-to-End Try-On Suites (Cold uncached timing) ---
+  tryon_paired_gt_24_follow_product      n=24 valid=18 rej=6 damped=4 fb=9 | mean=1440.1475ms p95=1755.813ms | IoU_old=0.6752 expOld=0.2051 occLeak=0.0019 | ValidGT: full_PSNR=18.1657 full_SSIM=0.8558 ROI_PSNR=12.6338 ROI_SSIM=0.4965 ROI_L1=39.5258
+  tryon_paired_gt_24_match_old_garment   n=24 valid=18 rej=6 damped=12 fb=12 | mean=361.1333ms p95=552.9985ms | IoU_old=0.8523 expOld=0.1575 occLeak=0.0016 | ValidGT: full_PSNR=20.323 full_SSIM=0.8905 ROI_PSNR=14.0851 ROI_SSIM=0.5606 ROI_L1=34.4339
+  tryon_cross_24_follow_product          n=24 valid=18 rej=6 damped=2 fb=12 | mean=1401.2333ms p95=1639.501ms | IoU_old=0.6252 expOld=0.2084 occLeak=0.003
+  tryon_cross_24_match_old_garment       n=24 valid=17 rej=7 damped=11 fb=15 | mean=347.185ms p95=535.091ms | IoU_old=0.8303 expOld=0.151 occLeak=0.0029
+  tryon_fullbody_multicat_5              n=5 valid=5 rej=0 damped=3 fb=0 | mean=1676.124ms p95=1740.29ms | IoU_old=0.5769 expOld=0.2296 occLeak=0.0101

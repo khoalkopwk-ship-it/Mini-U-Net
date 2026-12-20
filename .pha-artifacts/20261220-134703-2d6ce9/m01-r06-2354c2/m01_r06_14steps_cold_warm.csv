@@ -1,0 +1,17 @@
+step_no,phase,stage,csv_col,follow_cold_mean_ms,follow_cold_p95_ms,follow_cold_share_pct,follow_warm_run_mean_ms,follow_warm_run_p95_ms,follow_warm_run_share_pct,follow_warm_ctx_mean_ms,follow_warm_ctx_p95_ms,match_old_cold_mean_ms,match_old_cold_p95_ms,match_old_warm_run_mean_ms,match_old_warm_run_p95_ms,match_old_warm_ctx_mean_ms,match_old_warm_ctx_p95_ms,note
+1,prepare_context,preprocessing,t_preprocessing_ms,13.7,45.89,0.9,13.5,47.08,3.9,0.0,0.0,9.96,30.69,9.17,15.88,0.0,0.0,Load RGB/RGBA + resize <=768
+2,prepare_context,segmentation,t_segmentation_ms,20.29,34.74,1.4,0.0,0.0,0.0,0.0,0.0,19.11,23.15,0.0,0.0,0.0,0.0,Mini U-Net ONNX CPU (256x256); cluttered IoU=0.8192
+3,prepare_context,guided_filter,t_guided_filter_ms,61.15,107.42,4.2,0.0,0.0,0.0,0.0,0.0,59.09,109.1,0.0,0.0,0.0,0.0,Box guided filter (r=8); #3 cold step
+4,prepare_context,morphology,t_morphology_ms,9.54,28.51,0.6,0.0,0.0,0.0,0.0,0.0,8.14,13.15,0.0,0.0,0.0,0.0,"Open/close, largest CC, <=5% hole fill, fringe decontam"
+5,prepare_context,pose_detection,t_pose_ms,39.48,44.51,2.7,0.0,0.0,0.0,0.0,0.0,40.11,49.91,0.0,0.0,0.0,0.0,MediaPipe Pose CPU (33 lm); elbow/hip jitter -> G2/G3
+6,prepare_context,human_parsing,t_parsing_ms,954.52,1010.86,65.0,0.0,0.0,0.0,0.0,0.0,944.92,979.41,0.0,0.0,0.0,0.0,SegFormer-B4 ONNX CPU (576x384); #1 cold bottleneck (65.0%)
+7,render_from_context,landmark_matching,t_landmark_ms,17.63,27.68,1.2,16.87,36.99,4.9,15.45,28.23,34.16,46.3,36.57,61.08,34.89,55.53,Contour & pose matching; G2 placement/silhouette (28/41)
+8,render_from_context,geometry_safety,t_geo_safety_ms,17.68,60.64,1.2,17.03,48.15,5.0,15.73,44.91,29.43,52.57,28.77,51.48,27.39,51.57,Flip/self-xsect/stretch damping; 4x spike on rejected (42.4ms)
+9,render_from_context,occlusion,t_occlusion_ms,32.07,62.25,2.2,30.16,44.17,8.8,29.99,55.53,29.04,54.32,28.44,56.3,28.9,55.94,Face/hair/hands/arms mask; G4 leakage (14/41)
+10,render_from_context,warping,t_warping_ms,18.87,37.84,1.3,19.68,44.55,5.7,18.71,38.02,15.91,33.64,15.2,32.88,15.11,32.94,TPS->mesh->pw->persp->affine; G0 reject 22.6% follow / 27.1% match_old
+11,render_from_context,coverage_refine,t_coverage_refine_ms,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,7.07,14.38,6.41,12.39,6.03,12.1,0ms in follow_product; 7.07ms cold / 6.41ms warm_run in match_old
+12,render_from_context,color_correction,t_color_corr_ms,21.12,48.29,1.4,21.57,48.45,6.3,19.09,33.99,16.73,31.5,17.27,31.96,16.99,31.95,CIELAB hybrid (0.45); G5 drift/low ROI SSIM (17/41)
+13,render_from_context,old_garment_restore,t_restore_ms,97.84,196.36,6.7,94.84,185.48,27.7,93.67,191.23,106.02,186.55,104.91,185.63,104.77,188.35,Telea + pose arm-skin tubes; #1 warm bottleneck & G3 smear (32/41)
+14,render_from_context,blending,t_blending_ms,44.36,76.15,3.0,46.12,84.15,13.4,43.14,78.89,42.38,74.56,42.42,76.46,41.09,65.42,#2 warm step; outside-ROI diff=0; rejected copies person_rgb
+OH,uninstrumented_residual,wall_ms - sum(14 stages),(derived),121.29,207.87,8.3,83.2,152.1,24.3,63.16,123.32,115.28,197.49,84.53,140.94,66.99,125.45,"Incl. 6b refine_front_neckline (G4 notch), compute_restore_regions, debug vis, rejected warp trials (elapsed_ms=0)"
+TOTAL,end_to_end,wall_ms,wall_ms,1469.55,1717.92,100.0,342.97,517.14,100.0,298.94,471.09,1477.34,1734.93,373.69,565.22,342.16,523.99,End-to-end wall_ms/image (follow_product N=53; match_old_garment N=48)

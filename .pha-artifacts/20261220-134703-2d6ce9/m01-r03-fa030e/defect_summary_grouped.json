@@ -1,0 +1,635 @@
+{
+  "taxonomy_definitions": {
+    "Axis_A_Warp_Validity": "Binary geometric validity of the warp mesh (G0_WARP_REJECTED: warp_valid=False -> original person image retained, 0% try-on).",
+    "Axis_B_Visual_Quality_Among_Valid": "Evaluated strictly on warp_valid=True outputs so valid warp is NEVER conflated with good visual quality:",
+    "G1_SOLVER_DEGRADATION": "warp_valid=True but required landmark damping, TPS fallback to coarser mesh, or extreme local stretch (>=2.5x) / compression (<=0.35x).",
+    "G2_PLACEMENT_SILHOUETTE_MISMATCH": "warp_valid=True with spatial misalignment (mask_vs_old_iou < 0.70) or lower-body/dress fit mismatch (width ratio < 0.75 or exposed_old >= 20%).",
+    "G3_RESTORE_SMEAR_OR_SKIN_TUBE": "warp_valid=True with wide exposed old-garment restoration (exposed_old_ratio >= 15%, Telea r_max >= 12 px, or synthetic arm-skin capsule >= 2000 px).",
+    "G4_COLLAR_OR_OCCLUSION_ARTIFACT": "warp_valid=True with front-neckline cutout notch (neckline_removed_px > 0) or occlusion leakage >= 200 px (note: missed dark inner back-collars with 0 px removed are also observed visually on 00017_00, 00006_00, 00008_00, 00071_00, viton_00002, viton_00009).",
+    "G5_LOW_FIDELITY_OR_COLOR_DRIFT": "warp_valid=True with low paired-GT ROI fidelity (ROI_SSIM < 0.55 or ROI_PSNR < 14 dB) or opaque-core color drift (Delta-E >= 1.5)."
+  },
+  "all_53_default_follow_product": {
+    "group_label": "all_53_cases_follow_product",
+    "n_cases": 53,
+    "axis_a_warp_validity": {
+      "warp_valid_count": 41,
+      "warp_valid_rate": 0.7736,
+      "warp_rejected_count": 12,
+      "warp_rejected_rate": 0.2264,
+      "warp_rejected_case_ids": [
+        "paired_05_00034_00",
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_24_viton_00011",
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    },
+    "axis_b_visual_quality_among_valid_warps": {
+      "n_valid_evaluated": 41,
+      "valid_with_any_visual_defect_count": 41,
+      "valid_with_multi_visual_defects_count": 39,
+      "valid_with_single_visual_defect_count": 2,
+      "valid_no_flagged_defect_count": 0,
+      "valid_no_flagged_defect_ids": [],
+      "by_defect_group": {
+        "G1_SOLVER_DEGRADATION": {
+          "count": 21,
+          "case_ids": [
+            "paired_03_00013_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_18_viton_00005",
+            "paired_19_viton_00006",
+            "paired_20_viton_00007",
+            "paired_22_viton_00009",
+            "cross_02_00008_00_to_00013_00",
+            "cross_03_00013_00_to_00017_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_10_00067_00_to_00069_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_17_viton_00004_to_viton_00005",
+            "cross_18_viton_00005_to_viton_00006",
+            "cross_19_viton_00006_to_viton_00007",
+            "cross_22_viton_00009_to_viton_00010",
+            "fullbody_01_dam_long_dress",
+            "fullbody_02_dam_dress",
+            "fullbody_03_quan_pants",
+            "fullbody_04_vay_skirt"
+          ]
+        },
+        "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+          "count": 28,
+          "case_ids": [
+            "paired_04_00017_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_15_viton_00002",
+            "paired_18_viton_00005",
+            "paired_20_viton_00007",
+            "paired_23_viton_00010",
+            "cross_01_00006_00_to_00008_00",
+            "cross_03_00013_00_to_00017_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_06_00035_00_to_00055_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_12_00071_00_to_00006_00",
+            "cross_14_viton_00001_to_viton_00002",
+            "cross_17_viton_00004_to_viton_00005",
+            "cross_18_viton_00005_to_viton_00006",
+            "cross_20_viton_00007_to_viton_00008",
+            "cross_22_viton_00009_to_viton_00010",
+            "cross_24_viton_00011_to_viton_00000",
+            "fullbody_01_dam_long_dress",
+            "fullbody_02_dam_dress",
+            "fullbody_03_quan_pants",
+            "fullbody_04_vay_skirt",
+            "fullbody_05_00017_short_sleeve"
+          ]
+        },
+        "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+          "count": 32,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_04_00017_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_13_viton_00000",
+            "paired_15_viton_00002",
+            "paired_19_viton_00006",
+            "paired_20_viton_00007",
+            "paired_21_viton_00008",
+            "paired_22_viton_00009",
+            "paired_23_viton_00010",
+            "cross_01_00006_00_to_00008_00",
+            "cross_02_00008_00_to_00013_00",
+            "cross_03_00013_00_to_00017_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_06_00035_00_to_00055_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_10_00067_00_to_00069_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_12_00071_00_to_00006_00",
+            "cross_14_viton_00001_to_viton_00002",
+            "cross_19_viton_00006_to_viton_00007",
+            "cross_20_viton_00007_to_viton_00008",
+            "cross_21_viton_00008_to_viton_00009",
+            "cross_22_viton_00009_to_viton_00010",
+            "fullbody_03_quan_pants",
+            "fullbody_04_vay_skirt"
+          ]
+        },
+        "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+          "count": 14,
+          "case_ids": [
+            "paired_02_00008_00",
+            "paired_03_00013_00",
+            "paired_04_00017_00",
+            "paired_09_00064_00",
+            "paired_11_00069_00",
+            "paired_20_viton_00007",
+            "cross_02_00008_00_to_00013_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_17_viton_00004_to_viton_00005",
+            "fullbody_01_dam_long_dress",
+            "fullbody_02_dam_dress",
+            "fullbody_05_00017_short_sleeve"
+          ]
+        },
+        "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+          "count": 17,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_04_00017_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_13_viton_00000",
+            "paired_15_viton_00002",
+            "paired_20_viton_00007",
+            "paired_21_viton_00008",
+            "paired_22_viton_00009",
+            "paired_23_viton_00010",
+            "cross_20_viton_00007_to_viton_00008",
+            "fullbody_03_quan_pants"
+          ]
+        }
+      }
+    }
+  },
+  "paired_gt_24_follow_product": {
+    "group_label": "paired_gt_24_follow_product",
+    "n_cases": 24,
+    "axis_a_warp_validity": {
+      "warp_valid_count": 18,
+      "warp_valid_rate": 0.75,
+      "warp_rejected_count": 6,
+      "warp_rejected_rate": 0.25,
+      "warp_rejected_case_ids": [
+        "paired_05_00034_00",
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_24_viton_00011"
+      ]
+    },
+    "axis_b_visual_quality_among_valid_warps": {
+      "n_valid_evaluated": 18,
+      "valid_with_any_visual_defect_count": 18,
+      "valid_with_multi_visual_defects_count": 18,
+      "valid_with_single_visual_defect_count": 0,
+      "valid_no_flagged_defect_count": 0,
+      "valid_no_flagged_defect_ids": [],
+      "by_defect_group": {
+        "G1_SOLVER_DEGRADATION": {
+          "count": 8,
+          "case_ids": [
+            "paired_03_00013_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_18_viton_00005",
+            "paired_19_viton_00006",
+            "paired_20_viton_00007",
+            "paired_22_viton_00009"
+          ]
+        },
+        "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+          "count": 9,
+          "case_ids": [
+            "paired_04_00017_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_15_viton_00002",
+            "paired_18_viton_00005",
+            "paired_20_viton_00007",
+            "paired_23_viton_00010"
+          ]
+        },
+        "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+          "count": 15,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_04_00017_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_13_viton_00000",
+            "paired_15_viton_00002",
+            "paired_19_viton_00006",
+            "paired_20_viton_00007",
+            "paired_21_viton_00008",
+            "paired_22_viton_00009",
+            "paired_23_viton_00010"
+          ]
+        },
+        "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+          "count": 6,
+          "case_ids": [
+            "paired_02_00008_00",
+            "paired_03_00013_00",
+            "paired_04_00017_00",
+            "paired_09_00064_00",
+            "paired_11_00069_00",
+            "paired_20_viton_00007"
+          ]
+        },
+        "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+          "count": 15,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_04_00017_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_13_viton_00000",
+            "paired_15_viton_00002",
+            "paired_20_viton_00007",
+            "paired_21_viton_00008",
+            "paired_22_viton_00009",
+            "paired_23_viton_00010"
+          ]
+        }
+      }
+    }
+  },
+  "paired_gt_24_match_old_garment": {
+    "group_label": "paired_gt_24_match_old_garment",
+    "n_cases": 24,
+    "axis_a_warp_validity": {
+      "warp_valid_count": 18,
+      "warp_valid_rate": 0.75,
+      "warp_rejected_count": 6,
+      "warp_rejected_rate": 0.25,
+      "warp_rejected_case_ids": [
+        "paired_08_00057_00",
+        "paired_14_viton_00001",
+        "paired_16_viton_00003",
+        "paired_17_viton_00004",
+        "paired_21_viton_00008",
+        "paired_24_viton_00011"
+      ]
+    },
+    "axis_b_visual_quality_among_valid_warps": {
+      "n_valid_evaluated": 18,
+      "valid_with_any_visual_defect_count": 17,
+      "valid_with_multi_visual_defects_count": 17,
+      "valid_with_single_visual_defect_count": 0,
+      "valid_no_flagged_defect_count": 1,
+      "valid_no_flagged_defect_ids": [
+        "paired_19_viton_00006"
+      ],
+      "by_defect_group": {
+        "G1_SOLVER_DEGRADATION": {
+          "count": 17,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_03_00013_00",
+            "paired_04_00017_00",
+            "paired_05_00034_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_13_viton_00000",
+            "paired_15_viton_00002",
+            "paired_18_viton_00005",
+            "paired_20_viton_00007",
+            "paired_22_viton_00009",
+            "paired_23_viton_00010"
+          ]
+        },
+        "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+          "count": 2,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_11_00069_00"
+          ]
+        },
+        "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+          "count": 12,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_04_00017_00",
+            "paired_05_00034_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_13_viton_00000",
+            "paired_18_viton_00005",
+            "paired_23_viton_00010"
+          ]
+        },
+        "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+          "count": 3,
+          "case_ids": [
+            "paired_03_00013_00",
+            "paired_04_00017_00",
+            "paired_09_00064_00"
+          ]
+        },
+        "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+          "count": 14,
+          "case_ids": [
+            "paired_01_00006_00",
+            "paired_02_00008_00",
+            "paired_04_00017_00",
+            "paired_06_00035_00",
+            "paired_07_00055_00",
+            "paired_09_00064_00",
+            "paired_10_00067_00",
+            "paired_11_00069_00",
+            "paired_12_00071_00",
+            "paired_13_viton_00000",
+            "paired_15_viton_00002",
+            "paired_20_viton_00007",
+            "paired_22_viton_00009",
+            "paired_23_viton_00010"
+          ]
+        }
+      }
+    }
+  },
+  "unpaired_cross_24_follow_product": {
+    "group_label": "unpaired_cross_24_follow_product",
+    "n_cases": 24,
+    "axis_a_warp_validity": {
+      "warp_valid_count": 18,
+      "warp_valid_rate": 0.75,
+      "warp_rejected_count": 6,
+      "warp_rejected_rate": 0.25,
+      "warp_rejected_case_ids": [
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    },
+    "axis_b_visual_quality_among_valid_warps": {
+      "n_valid_evaluated": 18,
+      "valid_with_any_visual_defect_count": 18,
+      "valid_with_multi_visual_defects_count": 16,
+      "valid_with_single_visual_defect_count": 2,
+      "valid_no_flagged_defect_count": 0,
+      "valid_no_flagged_defect_ids": [],
+      "by_defect_group": {
+        "G1_SOLVER_DEGRADATION": {
+          "count": 9,
+          "case_ids": [
+            "cross_02_00008_00_to_00013_00",
+            "cross_03_00013_00_to_00017_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_10_00067_00_to_00069_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_17_viton_00004_to_viton_00005",
+            "cross_18_viton_00005_to_viton_00006",
+            "cross_19_viton_00006_to_viton_00007",
+            "cross_22_viton_00009_to_viton_00010"
+          ]
+        },
+        "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+          "count": 14,
+          "case_ids": [
+            "cross_01_00006_00_to_00008_00",
+            "cross_03_00013_00_to_00017_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_06_00035_00_to_00055_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_12_00071_00_to_00006_00",
+            "cross_14_viton_00001_to_viton_00002",
+            "cross_17_viton_00004_to_viton_00005",
+            "cross_18_viton_00005_to_viton_00006",
+            "cross_20_viton_00007_to_viton_00008",
+            "cross_22_viton_00009_to_viton_00010",
+            "cross_24_viton_00011_to_viton_00000"
+          ]
+        },
+        "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+          "count": 15,
+          "case_ids": [
+            "cross_01_00006_00_to_00008_00",
+            "cross_02_00008_00_to_00013_00",
+            "cross_03_00013_00_to_00017_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_06_00035_00_to_00055_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_10_00067_00_to_00069_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_12_00071_00_to_00006_00",
+            "cross_14_viton_00001_to_viton_00002",
+            "cross_19_viton_00006_to_viton_00007",
+            "cross_20_viton_00007_to_viton_00008",
+            "cross_21_viton_00008_to_viton_00009",
+            "cross_22_viton_00009_to_viton_00010"
+          ]
+        },
+        "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+          "count": 5,
+          "case_ids": [
+            "cross_02_00008_00_to_00013_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_17_viton_00004_to_viton_00005"
+          ]
+        },
+        "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+          "count": 1,
+          "case_ids": [
+            "cross_20_viton_00007_to_viton_00008"
+          ]
+        }
+      }
+    }
+  },
+  "unpaired_cross_24_match_old_garment": {
+    "group_label": "unpaired_cross_24_match_old_garment",
+    "n_cases": 24,
+    "axis_a_warp_validity": {
+      "warp_valid_count": 17,
+      "warp_valid_rate": 0.7083,
+      "warp_rejected_count": 7,
+      "warp_rejected_rate": 0.2917,
+      "warp_rejected_case_ids": [
+        "cross_04_00017_00_to_00034_00",
+        "cross_07_00055_00_to_00057_00",
+        "cross_13_viton_00000_to_viton_00001",
+        "cross_15_viton_00002_to_viton_00003",
+        "cross_16_viton_00003_to_viton_00004",
+        "cross_21_viton_00008_to_viton_00009",
+        "cross_23_viton_00010_to_viton_00011"
+      ]
+    },
+    "axis_b_visual_quality_among_valid_warps": {
+      "n_valid_evaluated": 17,
+      "valid_with_any_visual_defect_count": 14,
+      "valid_with_multi_visual_defects_count": 9,
+      "valid_with_single_visual_defect_count": 5,
+      "valid_no_flagged_defect_count": 3,
+      "valid_no_flagged_defect_ids": [
+        "cross_03_00013_00_to_00017_00",
+        "cross_18_viton_00005_to_viton_00006",
+        "cross_19_viton_00006_to_viton_00007"
+      ],
+      "by_defect_group": {
+        "G1_SOLVER_DEGRADATION": {
+          "count": 14,
+          "case_ids": [
+            "cross_01_00006_00_to_00008_00",
+            "cross_02_00008_00_to_00013_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_06_00035_00_to_00055_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_10_00067_00_to_00069_00",
+            "cross_11_00069_00_to_00071_00",
+            "cross_12_00071_00_to_00006_00",
+            "cross_14_viton_00001_to_viton_00002",
+            "cross_17_viton_00004_to_viton_00005",
+            "cross_20_viton_00007_to_viton_00008",
+            "cross_22_viton_00009_to_viton_00010",
+            "cross_24_viton_00011_to_viton_00000"
+          ]
+        },
+        "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+          "count": 2,
+          "case_ids": [
+            "cross_01_00006_00_to_00008_00",
+            "cross_11_00069_00_to_00071_00"
+          ]
+        },
+        "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+          "count": 8,
+          "case_ids": [
+            "cross_01_00006_00_to_00008_00",
+            "cross_02_00008_00_to_00013_00",
+            "cross_05_00034_00_to_00035_00",
+            "cross_06_00035_00_to_00055_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00",
+            "cross_10_00067_00_to_00069_00",
+            "cross_11_00069_00_to_00071_00"
+          ]
+        },
+        "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+          "count": 3,
+          "case_ids": [
+            "cross_02_00008_00_to_00013_00",
+            "cross_08_00057_00_to_00064_00",
+            "cross_09_00064_00_to_00067_00"
+          ]
+        },
+        "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+          "count": 1,
+          "case_ids": [
+            "cross_20_viton_00007_to_viton_00008"
+          ]
+        }
+      }
+    }
+  },
+  "fullbody_multicat_5_follow_product": {
+    "group_label": "fullbody_multicat_5_follow_product",
+    "n_cases": 5,
+    "axis_a_warp_validity": {
+      "warp_valid_count": 5,
+      "warp_valid_rate": 1.0,
+      "warp_rejected_count": 0,
+      "warp_rejected_rate": 0.0,
+      "warp_rejected_case_ids": []
+    },
+    "axis_b_visual_quality_among_valid_warps": {
+      "n_valid_evaluated": 5,
+      "valid_with_any_visual_defect_count": 5,
+      "valid_with_multi_visual_defects_count": 5,
+      "valid_with_single_visual_defect_count": 0,
+      "valid_no_flagged_defect_count": 0,
+      "valid_no_flagged_defect_ids": [],
+      "by_defect_group": {
+        "G1_SOLVER_DEGRADATION": {
+          "count": 4,
+          "case_ids": [
+            "fullbody_01_dam_long_dress",
+            "fullbody_02_dam_dress",
+            "fullbody_03_quan_pants",
+            "fullbody_04_vay_skirt"
+          ]
+        },
+        "G2_PLACEMENT_SILHOUETTE_MISMATCH": {
+          "count": 5,
+          "case_ids": [
+            "fullbody_01_dam_long_dress",
+            "fullbody_02_dam_dress",
+            "fullbody_03_quan_pants",
+            "fullbody_04_vay_skirt",
+            "fullbody_05_00017_short_sleeve"
+          ]
+        },
+        "G3_RESTORE_SMEAR_OR_SKIN_TUBE": {
+          "count": 2,
+          "case_ids": [
+            "fullbody_03_quan_pants",
+            "fullbody_04_vay_skirt"
+          ]
+        },
+        "G4_COLLAR_OR_OCCLUSION_ARTIFACT": {
+          "count": 3,
+          "case_ids": [
+            "fullbody_01_dam_long_dress",
+            "fullbody_02_dam_dress",
+            "fullbody_05_00017_short_sleeve"
+          ]
+        },
+        "G5_LOW_FIDELITY_OR_COLOR_DRIFT": {
+          "count": 1,
+          "case_ids": [
+            "fullbody_03_quan_pants"
+          ]
+        }
+      }
+    }
+  }
+}

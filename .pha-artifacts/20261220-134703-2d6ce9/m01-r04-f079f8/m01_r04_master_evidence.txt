@@ -1,0 +1,57 @@
+=== M01 BASELINE — ROUND 4 INDEPENDENT AUDIT & COMPLETE EVIDENCE (ALL 53 CASES / 56 PNGs) ===
+Policy: Pipeline unmodified; 5-min benchmark not re-run (existing raw CSVs/PNGs verified 100% complete & consistent); pytest re-run independently.
+
+1. AGGREGATED TABLE — ALL 53 CASES BY GROUP & MODE (COLD / WARM_RUN / WARM_CTX, WARP REJECTION, DEFECTS)
+Suite / Mode                       | N  | Cold mean/p95 (ms) | WarmRun mean/p95 | WarmCtx mean/p95 | Valid/Rej (%)   | Damp/Fb | ExpOld(v) | MaskIoU(v) | Stretch(v) | Valid w/ Defect (G1/G2/G3/G4/G5)
+paired_gt_24 / follow_product      | 24 | 1465.7 / 1733.4    | 334.8 / 521.6    | 295.5 / 476.4    | 18/6 (25.0%)    |  4/ 3   |    0.2051 |     0.6752 |      2.169 | 18/18 (8/9/15/6/15)
+paired_gt_24 / match_old_garment   | 24 | 1481.5 / 1699.2    | 374.7 / 559.2    | 345.8 / 517.5    | 18/6 (25.0%)    | 12/ 6   |    0.1575 |     0.8523 |      2.224 | 17/18 (17/2/12/3/14)
+unpaired_cross_24 / follow_product | 24 | 1446.0 / 1688.5    | 336.0 / 512.8    | 293.2 / 461.5    | 18/6 (25.0%)    |  2/ 6   |    0.2084 |     0.6252 |      2.171 | 18/18 (9/14/15/5/1)
+unpaired_cross_24 / match_old_garment | 24 | 1473.2 / 1749.2    | 372.7 / 570.4    | 338.5 / 524.2    | 17/7 (29.2%)    | 11/ 8   |    0.1510 |     0.8303 |      2.485 | 14/17 (14/2/8/3/1)
+fullbody_multicat_5 / follow_product |  5 | 1600.8 / 1664.5    | 415.4 / 466.3    | 343.4 / 401.4    | 5/0 (0.0%)      |  3/ 0   |    0.2296 |     0.5769 |      1.910 | 5/5 (4/5/2/3/1)
+ALL_53_DEFAULT / follow_product    | 53 | 1469.5 / 1717.9    | 343.0 / 517.1    | 298.9 / 471.1    | 41/12 (22.6%)   |  9/ 9   |    0.2095 |     0.6413 |      2.138 | 41/41 (21/28/32/14/17)
+
+   Paired GT Quality (Valid-only N=18 vs All-24 Inflation Caveat):
+   - follow_product    : Valid(N=18) Full PSNR=18.17 dB, SSIM=0.8558, L1=11.52 | ROI PSNR=12.63 dB, SSIM=0.4965, L1=39.53 (All-24 caveat: rejected copies GT unchanged -> SSIM=1.0 inflates Full PSNR=38.62, ROI SSIM=0.6224)
+   - match_old_garment : Valid(N=18) Full PSNR=20.32 dB, SSIM=0.8905, L1=8.78 | ROI PSNR=14.09 dB, SSIM=0.5606, L1=34.43 (All-24 caveat: rejected copies GT unchanged -> SSIM=1.0 inflates Full PSNR=40.24, ROI SSIM=0.6705)
+
+2. FULL-SESSION RAM & VRAM PEAK (ALL 12 PHASES, 999 TIMELINE SAMPLES, 145 GPU QUERIES) & LIVE BACKEND
+   - OS Kernel Peak Working Set (entire 295.46s session): 1714.62 MiB (1.6744 GiB), first reached in unpaired_cross_24 @ 231.518s
+   - Sampled Peak RSS: 1698.3 MiB (paired_gt_24) | Peak Private Bytes: 2717.5 MiB (2.6538 GiB, unpaired_cross_24)
+   - System RAM: peak used 10.952 / 15.857 GiB (min avail 4.905 GiB)
+   - 14 GB Budget (14,336 MiB): within_limit=True (headroom: 12.326 GiB working set / 11.346 GiB private)
+   - Process Peak VRAM across ALL 145 GPU queries: 0.0 MiB
+   - Device Peak VRAM Used: 898.0 / 12288.0 MiB (paired_gt_24; desktop/OS baseline only)
+   - Live Backend: Python 3.11.18 | torch 2.16.0+cpu (CUDA=False) | onnxruntime 1.32.0 ['AzureExecutionProvider', 'CPUExecutionProvider']
+   - GPU Hardware (nvidia-smi): NVIDIA GeForce RTX 3060, 610.88, 12288 MiB, 842 MiB, 11272 MiB
+   - Per-Phase Peaks (RSS / OS PeakWSet / Private / ProcVRAM / DevVRAM MiB):
+     * session_start            (n=  1, gpu= 1): RSS= 286.77 | OS_PeakWSet= 286.78 | Priv= 959.18 | ProcVRAM= 0.0 | DevVRAM=850.0
+     * seg_test90_3domains      (n= 68, gpu= 8): RSS= 379.93 | OS_PeakWSet= 380.93 | Priv=1067.43 | ProcVRAM= 0.0 | DevVRAM=852.0
+     * after_seg_test90         (n=  1, gpu= 1): RSS= 302.86 | OS_PeakWSet= 380.93 | Priv= 969.86 | ProcVRAM= 0.0 | DevVRAM=852.0
+     * pipeline_init_warmup     (n= 10, gpu= 1): RSS= 986.09 | OS_PeakWSet=1012.44 | Priv=1838.66 | ProcVRAM= 0.0 | DevVRAM=852.0
+     * after_pipeline_warmup    (n=  1, gpu= 1): RSS= 976.24 | OS_PeakWSet=1012.44 | Priv=1828.51 | ProcVRAM= 0.0 | DevVRAM=851.0
+     * paired_gt_24             (n=501, gpu=71): RSS=1698.30 | OS_PeakWSet=1702.31 | Priv=2716.05 | ProcVRAM= 0.0 | DevVRAM=898.0
+     * after_paired_gt_24       (n=  1, gpu= 1): RSS=1481.32 | OS_PeakWSet=1702.31 | Priv=2497.56 | ProcVRAM= 0.0 | DevVRAM=837.0
+     * unpaired_cross_24        (n=368, gpu=52): RSS=1693.37 | OS_PeakWSet=1714.62 | Priv=2717.50 | ProcVRAM= 0.0 | DevVRAM=841.0
+     * after_unpaired_cross_24  (n=  1, gpu= 1): RSS=1485.24 | OS_PeakWSet=1714.62 | Priv=2502.80 | ProcVRAM= 0.0 | DevVRAM=825.0
+     * fullbody_multicat_5      (n= 45, gpu= 6): RSS=1674.63 | OS_PeakWSet=1714.62 | Priv=2703.40 | ProcVRAM= 0.0 | DevVRAM=825.0
+     * after_fullbody_multicat_5 (n=  1, gpu= 1): RSS=1617.84 | OS_PeakWSet=1714.62 | Priv=2633.26 | ProcVRAM= 0.0 | DevVRAM=824.0
+     * session_end              (n=  1, gpu= 1): RSS=1614.24 | OS_PeakWSet=1714.62 | Priv=2629.64 | ProcVRAM= 0.0 | DevVRAM=824.0
+
+3. MANIFEST VS DISK RECONCILIATION & 56-PNG INTEGRITY AUDIT
+   - Inputs:  52/52 (persons=25, garments=27), missing=0, extra=0, corrupt=0
+   - Cases:   53/53 (24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat)
+   - Outputs: 56/56 PNGs verified on disk in m01-r04-f079f8 ({'paired_gt_strip': 24, 'unpaired_cross_strip': 24, 'fullbody_multicat_strip': 5, 'contact_sheet': 3})
+   - PNG Integrity Check: missing=0, extra=0, corrupt=0, dim_mismatch=0, all_56_valid=True
+
+4. INDEPENDENT PYTEST RESULT & FAILURE IMPACT
+   - Command: python -m pytest -v (PYTHONPATH=.venv/Lib/site-packages;D:/Mini-U-Net-V4)
+   - Result:  42 collected -> 41 passed, 1 FAILED (25.82s)
+   - Failed Test: tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized (line 105)
+   - Cause: AssertionError assert 0 > 500; flipped_triangles=[(12, 10, 9)] at ['armpit_right', 'cuff_inner_right', 'cuff_outer_right'], max_stretch=3.492, tps_fold_ratio=0.04459 -> all 5 warp candidates rejected -> empty warped_mask (0 px).
+   - Impact: Directly reproduces the same sleeve-triangle flip & strict-rejection bug causing 22.6%-29.2% warp rejection (12/53 follow_product, 6/24 paired_gt, 7/24 cross match_old) where output falls back to unchanged original person image (inflating paired SSIM=1.0).
+
+5. SEGMENTATION TEST90 (Mini U-Net ONNX + GuidedFilter + Morph, N=90 x 3 = 270)
+   - studio                : IoU=0.9531, Dice=0.9750, BIoU=0.7785 | mean=40.46 ms, p95=50.73 ms
+   - synthetic_near_color  : IoU=0.8951, Dice=0.9409, BIoU=0.6406 | mean=41.85 ms, p95=48.79 ms
+   - synthetic_cluttered   : IoU=0.8192, Dice=0.8928, BIoU=0.5830 | mean=43.34 ms, p95=59.78 ms
+   - MACRO-3 AVG           : IoU=0.8891, Dice=0.9362, BIoU=0.6674
