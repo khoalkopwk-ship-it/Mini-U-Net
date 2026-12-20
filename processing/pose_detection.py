@@ -118,6 +118,8 @@ _MP_INDICES: Dict[str, int] = {
     "right_knee": 26,
     "left_ankle": 27,
     "right_ankle": 28,
+    "left_foot": 31,
+    "right_foot": 32,
 }
 
 

@@ -46,6 +46,7 @@ class MeshValidationResult:
     duplicate_point_pairs: List[Tuple[str, str]] = field(default_factory=list)
     self_intersections: List[Tuple[str, str]] = field(default_factory=list)
     max_stretch: float = 1.0
+    min_stretch: float = 1.0
     tps_fold_ratio: float = 0.0
     bad_point_names: List[str] = field(default_factory=list)
     warning: str = ""
@@ -61,6 +62,7 @@ class WarpResult:
     method_used: str
     elapsed_ms: float
     validation: Optional[MeshValidationResult] = None
+    fallback_history: List[str] = field(default_factory=list)
 
 
 def _ensure_soft_alpha(
@@ -157,6 +159,56 @@ def build_anatomical_mesh(
 
     gt = matched.garment_type
 
+    if gt in ("pants", "shorts"):
+        if gt == "pants":
+            left_boundary = [
+                "waist_outer_left", "waist_inner_left", "crotch_left",
+                "knee_inner_left", "knee_outer_left",
+            ]
+            right_boundary = [
+                "waist_inner_right", "waist_outer_right", "knee_outer_right",
+                "knee_inner_right", "crotch_right",
+            ]
+            _add_quad("knee_outer_left", "knee_inner_left", "hem_inner_left", "hem_outer_left")
+            _add_quad("knee_inner_right", "knee_outer_right", "hem_outer_right", "hem_inner_right")
+        else:
+            left_boundary = [
+                "waist_outer_left", "waist_inner_left", "crotch_left",
+                "hem_inner_left", "hem_outer_left",
+            ]
+            right_boundary = [
+                "waist_inner_right", "waist_outer_right", "crotch_right",
+                "hem_inner_right", "hem_outer_right",
+            ]
+
+        for side, boundary in (("left", left_boundary), ("right", right_boundary)):
+            center_name = f"_{side}_leg_center"
+            _add_mid(center_name, boundary)
+            for index, name in enumerate(boundary):
+                _add_tri(name, boundary[(index + 1) % len(boundary)], center_name)
+    elif gt == "skirt":
+        _add_mid("_waist_c", ["waist_left", "waist_right"])
+        _add_mid("_hip_c", ["hip_left", "hip_right"])
+        _add_mid("_skirt_c", ["skirt_mid_left", "skirt_mid_right"])
+        _add_quad("waist_left", "_waist_c", "_hip_c", "hip_left")
+        _add_quad("_waist_c", "waist_right", "hip_right", "_hip_c")
+        _add_quad("hip_left", "_hip_c", "_skirt_c", "skirt_mid_left")
+        _add_quad("_hip_c", "hip_right", "skirt_mid_right", "_skirt_c")
+        _add_tri("skirt_mid_left", "_skirt_c", "hem_mid_left")
+        _add_tri("skirt_mid_left", "hem_mid_left", "hem_left")
+        _add_tri("_skirt_c", "hem_center", "hem_mid_left")
+        _add_tri("_skirt_c", "hem_mid_right", "hem_center")
+        _add_tri("_skirt_c", "skirt_mid_right", "hem_mid_right")
+        _add_tri("skirt_mid_right", "hem_right", "hem_mid_right")
+
+    if gt in ("pants", "shorts", "skirt"):
+        return (
+            np.array(src_list, dtype=np.float32),
+            np.array(dst_list, dtype=np.float32),
+            triangles,
+            names,
+        )
+
     if gt == "legacy_12":
         _add_mid("_chest", ["armpit_left", "armpit_right", "collar_center"], [0.35, 0.35, 0.30])
         _add_mid("_waist_c", ["waist_left", "waist_right"], [0.5, 0.5])
@@ -193,7 +245,11 @@ def build_anatomical_mesh(
         _add_tri("collar_right_peak", "armpit_right", "_chest_r")
 
         # Left & right sleeves (strictly localized to each arm!)
-        if gt == "long_sleeve":
+        if gt == "sleeveless":
+            # Armhole boundary joins shoulder directly to armpit; do not add
+            # synthetic cuff cells that would warp background as garment.
+            pass
+        elif gt == "long_sleeve":
             _add_quad("shoulder_left", "armpit_left", "elbow_inner_left", "elbow_outer_left")
             _add_quad("elbow_outer_left", "elbow_inner_left", "cuff_inner_left", "cuff_outer_left")
             _add_quad("armpit_right", "shoulder_right", "elbow_outer_right", "elbow_inner_right")
@@ -211,7 +267,7 @@ def build_anatomical_mesh(
         _add_quad("side_upper_left", "_su_c", "_wa_c", "waist_left")
         _add_quad("_su_c", "side_upper_right", "waist_right", "_wa_c")
 
-        if gt == "dress":
+        if gt in ("dress", "short_dress", "long_dress"):
             _add_mid("_hip_c", ["hip_left", "hip_right"], [0.5, 0.5])
             _add_mid("_sk_c", ["skirt_mid_left", "skirt_mid_right"], [0.5, 0.5])
             _add_quad("waist_left", "_wa_c", "_hip_c", "hip_left")
@@ -241,7 +297,8 @@ def build_anatomical_mesh(
 
 def validate_warp_mesh(
     matched: MatchedLandmarks,
-    max_allowed_stretch: float = 6.5,
+    max_allowed_stretch: float = 4.0,
+    min_allowed_stretch: float = 0.20,
     min_point_dist: float = 2.0,
 ) -> MeshValidationResult:
     """Check mesh & contour points for flips, degeneracy, duplicates, self-intersections, and stretch."""
@@ -249,20 +306,24 @@ def validate_warp_mesh(
     n_real = len(matched.names)
     bad_points = set()
 
-    # 1. Duplicate / near-coincident user control points on destination
+    # 1. Duplicate / near-coincident control points on source and destination
     dup_pairs: List[Tuple[str, str]] = []
-    for i in range(n_real):
-        for j in range(i + 1, n_real):
-            d = float(np.linalg.norm(dst_pts[i] - dst_pts[j]))
-            if d < min_point_dist:
-                dup_pairs.append((names[i], names[j]))
-                bad_points.add(names[i])
-                bad_points.add(names[j])
+    for pts in (src_pts, dst_pts):
+        for i in range(n_real):
+            for j in range(i + 1, n_real):
+                d = float(np.linalg.norm(pts[i] - pts[j]))
+                if d < min_point_dist:
+                    pair = (names[i], names[j])
+                    if pair not in dup_pairs:
+                        dup_pairs.append(pair)
+                    bad_points.add(names[i])
+                    bad_points.add(names[j])
 
     # 2. Triangle orientation flips, degeneracy, and local stretch ratio
     flipped: List[Tuple[int, int, int]] = []
     degen: List[Tuple[int, int, int]] = []
-    max_stretch = 1.0
+    max_stretch = 0.0
+    min_stretch = float("inf")
 
     for tri in triangles:
         i0, i1, i2 = tri
@@ -273,7 +334,9 @@ def validate_warp_mesh(
         cross_d = float((d1[0] - d0[0]) * (d2[1] - d0[1]) - (d1[1] - d0[1]) * (d2[0] - d0[0]))
 
         if abs(cross_s) < 2.0:
-            # Source triangle itself is near-flat (e.g. sleeveless armhole); skip flip penalty
+            # A source triangle can be nearly collinear where a sleeve meets
+            # the armhole. There is no stable local ratio to measure there;
+            # destination degeneracy is still checked below for normal faces.
             continue
         if abs(cross_d) < 2.0:
             degen.append(tri)
@@ -294,35 +357,41 @@ def validate_warp_mesh(
             if ls > 8.0:
                 ratio = ld / ls
                 max_stretch = max(max_stretch, ratio)
+                min_stretch = min(min_stretch, ratio)
 
     # Normalize max_stretch by median global scale so zooming the whole garment isn't flagged
     src_span = max(10.0, float(np.linalg.norm(matched.garment_points.max(axis=0) - matched.garment_points.min(axis=0))))
     dst_span = max(10.0, float(np.linalg.norm(matched.body_points.max(axis=0) - matched.body_points.min(axis=0))))
     global_scale = max(0.2, dst_span / src_span)
-    rel_stretch = max_stretch / global_scale
+    rel_stretch = max_stretch / global_scale if max_stretch else 1.0
+    rel_compression = min_stretch / global_scale if np.isfinite(min_stretch) else 1.0
 
-    # 3. Contour boundary self-intersection check
+    # 3. Reject self-crossing source *and* destination outlines. A warped
+    # target can be regularized; a malformed product contour must be rejected.
     contour_ids = [k for k in get_contour_order(matched.garment_type) if k in matched.body_dict]
     self_x: List[Tuple[str, str]] = []
     m = len(contour_ids)
     if m >= 4:
-        c_pts = [np.array(matched.body_dict[k], dtype=np.float32) for k in contour_ids]
-        for i in range(m):
-            a, b = c_pts[i], c_pts[(i + 1) % m]
-            for j in range(i + 2, m):
-                if i == 0 and j == m - 1:
-                    continue  # adjacent closing edge
-                c, d = c_pts[j], c_pts[(j + 1) % m]
-                if _segments_intersect(a, b, c, d):
-                    e1 = f"{contour_ids[i]}-{contour_ids[(i + 1) % m]}"
-                    e2 = f"{contour_ids[j]}-{contour_ids[(j + 1) % m]}"
-                    self_x.append((e1, e2))
-                    bad_points.update([
-                        contour_ids[i],
-                        contour_ids[(i + 1) % m],
-                        contour_ids[j],
-                        contour_ids[(j + 1) % m],
-                    ])
+        for label, point_dict in (("source", matched.garment_dict), ("target", matched.body_dict)):
+            if any(k not in point_dict for k in contour_ids):
+                continue
+            c_pts = [np.array(point_dict[k], dtype=np.float32) for k in contour_ids]
+            for i in range(m):
+                a, b = c_pts[i], c_pts[(i + 1) % m]
+                for j in range(i + 2, m):
+                    if i == 0 and j == m - 1:
+                        continue
+                    c, d = c_pts[j], c_pts[(j + 1) % m]
+                    if _segments_intersect(a, b, c, d):
+                        e1 = f"{label}:{contour_ids[i]}-{contour_ids[(i + 1) % m]}"
+                        e2 = f"{label}:{contour_ids[j]}-{contour_ids[(j + 1) % m]}"
+                        self_x.append((e1, e2))
+                        bad_points.update([
+                            contour_ids[i],
+                            contour_ids[(i + 1) % m],
+                            contour_ids[j],
+                            contour_ids[(j + 1) % m],
+                        ])
 
     warnings = []
     if dup_pairs:
@@ -335,8 +404,17 @@ def validate_warp_mesh(
         warnings.append(f"{len(self_x)} cạnh biên lưới tự cắt")
     if rel_stretch > max_allowed_stretch:
         warnings.append(f"kéo giãn cục bộ quá mức ({rel_stretch:.1f}x)")
+    if rel_compression < min_allowed_stretch:
+        warnings.append(f"nén cục bộ quá mức ({rel_compression:.2f}x)")
 
-    is_valid = (len(flipped) == 0) and (len(degen) == 0) and (len(self_x) == 0) and (len(dup_pairs) == 0) and (rel_stretch <= max_allowed_stretch)
+    is_valid = (
+        len(flipped) == 0
+        and len(degen) == 0
+        and len(self_x) == 0
+        and len(dup_pairs) == 0
+        and rel_stretch <= max_allowed_stretch
+        and rel_compression >= min_allowed_stretch
+    )
     return MeshValidationResult(
         is_valid=is_valid,
         flipped_triangles=flipped,
@@ -344,9 +422,76 @@ def validate_warp_mesh(
         duplicate_point_pairs=dup_pairs,
         self_intersections=self_x,
         max_stretch=round(float(rel_stretch), 3),
+        min_stretch=round(float(rel_compression), 3),
         bad_point_names=sorted(bad_points),
         warning="; ".join(warnings),
     )
+
+
+def regularize_warp_landmarks(
+    matched: MatchedLandmarks,
+    min_blend: float = 0.20,
+) -> Tuple[MatchedLandmarks, MeshValidationResult]:
+    """Damp unsafe local landmark motion toward a proper similarity fit.
+
+    The similarity transform preserves the product's torso proportions and
+    provides a stable reference. Binary search retains as much of the requested
+    body fitting as possible while satisfying mesh topology constraints.
+    """
+    initial = validate_warp_mesh(matched)
+    if initial.is_valid:
+        return matched, initial
+
+    src = matched.garment_points.astype(np.float64)
+    dst = matched.body_points.astype(np.float64)
+    src_mean, dst_mean = src.mean(axis=0), dst.mean(axis=0)
+    x, y = src - src_mean, dst - dst_mean
+    covariance = x.T @ y
+    u, singular, vt = np.linalg.svd(covariance)
+    rotation = u @ vt
+    if np.linalg.det(rotation) < 0:
+        u[:, -1] *= -1
+        rotation = u @ vt
+    scale = float(singular.sum() / max(1e-9, np.sum(x * x)))
+    if not np.isfinite(scale) or scale <= 0:
+        return matched, initial
+    affine = (x @ rotation) * scale + dst_mean
+
+    # Search from the least restrictive safe blend toward the user's requested
+    # fit. This avoids arbitrary region-specific pulls when topology is unclear.
+    lo, hi = 0.0, 1.0
+    best, best_validation = None, None
+    for _ in range(12):
+        amount = (lo + hi) * 0.5
+        points = affine + amount * (dst - affine)
+        point_dict = dict(matched.body_dict)
+        point_dict.update({name: (float(p[0]), float(p[1])) for name, p in zip(matched.names, points)})
+        candidate = MatchedLandmarks(
+            names=list(matched.names),
+            garment_points=matched.garment_points.copy(),
+            body_points=points.astype(np.float32),
+            garment_dict=dict(matched.garment_dict),
+            body_dict=point_dict,
+            garment_bbox=matched.garment_bbox,
+            garment_type=matched.garment_type,
+            fit_preset=matched.fit_preset,
+            specs=matched.specs,
+            body_auto_dict=dict(matched.body_auto_dict),
+            garment_auto_dict=dict(matched.garment_auto_dict),
+            transform_center=matched.transform_center,
+            hem_clipped=matched.hem_clipped,
+            warning=matched.warning,
+        )
+        validation = validate_warp_mesh(candidate)
+        if validation.is_valid:
+            best, best_validation, lo = candidate, validation, amount
+        else:
+            hi = amount
+
+    if best is None or lo < min_blend:
+        return matched, initial
+    best.warning = " | ".join(x for x in (matched.warning, f"Landmark safety: limited local fit to {lo:.2f}") if x)
+    return best, best_validation
 
 
 # =============================================================================
@@ -373,19 +518,22 @@ def warp_affine(
         method=cv2.LMEDS,
     )
     if M is None:
+        fallback_names = (
+            ("waist_outer_left", "waist_outer_right", "hem_outer_left")
+            if matched.garment_type in ("pants", "shorts")
+            else ("waist_left", "waist_right", "hem_center")
+            if matched.garment_type == "skirt"
+            else ("shoulder_left", "shoulder_right", "hem_center")
+        )
         src3 = np.array(
             [
-                matched.garment_dict["shoulder_left"],
-                matched.garment_dict["shoulder_right"],
-                matched.garment_dict["hem_center"],
+                matched.garment_dict[name] for name in fallback_names
             ],
             dtype=np.float32,
         )
         dst3 = np.array(
             [
-                matched.body_dict["shoulder_left"],
-                matched.body_dict["shoulder_right"],
-                matched.body_dict["hem_center"],
+                matched.body_dict[name] for name in fallback_names
             ],
             dtype=np.float32,
         )
@@ -434,22 +582,20 @@ def warp_perspective(
         matched.garment_points, matched.body_points, method=cv2.RANSAC, ransacReprojThreshold=12.0
     )
     if H_mat is None or not np.all(np.isfinite(H_mat)) or abs(float(np.linalg.det(H_mat))) < 1e-7:
+        if matched.garment_type in ("pants", "shorts"):
+            fallback_names = (
+                "waist_outer_left", "waist_outer_right", "hem_outer_right", "hem_outer_left"
+            )
+        elif matched.garment_type == "skirt":
+            fallback_names = ("waist_left", "waist_right", "hem_right", "hem_left")
+        else:
+            fallback_names = ("shoulder_left", "shoulder_right", "hem_right", "hem_left")
         src4 = np.array(
-            [
-                matched.garment_dict["shoulder_left"],
-                matched.garment_dict["shoulder_right"],
-                matched.garment_dict["hem_right"],
-                matched.garment_dict["hem_left"],
-            ],
+            [matched.garment_dict[name] for name in fallback_names],
             dtype=np.float32,
         )
         dst4 = np.array(
-            [
-                matched.body_dict["shoulder_left"],
-                matched.body_dict["shoulder_right"],
-                matched.body_dict["hem_right"],
-                matched.body_dict["hem_left"],
-            ],
+            [matched.body_dict[name] for name in fallback_names],
             dtype=np.float32,
         )
         if _points_are_degenerate(src4) or _points_are_degenerate(dst4):
@@ -655,6 +801,32 @@ def warp_piecewise_affine(
         return warp_perspective(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
 
     triangles = [(int(s[0]), int(s[1]), int(s[2])) for s in tri.simplices]
+    flipped = []
+    degenerate = []
+    for ids in triangles:
+        a, b, c = ids
+        src_area = float(np.cross(src_pts[b] - src_pts[a], src_pts[c] - src_pts[a]))
+        dst_area = float(np.cross(dst_pts[b] - dst_pts[a], dst_pts[c] - dst_pts[a]))
+        if abs(src_area) < 2.0 or abs(dst_area) < 2.0:
+            degenerate.append(ids)
+        elif src_area * dst_area < 0.0:
+            flipped.append(ids)
+    if flipped or degenerate:
+        val.is_valid = False
+        val.flipped_triangles.extend(flipped)
+        val.degenerate_triangles.extend(degenerate)
+        val.warning = "; ".join(
+            x for x in (
+                val.warning,
+                f"piecewise triangulation: {len(flipped)} flipped, {len(degenerate)} degenerate",
+            ) if x
+        )
+        return _identity_fallback(
+            target_hw,
+            "piecewise_affine",
+            (time.perf_counter() - t0) * 1000.0,
+            validation=val,
+        )
     warped_rgb, warped_mask, warped_alpha = _rasterize_triangle_mesh(
         garment_rgb, bin_src, alpha_src, src_pts, dst_pts, triangles, target_hw, expand_dst_px=0.0
     )
@@ -765,6 +937,11 @@ def warp_tps(
     in_roi = (grid_x >= x_min_d) & (grid_x <= x_max_d) & (grid_y >= y_min_d) & (grid_y <= y_max_d)
     if np.any(in_roi):
         val.tps_fold_ratio = round(float((det_j[in_roi] <= 0.0).mean()), 5)
+    if val.tps_fold_ratio > 0.0:
+        val.is_valid = False
+        val.warning = "; ".join(
+            x for x in (val.warning, f"TPS fold-over ({val.tps_fold_ratio:.3%} ROI)") if x
+        )
 
     map_x = cv2.resize(map_x_small, (w, h), interpolation=cv2.INTER_LINEAR)
     map_y = cv2.resize(map_y_small, (w, h), interpolation=cv2.INTER_LINEAR)
@@ -806,18 +983,59 @@ def warp_garment(
     target_hw: Tuple[int, int],
     method: str = "tps",
 ) -> WarpResult:
-    """Dispatch garment warping to affine, perspective, piecewise_affine, mesh, or tps."""
+    """Run requested warp, reject invalid output, and try validated fallbacks."""
     m = method.lower().strip()
-    if m == "affine":
-        return warp_affine(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
-    if m == "perspective":
-        return warp_perspective(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
-    if m == "piecewise_affine":
-        return warp_piecewise_affine(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
-    if m in ("mesh", "contour_mesh"):
-        return warp_mesh(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
-    if m == "tps":
-        return warp_tps(garment_rgb, garment_mask, garment_alpha, matched, target_hw)
-    raise ValueError(
-        f"Unknown warp method '{method}'. Choose from: affine, perspective, piecewise_affine, mesh, tps."
+    functions = {
+        "affine": warp_affine,
+        "perspective": warp_perspective,
+        "piecewise_affine": warp_piecewise_affine,
+        "mesh": warp_mesh,
+        "contour_mesh": warp_mesh,
+        "tps": warp_tps,
+    }
+    if m not in functions:
+        raise ValueError(
+            f"Unknown warp method '{method}'. Choose from: affine, perspective, piecewise_affine, mesh, tps."
+        )
+
+    hierarchy = {
+        "tps": ["mesh", "piecewise_affine", "perspective", "affine"],
+        "mesh": ["piecewise_affine", "tps", "perspective", "affine"],
+        "contour_mesh": ["piecewise_affine", "tps", "perspective", "affine"],
+        "piecewise_affine": ["mesh", "tps", "perspective", "affine"],
+        "perspective": ["affine", "mesh", "piecewise_affine", "tps"],
+        "affine": ["perspective", "mesh", "piecewise_affine", "tps"],
+    }
+    history: List[str] = []
+    last_validation = None
+    for candidate in [m, *hierarchy[m]]:
+        result = functions[candidate](
+            garment_rgb, garment_mask, garment_alpha, matched, target_hw
+        )
+        last_validation = result.validation or last_validation
+        usable = (
+            result.validation is not None
+            and result.validation.is_valid
+            and np.isfinite(result.warped_rgb).all()
+            and np.isfinite(result.warped_alpha).all()
+            and bool(np.any(result.warped_mask > 127))
+        )
+        if usable:
+            result.fallback_history = history
+            if candidate != m:
+                result.method_used = f"{result.method_used} (fallback from {m})"
+            return result
+        reason = result.validation.warning if result.validation else "missing geometry validation"
+        history.append(f"{candidate}: rejected ({reason or 'empty or non-finite warp'})")
+
+    # Empty warp makes the compositor retain the original person pixels.
+    h, w = target_hw
+    if last_validation is None:
+        last_validation = MeshValidationResult(is_valid=False)
+    last_validation.is_valid = False
+    last_validation.warning = "; ".join(
+        x for x in (last_validation.warning, "All warp candidates rejected; original person image retained") if x
     )
+    rejected = _identity_fallback(target_hw, m, 0.0, validation=last_validation)
+    rejected.fallback_history = history
+    return rejected

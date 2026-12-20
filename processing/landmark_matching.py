@@ -22,6 +22,7 @@ Upgraded V3 landmark system:
 """
 
 from __future__ import annotations
+from processing.adaptive_fit import refine_auto_fit
 
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -36,7 +37,12 @@ from processing.pose_detection import PoseResult
 # =============================================================================
 # Landmark Schemas (Backward-Compatible 12-pt + Rich V3 Garment-Type Schemas)
 # =============================================================================
-GARMENT_TYPES: Tuple[str, ...] = ("short_sleeve", "long_sleeve", "dress")
+GARMENT_TYPES: Tuple[str, ...] = (
+    "sleeveless", "short_sleeve", "long_sleeve", "dress",
+    "pants", "shorts", "skirt", "short_dress", "long_dress",
+)
+DRESS_TYPES = ("dress", "short_dress", "long_dress")
+PANTS_TYPES = ("pants", "shorts")
 FIT_PRESETS: Tuple[str, ...] = ("match_old_garment", "follow_product")
 
 # Legacy 12 semantic landmarks (kept intact for backward compatibility & A-D baseline)
@@ -82,6 +88,23 @@ _SHORT_SLEEVE_SPECS: Tuple[LandmarkSpec, ...] = (
     LandmarkSpec("cuff_inner_left", "sleeve_left", "cuff_inner_right"),
     LandmarkSpec("cuff_inner_right", "sleeve_right", "cuff_inner_left"),
     LandmarkSpec("cuff_outer_right", "sleeve_right", "cuff_outer_left"),
+    LandmarkSpec("armpit_left", "armpit", "armpit_right"),
+    LandmarkSpec("armpit_right", "armpit", "armpit_left"),
+    LandmarkSpec("side_upper_left", "side_left", "side_upper_right"),
+    LandmarkSpec("side_upper_right", "side_right", "side_upper_left"),
+    LandmarkSpec("waist_left", "waist", "waist_right"),
+    LandmarkSpec("waist_right", "waist", "waist_left"),
+    LandmarkSpec("hem_left", "hem", "hem_right"),
+    LandmarkSpec("hem_mid_left", "hem", "hem_mid_right"),
+    LandmarkSpec("hem_center", "hem", None),
+    LandmarkSpec("hem_mid_right", "hem", "hem_mid_left"),
+    LandmarkSpec("hem_right", "hem", "hem_left"),
+)
+
+# Sleeveless garments have a true armhole perimeter.  No cuff/elbow control
+# points are present in this schema, so neither detection nor fitting invents a sleeve.
+_SLEEVELESS_SPECS: Tuple[LandmarkSpec, ...] = (
+    *_COMMON_UPPER_SPECS,
     LandmarkSpec("armpit_left", "armpit", "armpit_right"),
     LandmarkSpec("armpit_right", "armpit", "armpit_left"),
     LandmarkSpec("side_upper_left", "side_left", "side_upper_right"),
@@ -141,6 +164,39 @@ _DRESS_SPECS: Tuple[LandmarkSpec, ...] = (
     LandmarkSpec("hem_right", "hem", "hem_left"),
 )
 
+_PANTS_SPECS: Tuple[LandmarkSpec, ...] = tuple(
+    LandmarkSpec(name, "lower_body")
+    for name in (
+        "waist_outer_left", "waist_inner_left", "crotch_left",
+        "knee_outer_left", "knee_inner_left", "hem_outer_left", "hem_inner_left",
+        "hem_inner_right", "hem_outer_right", "knee_inner_right", "knee_outer_right",
+        "crotch_right", "waist_inner_right", "waist_outer_right",
+    )
+)
+
+_SHORTS_SPECS: Tuple[LandmarkSpec, ...] = tuple(
+    LandmarkSpec(name, "lower_body")
+    for name in (
+        "waist_outer_left", "waist_inner_left", "crotch_left",
+        "hem_outer_left", "hem_inner_left", "hem_inner_right", "hem_outer_right",
+        "crotch_right", "waist_inner_right", "waist_outer_right",
+    )
+)
+
+_SKIRT_SPECS: Tuple[LandmarkSpec, ...] = (
+    LandmarkSpec("waist_left", "waist", "waist_right"),
+    LandmarkSpec("waist_right", "waist", "waist_left"),
+    LandmarkSpec("hip_left", "hip", "hip_right"),
+    LandmarkSpec("hip_right", "hip", "hip_left"),
+    LandmarkSpec("skirt_mid_left", "side_left", "skirt_mid_right"),
+    LandmarkSpec("skirt_mid_right", "side_right", "skirt_mid_left"),
+    LandmarkSpec("hem_left", "hem", "hem_right"),
+    LandmarkSpec("hem_mid_left", "hem", "hem_mid_right"),
+    LandmarkSpec("hem_center", "hem", None),
+    LandmarkSpec("hem_mid_right", "hem", "hem_mid_left"),
+    LandmarkSpec("hem_right", "hem", "hem_left"),
+)
+
 _LEGACY_12_SPECS: Tuple[LandmarkSpec, ...] = tuple(
     LandmarkSpec(
         id=name,
@@ -162,9 +218,15 @@ _LEGACY_12_SPECS: Tuple[LandmarkSpec, ...] = tuple(
 
 SCHEMAS: Dict[str, Tuple[LandmarkSpec, ...]] = {
     "legacy_12": _LEGACY_12_SPECS,
+    "sleeveless": _SLEEVELESS_SPECS,
     "short_sleeve": _SHORT_SLEEVE_SPECS,
     "long_sleeve": _LONG_SLEEVE_SPECS,
     "dress": _DRESS_SPECS,
+    "short_dress": _DRESS_SPECS,
+    "long_dress": _DRESS_SPECS,
+    "pants": _PANTS_SPECS,
+    "shorts": _SHORTS_SPECS,
+    "skirt": _SKIRT_SPECS,
 }
 
 # Perimeter contour drawing order (closed polygon) for each schema
@@ -183,6 +245,12 @@ CONTOUR_ORDERS: Dict[str, List[str]] = {
         "waist_left", "side_upper_left", "armpit_left",
         "cuff_inner_left", "cuff_outer_left", "shoulder_left",
     ],
+    "sleeveless": [
+        "collar_left_peak", "collar_left", "collar_center", "collar_right", "collar_right_peak",
+        "shoulder_right", "armpit_right", "side_upper_right", "waist_right",
+        "hem_right", "hem_mid_right", "hem_center", "hem_mid_left", "hem_left",
+        "waist_left", "side_upper_left", "armpit_left", "shoulder_left",
+    ],
     "long_sleeve": [
         "collar_left_peak", "collar_left", "collar_center", "collar_right", "collar_right_peak",
         "shoulder_right", "elbow_outer_right", "cuff_outer_right", "cuff_inner_right", "elbow_inner_right", "armpit_right",
@@ -198,6 +266,38 @@ CONTOUR_ORDERS: Dict[str, List[str]] = {
         "hem_right", "hem_mid_right", "hem_center", "hem_mid_left", "hem_left",
         "skirt_mid_left", "hip_left", "waist_left", "side_upper_left", "armpit_left",
         "cuff_inner_left", "cuff_outer_left", "shoulder_left",
+    ],
+    "short_dress": [
+        "collar_left_peak", "collar_left", "collar_center", "collar_right", "collar_right_peak",
+        "shoulder_right", "cuff_outer_right", "cuff_inner_right", "armpit_right",
+        "side_upper_right", "waist_right", "hip_right", "skirt_mid_right",
+        "hem_right", "hem_mid_right", "hem_center", "hem_mid_left", "hem_left",
+        "skirt_mid_left", "hip_left", "waist_left", "side_upper_left", "armpit_left",
+        "cuff_inner_left", "cuff_outer_left", "shoulder_left",
+    ],
+    "long_dress": [
+        "collar_left_peak", "collar_left", "collar_center", "collar_right", "collar_right_peak",
+        "shoulder_right", "cuff_outer_right", "cuff_inner_right", "armpit_right",
+        "side_upper_right", "waist_right", "hip_right", "skirt_mid_right",
+        "hem_right", "hem_mid_right", "hem_center", "hem_mid_left", "hem_left",
+        "skirt_mid_left", "hip_left", "waist_left", "side_upper_left", "armpit_left",
+        "cuff_inner_left", "cuff_outer_left", "shoulder_left",
+    ],
+    "pants": [
+        "waist_outer_left", "waist_inner_left", "crotch_left",
+        "knee_outer_left", "knee_inner_left", "hem_outer_left", "hem_inner_left",
+        "hem_inner_right", "hem_outer_right", "knee_inner_right", "knee_outer_right",
+        "crotch_right", "waist_inner_right", "waist_outer_right",
+    ],
+    "shorts": [
+        "waist_outer_left", "waist_inner_left", "crotch_left",
+        "hem_outer_left", "hem_inner_left", "hem_inner_right", "hem_outer_right",
+        "crotch_right", "waist_inner_right", "waist_outer_right",
+    ],
+    "skirt": [
+        "waist_left", "waist_right", "hip_right", "skirt_mid_right",
+        "hem_right", "hem_mid_right", "hem_center", "hem_mid_left", "hem_left",
+        "skirt_mid_left", "hip_left",
     ],
 }
 
@@ -466,7 +566,8 @@ def _detect_torso_and_armpits(
     """
     # Estimate central torso width in the safe waist band (free of short sleeves;
     # for long sleeves, `_central_row_span` picks ONLY the central torso segment!)
-    waist_fracs = (0.50, 0.56, 0.62, 0.68) if garment_type != "dress" else (0.34, 0.39, 0.44, 0.49)
+    is_dress = garment_type in DRESS_TYPES
+    waist_fracs = (0.50, 0.56, 0.62, 0.68) if not is_dress else (0.34, 0.39, 0.44, 0.49)
     lefts, rights = [], []
     for f in waist_fracs:
         sp = _central_row_span(binary, y0 + int(round(bh * f)), cx)
@@ -487,10 +588,10 @@ def _detect_torso_and_armpits(
     # Scan upward from mid-torso toward top to locate the exact armpit notch on each side:
     # Armpit = highest row where the central segment edge stays near torso width before
     # jumping sharply outward into the sleeve (or where a background gap separates sleeve & body).
-    y_start = y0 + int(round(bh * (0.55 if garment_type != "dress" else 0.40)))
+    y_start = y0 + int(round(bh * (0.55 if not is_dress else 0.40)))
     y_end = y0 + int(round(bh * 0.14))
 
-    armpit_ly = float(y0 + bh * (0.34 if garment_type != "dress" else 0.24))
+    armpit_ly = float(y0 + bh * (0.34 if not is_dress else 0.24))
     armpit_ry = armpit_ly
     armpit_lx = torso_lx
     armpit_rx = torso_rx
@@ -566,7 +667,7 @@ def _detect_sleeve_landmarks(
         y_max_sl = h
     else:
         # Short sleeves / dress sleeves end near or shortly below armpit (never at torso hem!)
-        y_max_sl = min(h, int(round(ay + max(18.0, bh * (0.16 if garment_type == "dress" else 0.22)))))
+        y_max_sl = min(h, int(round(ay + max(18.0, bh * (0.16 if garment_type in DRESS_TYPES else 0.22)))))
 
     if side == "left":
         x_cut = max(1, int(round(ax - 3)))
@@ -685,6 +786,123 @@ def _detect_sleeve_landmarks(
     }
 
 
+def _detect_lower_garment_landmarks(
+    binary: np.ndarray,
+    garment_type: str,
+    x0: int,
+    y0: int,
+    bw: int,
+    bh: int,
+) -> Dict[str, Tuple[float, float]]:
+    """Find waistband, leg panels, and hems for trousers or shorts."""
+    h, w = binary.shape[:2]
+    cx = x0 + bw * 0.5
+
+    def row(y_fraction: float) -> Tuple[int, List[Tuple[int, int]]]:
+        y = int(np.clip(round(y0 + bh * y_fraction), 0, h - 1))
+        minimum_width = max(3, int(bw * 0.035))
+        spans = [
+            span
+            for span in _row_segments(binary, y)
+            if span[1] - span[0] + 1 >= minimum_width
+        ]
+        return y, spans
+
+    def split_spans(y_fraction: float) -> Tuple[Tuple[int, int], Tuple[int, int], int]:
+        y, spans = row(y_fraction)
+        left = [span for span in spans if span[0] < cx]
+        right = [span for span in spans if span[1] > cx]
+        if left and right:
+            left_span = max(left, key=lambda span: span[1])
+            right_span = min(right, key=lambda span: span[0])
+            if left_span[1] < right_span[0]:
+                return left_span, right_span, y
+        span = _row_span(binary, y) or (x0, min(w - 1, x0 + bw))
+        split = int(round(cx))
+        return (span[0], split - 2), (split + 2, span[1]), y
+
+    waist_y, _ = row(0.04)
+    waist_span = _row_span(binary, waist_y) or (x0, min(w - 1, x0 + bw))
+    inner_gap = max(2, int(bw * 0.025))
+
+    split_pair = None
+    split_y = 0
+    for fraction in (0.25, 0.30, 0.35, 0.40, 0.45, 0.50):
+        y, spans = row(fraction)
+        left = [span for span in spans if span[1] < cx]
+        right = [span for span in spans if span[0] > cx]
+        if left and right:
+            split_pair = (max(left, key=lambda span: span[1]), min(right, key=lambda span: span[0]))
+            split_y = y
+            break
+    if split_pair is None:
+        left_crotch, right_crotch, split_y = split_spans(0.38)
+    else:
+        left_crotch, right_crotch = split_pair
+
+    gap_mid = 0.5 * (left_crotch[1] + right_crotch[0])
+    split_left_x = min(left_crotch[1], int(round(gap_mid - 2)))
+    split_right_x = max(right_crotch[0], int(round(gap_mid + 2)))
+    knee_fraction = 0.54 if garment_type == "shorts" else 0.68
+    knee_left, knee_right, knee_y = split_spans(knee_fraction)
+    hem_left, hem_right, hem_y = split_spans(0.98)
+
+    return {
+        "waist_outer_left": (float(waist_span[0]), float(waist_y)),
+        "waist_inner_left": (float(cx - inner_gap), float(waist_y)),
+        "crotch_left": (float(split_left_x), float(split_y)),
+        "knee_outer_left": (float(knee_left[0]), float(knee_y)),
+        "knee_inner_left": (float(knee_left[1]), float(knee_y)),
+        "hem_outer_left": (float(hem_left[0]), float(hem_y)),
+        "hem_inner_left": (float(hem_left[1]), float(hem_y)),
+        "hem_inner_right": (float(hem_right[0]), float(hem_y)),
+        "hem_outer_right": (float(hem_right[1]), float(hem_y)),
+        "knee_inner_right": (float(knee_right[0]), float(knee_y)),
+        "knee_outer_right": (float(knee_right[1]), float(knee_y)),
+        "crotch_right": (float(split_right_x), float(split_y)),
+        "waist_inner_right": (float(cx + inner_gap), float(waist_y)),
+        "waist_outer_right": (float(waist_span[1]), float(waist_y)),
+    }
+
+
+def _detect_skirt_landmarks(
+    binary: np.ndarray,
+    x0: int,
+    y0: int,
+    bw: int,
+    bh: int,
+) -> Dict[str, Tuple[float, float]]:
+    """Find waistband, hip, flare, and hem points for skirts."""
+    h, w = binary.shape[:2]
+    cx = x0 + bw * 0.5
+
+    def pair_at(fraction: float) -> Tuple[Tuple[float, float], Tuple[float, float]]:
+        y = int(np.clip(round(y0 + bh * fraction), 0, h - 1))
+        span = _central_row_span(binary, y, cx) or _row_span(binary, y)
+        if span is None:
+            span = (x0, min(w - 1, x0 + bw))
+        return (float(span[0]), float(y)), (float(span[1]), float(y))
+
+    waist_l, waist_r = pair_at(0.04)
+    hip_l, hip_r = pair_at(0.25)
+    mid_l, mid_r = pair_at(0.58)
+    hem_l, hem_r = pair_at(0.98)
+    center = (0.5 * (hem_l[0] + hem_r[0]), 0.5 * (hem_l[1] + hem_r[1]))
+    return {
+        "waist_left": waist_l,
+        "waist_right": waist_r,
+        "hip_left": hip_l,
+        "hip_right": hip_r,
+        "skirt_mid_left": mid_l,
+        "skirt_mid_right": mid_r,
+        "hem_left": hem_l,
+        "hem_mid_left": (0.75 * hem_l[0] + 0.25 * hem_r[0], center[1]),
+        "hem_center": center,
+        "hem_mid_right": (0.25 * hem_l[0] + 0.75 * hem_r[0], center[1]),
+        "hem_right": hem_r,
+    }
+
+
 def detect_garment_landmarks_v2(
     garment_mask: np.ndarray,
     garment_type: str = "short_sleeve",
@@ -702,6 +920,11 @@ def detect_garment_landmarks_v2(
         y0, y1 = int(ys.min()), int(ys.max())
         bw = max(12, x1 - x0)
         bh = max(12, y1 - y0)
+
+    if gt in PANTS_TYPES:
+        return _detect_lower_garment_landmarks(binary, gt, x0, y0, bw, bh), (x0, y0, bw, bh)
+    if gt == "skirt":
+        return _detect_skirt_landmarks(binary, x0, y0, bw, bh), (x0, y0, bw, bh)
 
     # Centerline estimated from median X of middle torso band (robust to asymmetric sleeves)
     mid_band = (ys >= y0 + int(bh * 0.35)) & (ys <= y0 + int(bh * 0.75))
@@ -739,9 +962,13 @@ def detect_garment_landmarks_v2(
     shoulder_left = (float(sh_lx), float(sh_ly_top if sh_ly_top is not None else sh_y_l))
     shoulder_right = (float(sh_rx), float(sh_ry_top if sh_ry_top is not None else sh_y_r))
 
-    # 4. Sleeve landmarks (cuffs + elbows for long_sleeve)
-    sleeve_l = _detect_sleeve_landmarks(binary, "left", shoulder_left, armpit_left, gt, x0, y0, bw, bh)
-    sleeve_r = _detect_sleeve_landmarks(binary, "right", shoulder_right, armpit_right, gt, x0, y0, bw, bh)
+    # 4. Sleeve landmarks. Sleeveless topology ends at the armhole and deliberately
+    # does not infer cuffs or elbow points.
+    if gt == "sleeveless":
+        sleeve_l, sleeve_r = {}, {}
+    else:
+        sleeve_l = _detect_sleeve_landmarks(binary, "left", shoulder_left, armpit_left, gt, x0, y0, bw, bh)
+        sleeve_r = _detect_sleeve_landmarks(binary, "right", shoulder_right, armpit_right, gt, x0, y0, bw, bh)
 
     # 5. Side seams along central body from armpit to body_hem_y
     armpit_mid_y = 0.5 * (armpit_ly + armpit_ry)
@@ -755,7 +982,7 @@ def detect_garment_landmarks_v2(
             return (float(sp[0]), float(ry)), (float(sp[1]), float(ry))
         return (armpit_lx, float(ry)), (armpit_rx, float(ry))
 
-    if gt == "dress":
+    if gt in DRESS_TYPES:
         side_upper_left, side_upper_right = _side_pair(0.16)
         waist_left, waist_right = _side_pair(0.32)
         hip_left, hip_right = _side_pair(0.54)
@@ -843,6 +1070,113 @@ def detect_garment_landmarks(
 # =============================================================================
 # Target Body Landmark Placement (2 Transparent Presets)
 # =============================================================================
+def _ordered_pose_pair(pose: PoseResult, name: str) -> Tuple[np.ndarray, np.ndarray]:
+    points = [
+        np.array(pose.landmarks[f"left_{name}"], dtype=np.float32),
+        np.array(pose.landmarks[f"right_{name}"], dtype=np.float32),
+    ]
+    points.sort(key=lambda point: float(point[0]))
+    return points[0], points[1]
+
+
+def _compute_bottom_body_points(
+    garment_dict: Dict[str, Tuple[float, float]],
+    pose: PoseResult,
+    garment_type: str,
+) -> Tuple[Dict[str, Tuple[float, float]], bool, str]:
+    """Map bottom-garment landmarks to hips, knees, and ankles."""
+    gt = garment_type
+    h_l, h_r = _ordered_pose_pair(pose, "hip")
+    k_l, k_r = _ordered_pose_pair(pose, "knee")
+    a_l, a_r = _ordered_pose_pair(pose, "ankle")
+    hip_mid = 0.5 * (h_l + h_r)
+    knee_mid = 0.5 * (k_l + k_r)
+    ankle_mid = 0.5 * (a_l + a_r)
+    hip_width = max(20.0, float(np.linalg.norm(h_r - h_l)))
+    lower_vec = ankle_mid - hip_mid
+    lower_len = max(30.0, float(np.linalg.norm(lower_vec)))
+    u_y = lower_vec / lower_len
+    u_x = np.array([u_y[1], -u_y[0]], dtype=np.float32)
+    if u_x[0] < 0:
+        u_x = -u_x
+
+    if gt == "skirt":
+        g_waist = np.array(garment_dict["waist_right"]) - np.array(garment_dict["waist_left"])
+        g_hem = np.array(garment_dict["hem_center"]) - 0.5 * (
+            np.array(garment_dict["waist_left"]) + np.array(garment_dict["waist_right"])
+        )
+        scale = hip_width / max(20.0, float(np.linalg.norm(g_waist)))
+        knee_len = float(np.linalg.norm(knee_mid - hip_mid))
+        target_len = float(np.clip(np.linalg.norm(g_hem) * scale, knee_len * 0.55, lower_len))
+        hem_center = hip_mid + u_y * target_len
+        waist_half = max(hip_width * 0.48, 12.0)
+        hip_half = max(hip_width * 0.55, 14.0)
+        hem_ratio = float(
+            np.clip(
+                np.linalg.norm(np.array(garment_dict["hem_right"]) - np.array(garment_dict["hem_left"]))
+                / max(20.0, float(np.linalg.norm(g_waist))),
+                0.8,
+                2.5,
+            )
+        )
+        hem_half = max(hip_width * 0.55, waist_half * hem_ratio)
+        mid_center = hip_mid + u_y * (target_len * 0.58)
+        mid_half = 0.5 * (hip_half + hem_half)
+
+        raw: Dict[str, np.ndarray] = {
+            "waist_left": hip_mid - u_x * waist_half,
+            "waist_right": hip_mid + u_x * waist_half,
+            "hip_left": hip_mid - u_x * hip_half + u_y * (knee_len * 0.06),
+            "hip_right": hip_mid + u_x * hip_half + u_y * (knee_len * 0.06),
+            "skirt_mid_left": mid_center - u_x * mid_half,
+            "skirt_mid_right": mid_center + u_x * mid_half,
+            "hem_left": hem_center - u_x * hem_half,
+            "hem_mid_left": hem_center - u_x * (hem_half * 0.5),
+            "hem_center": hem_center,
+            "hem_mid_right": hem_center + u_x * (hem_half * 0.5),
+            "hem_right": hem_center + u_x * hem_half,
+        }
+        order = get_landmark_order(gt)
+        return {name: (float(raw[name][0]), float(raw[name][1])) for name in order}, False, ""
+
+    # Image-order labels keep the source left/right garment legs aligned even when
+    # the person faces slightly away from the camera.
+    knee_half = max(8.0, hip_width * 0.16)
+    ankle_half = max(7.0, hip_width * 0.12)
+    crotch_center = hip_mid + u_y * (float(np.linalg.norm(knee_mid - hip_mid)) * 0.24)
+    crotch_half = max(3.0, hip_width * 0.035)
+    if gt == "shorts":
+        hem_center = hip_mid + u_y * (float(np.linalg.norm(knee_mid - hip_mid)) * 0.58)
+        hem_half = max(10.0, hip_width * 0.30)
+    else:
+        hem_center = ankle_mid
+        hem_half = ankle_half
+    waist_half = max(hip_width * 0.55, 14.0)
+    waist_inner_half = max(4.0, hip_width * 0.06)
+
+    def point(center: np.ndarray, offset: float) -> Tuple[float, float]:
+        value = center + u_x * offset
+        return float(value[0]), float(value[1])
+
+    raw: Dict[str, Tuple[float, float]] = {
+        "waist_outer_left": point(hip_mid, -waist_half),
+        "waist_inner_left": point(hip_mid, -waist_inner_half),
+        "crotch_left": point(crotch_center, -crotch_half),
+        "knee_outer_left": point(k_l, -knee_half),
+        "knee_inner_left": point(k_l, knee_half),
+        "hem_outer_left": point(hem_center, -hem_half),
+        "hem_inner_left": point(hem_center, -max(4.0, hem_half * 0.35)),
+        "hem_inner_right": point(hem_center, max(4.0, hem_half * 0.35)),
+        "hem_outer_right": point(hem_center, hem_half),
+        "knee_inner_right": point(k_r, -knee_half),
+        "knee_outer_right": point(k_r, knee_half),
+        "crotch_right": point(crotch_center, crotch_half),
+        "waist_inner_right": point(hip_mid, waist_inner_half),
+        "waist_outer_right": point(hip_mid, waist_half),
+    }
+    return {name: raw[name] for name in get_landmark_order(gt)}, False, ""
+
+
 def _compute_follow_product_body_points(
     garment_dict: Dict[str, Tuple[float, float]],
     pose: PoseResult,
@@ -850,6 +1184,8 @@ def _compute_follow_product_body_points(
 ) -> Tuple[Dict[str, Tuple[float, float]], bool, str]:
     """Preset `follow_product`: place garment from pose + product's true proportions."""
     gt = (garment_type or "short_sleeve").lower().strip()
+    if gt in PANTS_TYPES or gt == "skirt":
+        return _compute_bottom_body_points(garment_dict, pose, gt)
     img_h, img_w = pose.image_shape
     torso = pose.get_image_ordered_torso()
 
@@ -907,20 +1243,20 @@ def _compute_follow_product_body_points(
     g_ap_y_ratio = float(np.clip((0.5 * (g_ap_l[1] + g_ap_r[1]) - g_top_y) / g_total_h, 0.16, 0.45))
 
     # Scale garment shoulder width slightly wider than skeletal shoulder joint distance
-    target_sh_w = shoulder_w * 1.32
+    target_sh_w = shoulder_w * 1.18
     px_scale = target_sh_w / g_sh_w
 
     # Determine target garment length from top shoulder to hem
     # Keep product length proportional while respecting anatomical body scale
-    if gt == "dress":
+    if gt in DRESS_TYPES:
         # Dress length: driven by product aspect ratio, anchored to waist/hip/knee!
         est_dress_h = g_total_h * px_scale
-        min_dress_h = torso_h * 1.55
-        max_dress_h = torso_h * 2.85
+        min_dress_h = torso_h * (0.95 if gt == "short_dress" else 1.55)
+        max_dress_h = torso_h * (1.65 if gt == "short_dress" else 2.85)
         target_total_h = float(np.clip(est_dress_h, min_dress_h, max_dress_h))
     else:
         est_top_h = g_total_h * px_scale
-        target_total_h = float(np.clip(est_top_h, torso_h * 0.96, torso_h * 1.50))
+        target_total_h = float(np.clip(est_top_h, torso_h * 0.90, torso_h * 1.20))
 
     # Top collar peak sits at neck base / trapezius crest above MediaPipe skeletal shoulder joints
     top_y_offset = -torso_h * 0.21
@@ -934,11 +1270,17 @@ def _compute_follow_product_body_points(
         # Gently extrapolate torso axis downward for dresses
         return shoulder_mid + t * (hip_mid - shoulder_mid)
 
+    if gt == "short_dress":
+        knee_l, knee_r = _ordered_pose_pair(pose, "knee")
+        knee_mid = 0.5 * (knee_l + knee_r)
+        knee_distance = float(np.dot(knee_mid - shoulder_mid, u_y))
+        hem_y = min(hem_y, max(torso_h * 0.85, knee_distance - torso_h * 0.06))
+
     # Check if dress hem extends past the visible bottom of the image
     hem_clipped = False
     warning = ""
     raw_hem_pt = center_at(hem_y)
-    if gt == "dress" and float(raw_hem_pt[1]) > img_h - 4.0:
+    if gt in DRESS_TYPES and gt != "short_dress" and float(raw_hem_pt[1]) > img_h - 4.0:
         overflow_px = float(raw_hem_pt[1]) - (img_h - 4.0)
         hem_clipped = True
         warning = (
@@ -955,8 +1297,8 @@ def _compute_follow_product_body_points(
     ap_half = float(np.clip(g_ap_w / g_sh_w, 0.65, 1.05)) * sh_half
     wa_half = float(np.clip(g_wa_w / g_sh_w, 0.58, 1.08)) * sh_half
     hip_w_pose = float(np.linalg.norm(h_r - h_l))
-    hm_ratio = float(np.clip(g_hm_w / g_sh_w, 0.65, 1.65 if gt == "dress" else 1.15))
-    hm_half = max(hip_w_pose * (0.85 if gt == "dress" else 0.68), sh_half * hm_ratio)
+    hm_ratio = float(np.clip(g_hm_w / g_sh_w, 0.65, 1.65 if gt in DRESS_TYPES else 1.15))
+    hm_half = max(hip_w_pose * (0.85 if gt in DRESS_TYPES else 0.68), sh_half * hm_ratio)
 
     # Collar 5 points
     clp = shoulder_mid - u_x * collar_half + u_y * top_y_offset
@@ -1010,6 +1352,8 @@ def _compute_follow_product_body_points(
         sleeve_pts["cuff_inner_left"] = w_l - n_fa_l * cuff_half_w
         sleeve_pts["cuff_inner_right"] = w_r - n_fa_r * cuff_half_w
         sleeve_pts["cuff_outer_right"] = w_r + n_fa_r * cuff_half_w
+    elif gt == "sleeveless":
+        sleeve_pts = {}
     else:
         # Short sleeve length proportional to product sleeve projection
         g_cl_out = np.array(garment_dict.get("cuff_outer_left", garment_dict["armpit_left"]), dtype=np.float32)
@@ -1028,7 +1372,7 @@ def _compute_follow_product_body_points(
         sleeve_pts["cuff_outer_right"] = cuff_mid_r + n_ua_r * (cuff_w * 0.65)
 
     # Torso sides & Dress waist/hip/skirt
-    if gt == "dress":
+    if gt in DRESS_TYPES:
         su_y = ap_y + (hem_y - ap_y) * 0.16
         wa_y = ap_y + (hem_y - ap_y) * 0.32
         hi_y = ap_y + (hem_y - ap_y) * 0.54
@@ -1182,6 +1526,9 @@ def _compute_match_old_garment_body_points(
     """Preset `match_old_garment`: anchor landmarks tightly to the old clothing contour."""
     gt = (garment_type or "short_sleeve").lower().strip()
     pose_pts, hem_clipped, warning = _compute_follow_product_body_points(garment_dict, pose, gt)
+
+    if gt in PANTS_TYPES or gt == "skirt":
+        return pose_pts, hem_clipped, warning
 
     if parsing is None or not parsing.available:
         return pose_pts, hem_clipped, (
@@ -1350,6 +1697,25 @@ def match_garment_to_body(
         body_auto_dict, hem_clipped, warning = _compute_follow_product_body_points(
             garment_dict, pose, garment_type=schema_key
         )
+
+        if (
+            preset == "match_old_garment"
+            and not legacy_12_mode
+            and schema_key == "short_sleeve"
+            and parsing is not None
+            and parsing.available
+        ):
+            body_auto_dict, fit_note = refine_auto_fit(
+                garment_dict,
+                body_auto_dict,
+                bbox,
+                pose,
+                parsing
+            )
+
+            warning = " | ".join(
+                x for x in (warning, fit_note) if x
+            )
 
     # Compute stable transform center (centroid of auto body points)
     auto_arr = np.array([body_auto_dict[n] for n in order], dtype=np.float32)

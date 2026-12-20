@@ -163,8 +163,10 @@ class HumanParsingResult:
           replacement — pants/skirt behind the new dress are covered or restored).
         """
         gt = garment_type.lower().strip()
-        if gt == "dress":
+        if gt in ("dress", "short_dress", "long_dress"):
             return self.get_mask("top", "dress", "skirt", "pants", "belt")
+        if gt in ("pants", "shorts", "skirt"):
+            return self.get_mask("pants", "skirt", "belt")
         # For upper-body tops, replace top (and dress if person is wearing one)
         return self.get_mask("top", "dress")
 
