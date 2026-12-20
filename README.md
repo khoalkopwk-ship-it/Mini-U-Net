@@ -1,4 +1,6 @@
-# Lightweight Virtual Try-On V3
+# Mini-U-Net Virtual Try-On V5 — Stage A (Geometry Safety)
+
+> **Trạng thái:** V5 Stage A bổ sung regularization landmark, kiểm tra mesh nghiêm ngặt hơn, fallback warp có validation và giữ ảnh người gốc khi mọi warp bị từ chối. Phần tài liệu/thí nghiệm V3 bên dưới là baseline lịch sử, không phải kết quả đánh giá V5. Xem [ARCHITECTURE_V5.md](docs/ARCHITECTURE_V5.md), [THEORY_V5.md](docs/THEORY_V5.md), [EVALUATION_V5.md](docs/EVALUATION_V5.md) và [LIMITATIONS.md](docs/LIMITATIONS.md).
 
 **Đồ án cuối kỳ môn Xử lý ảnh số — Trường Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE / UTE)**
 
@@ -340,7 +342,16 @@ Toàn bộ thư viện runtime được cài đặt cô lập trong `.venv` (Pyt
 python main.py
 # Hoặc chỉ định cổng / không tự mở trình duyệt:
 python main.py --host 127.0.0.1 --port 7860 --no-browser
+```
 
+### Quản lý ảnh mẫu thử đồ
+
+- Thêm ảnh trực tiếp vào `dataset/samples/persons/` hoặc `dataset/samples/garments/`; thư mục con cũng được quét tự động. Hỗ trợ `.jpg`, `.jpeg`, `.png` và `.webp`; không giới hạn số ảnh mẫu.
+- Ảnh trang phục được phân nhóm theo tên tệp/thư mục: `ao` (mặc định cho ảnh mẫu cũ), `quan`/`quan_dai`, `quan_ngan`/`shorts`, `vay`/`skirt`, `dam`/`dam_dai`, `dam_ngan`/`short_dress`. Ví dụ `quan_ngan_den.webp` được xếp vào quần ngắn.
+- Chọn loại trang phục trong giao diện để lọc thư viện ảnh tương ứng, rồi bấm ảnh mẫu để đưa vào ô thử đồ. Có thể tải ảnh người hoặc trang phục bên ngoài dataset trực tiếp tại hai ô ảnh.
+- Trước khi chạy, hệ thống kiểm tra vùng cơ thể theo loại đồ: áo cần thấy vai/hông; quần dài, chân váy (do có thể dài chấm đất) và đầm dài cần thấy đầu gối, cổ chân và bàn chân; các kiểu ngắn cần vùng vai/hông/đầu gối phù hợp. Ảnh bị cắt chân sẽ bị từ chối cho loại cần toàn bộ chân thay vì được giới thiệu là ảnh toàn thân.
+
+```powershell
 # 3. Chạy kiểm thử tự động (24 passed, 1 torch-only skipped trên môi trường CPU không PyTorch)
 python -m pytest -v tests/test_processing.py tests/test_onnx_and_ui.py tests/test_upgrade_v3.py tests/test_upgrade_v3_pipeline.py
 

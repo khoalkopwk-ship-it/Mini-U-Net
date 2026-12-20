@@ -1,0 +1,16 @@
+suite,fit_preset,cache_mode,n_cases,wall_ms_mean,wall_ms_median,wall_ms_p95,t_preprocessing_ms,t_segmentation_ms,t_guided_filter_ms,t_morphology_ms,t_pose_ms,t_parsing_ms,t_landmark_ms,t_geo_safety_ms,t_occlusion_ms,t_warping_ms,t_coverage_refine_ms,t_color_corr_ms,t_restore_ms,t_blending_ms,cached_zero_stages_min,cached_zero_stages_max,cold_all5_executed,warm_all5_0ms
+paired_gt_24,follow_product,cold,24,1465.7283,1434.205,1733.39,10.1996,21.0904,59.3,8.6688,39.9571,955.3075,18.4767,16.49,31.7146,18.2662,0.0,21.0358,101.1483,42.1975,0,0,True,False
+paired_gt_24,follow_product,warm_run,24,334.8421,294.355,521.653,10.0092,0.0,0.0,0.0,0.0,0.0,15.9104,19.0429,29.7683,18.1762,0.0,21.0888,95.5371,43.4583,5,5,False,True
+paired_gt_24,follow_product,warm_ctx_render,24,295.4621,249.87,476.4015,0.0,0.0,0.0,0.0,0.0,0.0,15.6358,16.7442,28.6379,18.4604,0.0,18.5512,97.1808,40.3613,5,5,False,True
+paired_gt_24,match_old_garment,cold,24,1481.5288,1462.115,1699.1965,10.3171,18.49,58.3792,7.9363,40.7196,947.3462,34.9621,29.78,27.9838,17.2629,6.5154,17.1346,109.5908,43.9013,0,0,True,False
+paired_gt_24,match_old_garment,warm_run,24,374.6783,329.94,559.1675,9.9396,0.0,0.0,0.0,0.0,0.0,35.01,29.6992,27.3429,16.055,6.1808,17.7167,109.8325,42.3071,5,5,False,True
+paired_gt_24,match_old_garment,warm_ctx_render,24,345.7979,297.875,517.4895,0.0,0.0,0.0,0.0,0.0,0.0,35.7492,28.5275,28.4037,17.4808,6.3675,17.305,108.6063,41.2492,5,5,False,True
+unpaired_cross_24,follow_product,cold,24,1446.0321,1422.305,1688.485,9.05,19.3633,55.9179,8.5258,38.9492,949.8183,18.1521,17.1579,29.6779,16.9796,0.0,19.0658,98.4808,41.7137,0,0,True,False
+unpaired_cross_24,follow_product,warm_run,24,336.0071,285.145,512.748,8.3979,0.0,0.0,0.0,0.0,0.0,19.0783,14.0121,28.4112,17.495,0.0,19.0133,100.2687,42.4854,5,5,False,True
+unpaired_cross_24,follow_product,warm_ctx_render,24,293.1613,247.3,461.4815,0.0,0.0,0.0,0.0,0.0,0.0,16.2808,13.5375,29.0008,16.4883,0.0,16.7908,94.7758,40.0867,5,5,False,True
+unpaired_cross_24,match_old_garment,cold,24,1473.1546,1435.275,1749.1795,9.6067,19.7317,59.8,8.3371,39.4979,942.4871,33.3562,29.0883,30.0996,14.565,7.6204,16.3217,102.4417,40.85,0,0,True,False
+unpaired_cross_24,match_old_garment,warm_run,24,372.6988,304.735,570.432,8.3921,0.0,0.0,0.0,0.0,0.0,38.1388,27.8417,29.5446,14.3517,6.6446,16.815,99.9779,42.5304,5,5,False,True
+unpaired_cross_24,match_old_garment,warm_ctx_render,24,338.5125,275.22,524.194,0.0,0.0,0.0,0.0,0.0,0.0,34.0246,26.2588,29.3983,12.7346,5.6879,16.6767,100.9283,40.93,5,5,False,True
+fullbody_multicat_5,follow_product,cold,5,1600.798,1612.4,1664.528,52.87,20.894,95.138,18.64,39.692,973.342,11.062,25.862,45.288,30.808,0.0,31.39,78.894,67.488,0,0,True,False
+fullbody_multicat_5,follow_product,warm_run,5,415.368,431.05,466.292,54.698,0.0,0.0,0.0,0.0,0.0,10.86,21.822,40.45,37.378,0.0,36.172,65.416,76.342,5,5,False,True
+fullbody_multicat_5,follow_product,warm_ctx_render,5,343.358,339.95,401.428,0.0,0.0,0.0,0.0,0.0,0.0,10.534,21.39,41.264,30.532,0.0,32.722,71.468,71.182,5,5,False,True

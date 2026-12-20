@@ -112,7 +112,7 @@ def compute_restore_regions(
         )
 
     gt = (garment_type or "short_sleeve").lower().strip()
-    if gt == "dress":
+    if gt in ("dress", "short_dress", "long_dress"):
         # Always replace old upper top/dress; only replace pants/skirt/belt above dress hem
         # (pants behind the dress are directly covered by M_new_coverage; lower pants below
         # a shorter dress hem stay natural instead of being erased into empty space).
@@ -126,6 +126,19 @@ def compute_restore_regions(
         above_hem = np.zeros((h, w), dtype=bool)
         above_hem[:hem_y, :] = True
         old_bool = old_upper | (old_lower & above_hem)
+    elif gt in ("pants", "shorts", "skirt"):
+        old_bool = parsing.get_mask("pants", "skirt", "belt") > 127
+        if matched is not None:
+            waist_names = ("waist_outer_left", "waist_left")
+            hem_names = ("hem_outer_left", "hem_left", "hem_center")
+            waist_points = [matched.body_dict[name][1] for name in waist_names if name in matched.body_dict]
+            hem_points = [matched.body_dict[name][1] for name in hem_names if name in matched.body_dict]
+            if waist_points and hem_points:
+                region = np.zeros((h, w), dtype=bool)
+                top_y = int(np.clip(min(waist_points) - 8, 0, h))
+                bottom_y = int(np.clip(max(hem_points) + 8, top_y, h))
+                region[top_y:bottom_y, :] = True
+                old_bool &= region
     else:
         old_bool = parsing.get_mask("top", "dress") > 127
 

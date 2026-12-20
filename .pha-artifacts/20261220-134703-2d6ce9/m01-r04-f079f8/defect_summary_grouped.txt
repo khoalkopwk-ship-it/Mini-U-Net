@@ -1,0 +1,73 @@
+=== M01 GROUPED DEFECT TAXONOMY (ALL 53 CASES, SEPARATING WARP VALIDITY VS IMAGE QUALITY) ===
+
+[all_53_cases_follow_product] (N=53)
+  Axis A (Warp Validity): valid=41/53 (77.4%), rejected=12/53 (22.6%)
+    Rejected IDs: paired_05_00034_00, paired_08_00057_00, paired_14_viton_00001, paired_16_viton_00003, paired_17_viton_00004, paired_24_viton_00011, cross_04_00017_00_to_00034_00, cross_07_00055_00_to_00057_00, cross_13_viton_00000_to_viton_00001, cross_15_viton_00002_to_viton_00003, cross_16_viton_00003_to_viton_00004, cross_23_viton_00010_to_viton_00011
+  Axis B (Visual Quality among 41 VALID warps):
+    Valid WITH >=1 visual defect flag : 41/41 (multi=39, single=2)
+    Valid with 0 visual defect flags  : 0/41 (none)
+    G1 Solver degradation (damp/fallback/stretch): 21/41
+    G2 Placement / silhouette mismatch           : 28/41
+    G3 Restoration smear / arm-skin tubes        : 32/41
+    G4 Collar notch / occlusion leakage          : 14/41
+    G5 Low GT fidelity / core color drift        : 17/41
+
+[paired_gt_24_follow_product] (N=24)
+  Axis A (Warp Validity): valid=18/24 (75.0%), rejected=6/24 (25.0%)
+    Rejected IDs: paired_05_00034_00, paired_08_00057_00, paired_14_viton_00001, paired_16_viton_00003, paired_17_viton_00004, paired_24_viton_00011
+  Axis B (Visual Quality among 18 VALID warps):
+    Valid WITH >=1 visual defect flag : 18/18 (multi=18, single=0)
+    Valid with 0 visual defect flags  : 0/18 (none)
+    G1 Solver degradation (damp/fallback/stretch): 8/18
+    G2 Placement / silhouette mismatch           : 9/18
+    G3 Restoration smear / arm-skin tubes        : 15/18
+    G4 Collar notch / occlusion leakage          : 6/18
+    G5 Low GT fidelity / core color drift        : 15/18
+
+[paired_gt_24_match_old_garment] (N=24)
+  Axis A (Warp Validity): valid=18/24 (75.0%), rejected=6/24 (25.0%)
+    Rejected IDs: paired_08_00057_00, paired_14_viton_00001, paired_16_viton_00003, paired_17_viton_00004, paired_21_viton_00008, paired_24_viton_00011
+  Axis B (Visual Quality among 18 VALID warps):
+    Valid WITH >=1 visual defect flag : 17/18 (multi=17, single=0)
+    Valid with 0 visual defect flags  : 1/18 (paired_19_viton_00006)
+    G1 Solver degradation (damp/fallback/stretch): 17/18
+    G2 Placement / silhouette mismatch           : 2/18
+    G3 Restoration smear / arm-skin tubes        : 12/18
+    G4 Collar notch / occlusion leakage          : 3/18
+    G5 Low GT fidelity / core color drift        : 14/18
+
+[unpaired_cross_24_follow_product] (N=24)
+  Axis A (Warp Validity): valid=18/24 (75.0%), rejected=6/24 (25.0%)
+    Rejected IDs: cross_04_00017_00_to_00034_00, cross_07_00055_00_to_00057_00, cross_13_viton_00000_to_viton_00001, cross_15_viton_00002_to_viton_00003, cross_16_viton_00003_to_viton_00004, cross_23_viton_00010_to_viton_00011
+  Axis B (Visual Quality among 18 VALID warps):
+    Valid WITH >=1 visual defect flag : 18/18 (multi=16, single=2)
+    Valid with 0 visual defect flags  : 0/18 (none)
+    G1 Solver degradation (damp/fallback/stretch): 9/18
+    G2 Placement / silhouette mismatch           : 14/18
+    G3 Restoration smear / arm-skin tubes        : 15/18
+    G4 Collar notch / occlusion leakage          : 5/18
+    G5 Low GT fidelity / core color drift        : 1/18
+
+[unpaired_cross_24_match_old_garment] (N=24)
+  Axis A (Warp Validity): valid=17/24 (70.8%), rejected=7/24 (29.2%)
+    Rejected IDs: cross_04_00017_00_to_00034_00, cross_07_00055_00_to_00057_00, cross_13_viton_00000_to_viton_00001, cross_15_viton_00002_to_viton_00003, cross_16_viton_00003_to_viton_00004, cross_21_viton_00008_to_viton_00009, cross_23_viton_00010_to_viton_00011
+  Axis B (Visual Quality among 17 VALID warps):
+    Valid WITH >=1 visual defect flag : 14/17 (multi=9, single=5)
+    Valid with 0 visual defect flags  : 3/17 (cross_03_00013_00_to_00017_00, cross_18_viton_00005_to_viton_00006, cross_19_viton_00006_to_viton_00007)
+    G1 Solver degradation (damp/fallback/stretch): 14/17
+    G2 Placement / silhouette mismatch           : 2/17
+    G3 Restoration smear / arm-skin tubes        : 8/17
+    G4 Collar notch / occlusion leakage          : 3/17
+    G5 Low GT fidelity / core color drift        : 1/17
+
+[fullbody_multicat_5_follow_product] (N=5)
+  Axis A (Warp Validity): valid=5/5 (100.0%), rejected=0/5 (0.0%)
+    Rejected IDs: none
+  Axis B (Visual Quality among 5 VALID warps):
+    Valid WITH >=1 visual defect flag : 5/5 (multi=5, single=0)
+    Valid with 0 visual defect flags  : 0/5 (none)
+    G1 Solver degradation (damp/fallback/stretch): 4/5
+    G2 Placement / silhouette mismatch           : 5/5
+    G3 Restoration smear / arm-skin tubes        : 2/5
+    G4 Collar notch / occlusion leakage          : 3/5
+    G5 Low GT fidelity / core color drift        : 1/5

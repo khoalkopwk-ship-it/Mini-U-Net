@@ -1,0 +1,59 @@
+=== M01 BASELINE — ROUND 3 INDEPENDENT EXTRACTION & AUDIT ===
+No pipeline code modified; no benchmark re-run (existing R2 artifacts verified 100% consistent against raw CSVs; pytest re-run independently).
+
+1. PIPELINE STEPS (processing/pipeline.py: VirtualTryOnPipeline)
+   Cold path (prepare_context + render_from_context):
+     1) Preprocessing (load RGB/RGBA, resize_max_dim)
+     2) Garment Segmentation (Mini U-Net ONNX / Auto-Alpha / GrabCut fallback) [cached]
+     3) Guided Filter on prob map [cached]
+     4) Thresholding & Morphology + Fringe Decontamination [cached]
+     5) Pose Detection (MediaPipe Pose) [cached]
+     6) Human Parsing (FASHN/SegFormer ONNX) [cached; dominant bottleneck ~942-973 ms]
+     7) Front Neckline Refinement (short_sleeve, non-alpha)
+     8) Landmark Matching (body targets per garment_type & fit_preset)
+     9) Geometry Safety (regularize_warp_landmarks)
+    10) Occlusion Masks (face, hair, hands, confidence-weighted arms)
+    11) Geometric Warping (TPS / Piecewise / Perspective / Affine + validation/fallback)
+    12) Coverage Refine (match_old_garment + short_sleeve only, max_gap=8 px)
+    13) Illumination / Color Correction (CIELAB + controlled histogram)
+    14) Old-Garment Restoration (Stage 4: exposed old-garment Telea/skin)
+    15) Blending & Strict Editable-ROI Preservation (outside_roi_max_diff = 0)
+   Warm path: warm_run skips steps 2-6 (0.0 ms each); warm_ctx_render skips steps 1-6. Cold vs Warm pixel parity: 101/101 bit-exact.
+
+2. CASES, COLD/WARM TIMING (MEAN & P95), WARP REJECTION, QUALITY (ALL GROUPS)
+   Suite / Mode                      | N  | Cold mean / p95 (ms) | Warm_run mean / p95 (ms) | Warm_ctx mean / p95 (ms) | Warp Valid / Rej | ExposedOld(v) | MaskIoU(v) | Stretch(v) | Valid w/ Defect (G1/G2/G3/G4/G5)
+   paired_gt_24 / follow_product     | 24 | 1465.7 / 1733.4      | 334.8 / 521.7            | 295.5 / 476.4            | 18 / 6 (25.0%)   | 0.2051        | 0.6752     | 2.169      | 18/18 (8/9/15/6/15)
+   paired_gt_24 / match_old_garment  | 24 | 1481.5 / 1699.2      | 374.7 / 559.2            | 345.8 / 517.5            | 18 / 6 (25.0%)   | 0.1575        | 0.8523     | 2.224      | 17/18 (17/2/12/3/14)
+   unpaired_cross_24 / follow        | 24 | 1446.0 / 1688.5      | 336.0 / 512.7            | 293.2 / 461.5            | 18 / 6 (25.0%)   | 0.2084        | 0.6252     | 2.171      | 18/18 (9/14/15/5/1)
+   unpaired_cross_24 / match_old     | 24 | 1473.2 / 1749.2      | 372.7 / 570.4            | 338.5 / 524.2            | 17 / 7 (29.2%)   | 0.1510        | 0.8303     | 2.485      | 14/17 (14/2/8/3/1)
+   fullbody_multicat_5 / follow      |  5 | 1600.8 / 1664.5      | 415.4 / 466.3            | 343.4 / 401.4            |  5 / 0 (0.0%)    | 0.2296        | 0.5769     | 1.910      |  5/5  (4/5/2/3/1)
+   ALL 53 default (follow_product)   | 53 | —                    | —                        | —                        | 41 / 12 (22.6%)  | —             | —          | —          | 41/41 (21/28/32/14/17)
+
+   Paired GT Quality (valid_only N=18; rejected cases copy GT unchanged so all-24 PSNR/SSIM is artificially inflated):
+     - paired_gt / follow_product    (N=18 valid): Full PSNR=18.17 dB, SSIM=0.8558, L1=11.52 | ROI PSNR=12.63 dB, SSIM=0.4965, L1=39.53 (all-24 caveat: Full PSNR=38.62, ROI SSIM=0.6224)
+     - paired_gt / match_old_garment (N=18 valid): Full PSNR=20.32 dB, SSIM=0.8905, L1=8.78  | ROI PSNR=14.09 dB, SSIM=0.5606, L1=34.43 (all-24 caveat: Full PSNR=40.24, ROI SSIM=0.6705)
+
+   Segmentation Test90 (N=90 x 3 domains, Mini U-Net ONNX + GF + Morph):
+     - studio:               IoU=0.9531, Dice=0.9750, BIoU=0.7785 | mean=40.46 ms, p95=50.73 ms
+     - synthetic_near_color: IoU=0.8951, Dice=0.9409, BIoU=0.6406 | mean=41.85 ms, p95=48.79 ms
+     - synthetic_cluttered:  IoU=0.8192, Dice=0.8928, BIoU=0.5830 | mean=43.34 ms, p95=59.78 ms
+     - MACRO-3 AVG:          IoU=0.8891, Dice=0.9362, BIoU=0.6674
+
+3. RAM / VRAM PEAK & CPU/GPU BACKEND (verified against memory_vram_profile.json & 999 timeline rows / 145 GPU queries)
+   - Process OS Peak Working Set: 1714.62 MiB (1.6744 GiB) [first seen: unpaired_cross_24]
+   - Process Sampled Peak RSS:    1698.30 MiB [phase: paired_gt_24]
+   - Process Peak Private Bytes:  2717.50 MiB (2.6538 GiB) [phase: unpaired_cross_24]
+   - 14 GB RAM Budget (14336 MiB): within_limit=True (headroom=12.326 GiB working set / 11.346 GiB private)
+   - GPU Hardware (nvidia-smi):   NVIDIA GeForce RTX 3060 (driver 610.88, 12288 MiB total)
+   - Process Peak VRAM:           0.0 MiB across all 145 GPU queries
+   - Device Peak VRAM Used:       898.0 MiB (OS/desktop baseline; live check 856 MiB)
+   - Runtime Backend:             Python 3.11.18 | torch 2.16.0+cpu (CUDA=False) | onnxruntime 1.32.0 ['AzureExecutionProvider', 'CPUExecutionProvider'] (CPU-only; no CUDAExecutionProvider)
+
+4. MANIFEST VS DISK RECONCILIATION (ZERO MISSING / ZERO EXTRA)
+   - Inputs:  52/52 (25 persons + 27 garments), missing_inputs=[], extra_inputs=[]
+   - Cases:   53/53 (24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat)
+   - Outputs: 56/56 PNGs on disk (24 paired_gt strips + 24 unpaired_cross strips + 5 fullbody_multicat strips + 3 contact sheets), missing_pngs=[], extra_pngs=[], invalid_pngs=[]
+
+5. INDEPENDENT PYTEST RESULT (42 collected: 41 passed, 1 failed in 25.62s)
+   - FAILED tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+   - Root cause: AssertionError assert 0 > 500; flipped_triangles=[(12, 10, 9)] at ['armpit_right', 'cuff_inner_right', 'cuff_outer_right'], tps_fold_ratio=0.04459 -> all 5 warp candidates rejected -> empty warped_mask.

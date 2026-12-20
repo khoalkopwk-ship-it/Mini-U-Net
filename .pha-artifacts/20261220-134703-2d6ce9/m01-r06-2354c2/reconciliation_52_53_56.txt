@@ -1,0 +1,70 @@
+=== FIXED RECONCILIATION: 52 INPUT FILES <-> 53 TEST CASES <-> 56 OUTPUT IMAGES ===
+Inputs : 52 total (25 persons + 27 garments), covered=52/52, missing=[]
+Cases  : 53 total (24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat)
+Outputs: 56 PNGs (53 per-case strips + 3 contact sheets; verified on disk=56)
+
+Formula:
+  - Inputs : 25 persons (12 VITON-HD + 12 VITON + 1 fullbody.png) + 27 garments (12 VITON-HD + 12 VITON + dam.png + quan.png + vay.png) = 52 files
+  - Cases  : 24 paired_gt + 24 unpaired_cross + 5 fullbody_multicat (dam x2 [long_dress, dress], quan, vay, 00017_00) = 53 cases
+  - Person refs  : 24 persons x 2 cases (1 paired + 1 cross) + 1 fullbody.png x 5 cases = 53 case person slots
+  - Garment refs : 23 garments x 2 cases + 00017_00.jpg x 3 cases + dam.png x 2 cases + quan.png x 1 + vay.png x 1 = 53 case garment slots
+  - Outputs: 24 paired_gt strips + 24 unpaired_cross strips + 5 fullbody_multicat strips + 3 contact sheets = 56 PNG images
+
+Fixed Case Manifest (53 cases -> 53 strips + 3 contact sheets = 56 PNGs):
+ # | case_id                            | person           | garment          | type         | follow_valid | match_valid | output_image
+--------------------------------------------------------------------------------------------------------------------------------------------
+ 1 | paired_01_00006_00                 | 00006_00.jpg     | 00006_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_01_00006_00.png
+ 2 | paired_02_00008_00                 | 00008_00.jpg     | 00008_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_02_00008_00.png
+ 3 | paired_03_00013_00                 | 00013_00.jpg     | 00013_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_03_00013_00.png
+ 4 | paired_04_00017_00                 | 00017_00.jpg     | 00017_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_04_00017_00.png
+ 5 | paired_05_00034_00                 | 00034_00.jpg     | 00034_00.jpg     | short_sleeve | False        | True        | paired_gt/paired_05_00034_00.png
+ 6 | paired_06_00035_00                 | 00035_00.jpg     | 00035_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_06_00035_00.png
+ 7 | paired_07_00055_00                 | 00055_00.jpg     | 00055_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_07_00055_00.png
+ 8 | paired_08_00057_00                 | 00057_00.jpg     | 00057_00.jpg     | short_sleeve | False        | False       | paired_gt/paired_08_00057_00.png
+ 9 | paired_09_00064_00                 | 00064_00.jpg     | 00064_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_09_00064_00.png
+10 | paired_10_00067_00                 | 00067_00.jpg     | 00067_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_10_00067_00.png
+11 | paired_11_00069_00                 | 00069_00.jpg     | 00069_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_11_00069_00.png
+12 | paired_12_00071_00                 | 00071_00.jpg     | 00071_00.jpg     | short_sleeve | True         | True        | paired_gt/paired_12_00071_00.png
+13 | paired_13_viton_00000              | viton_00000.jpg  | viton_00000.jpg  | short_sleeve | True         | True        | paired_gt/paired_13_viton_00000.png
+14 | paired_14_viton_00001              | viton_00001.jpg  | viton_00001.jpg  | short_sleeve | False        | False       | paired_gt/paired_14_viton_00001.png
+15 | paired_15_viton_00002              | viton_00002.jpg  | viton_00002.jpg  | short_sleeve | True         | True        | paired_gt/paired_15_viton_00002.png
+16 | paired_16_viton_00003              | viton_00003.jpg  | viton_00003.jpg  | short_sleeve | False        | False       | paired_gt/paired_16_viton_00003.png
+17 | paired_17_viton_00004              | viton_00004.jpg  | viton_00004.jpg  | short_sleeve | False        | False       | paired_gt/paired_17_viton_00004.png
+18 | paired_18_viton_00005              | viton_00005.jpg  | viton_00005.jpg  | short_sleeve | True         | True        | paired_gt/paired_18_viton_00005.png
+19 | paired_19_viton_00006              | viton_00006.jpg  | viton_00006.jpg  | short_sleeve | True         | True        | paired_gt/paired_19_viton_00006.png
+20 | paired_20_viton_00007              | viton_00007.jpg  | viton_00007.jpg  | short_sleeve | True         | True        | paired_gt/paired_20_viton_00007.png
+21 | paired_21_viton_00008              | viton_00008.jpg  | viton_00008.jpg  | short_sleeve | True         | False       | paired_gt/paired_21_viton_00008.png
+22 | paired_22_viton_00009              | viton_00009.jpg  | viton_00009.jpg  | short_sleeve | True         | True        | paired_gt/paired_22_viton_00009.png
+23 | paired_23_viton_00010              | viton_00010.jpg  | viton_00010.jpg  | short_sleeve | True         | True        | paired_gt/paired_23_viton_00010.png
+24 | paired_24_viton_00011              | viton_00011.jpg  | viton_00011.jpg  | short_sleeve | False        | False       | paired_gt/paired_24_viton_00011.png
+25 | cross_01_00006_00_to_00008_00      | 00006_00.jpg     | 00008_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_01_00006_00_to_00008_00.png
+26 | cross_02_00008_00_to_00013_00      | 00008_00.jpg     | 00013_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_02_00008_00_to_00013_00.png
+27 | cross_03_00013_00_to_00017_00      | 00013_00.jpg     | 00017_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_03_00013_00_to_00017_00.png
+28 | cross_04_00017_00_to_00034_00      | 00017_00.jpg     | 00034_00.jpg     | short_sleeve | False        | False       | unpaired_cross/cross_04_00017_00_to_00034_00.png
+29 | cross_05_00034_00_to_00035_00      | 00034_00.jpg     | 00035_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_05_00034_00_to_00035_00.png
+30 | cross_06_00035_00_to_00055_00      | 00035_00.jpg     | 00055_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_06_00035_00_to_00055_00.png
+31 | cross_07_00055_00_to_00057_00      | 00055_00.jpg     | 00057_00.jpg     | short_sleeve | False        | False       | unpaired_cross/cross_07_00055_00_to_00057_00.png
+32 | cross_08_00057_00_to_00064_00      | 00057_00.jpg     | 00064_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_08_00057_00_to_00064_00.png
+33 | cross_09_00064_00_to_00067_00      | 00064_00.jpg     | 00067_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_09_00064_00_to_00067_00.png
+34 | cross_10_00067_00_to_00069_00      | 00067_00.jpg     | 00069_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_10_00067_00_to_00069_00.png
+35 | cross_11_00069_00_to_00071_00      | 00069_00.jpg     | 00071_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_11_00069_00_to_00071_00.png
+36 | cross_12_00071_00_to_00006_00      | 00071_00.jpg     | 00006_00.jpg     | short_sleeve | True         | True        | unpaired_cross/cross_12_00071_00_to_00006_00.png
+37 | cross_13_viton_00000_to_viton_00001 | viton_00000.jpg  | viton_00001.jpg  | short_sleeve | False        | False       | unpaired_cross/cross_13_viton_00000_to_viton_00001.png
+38 | cross_14_viton_00001_to_viton_00002 | viton_00001.jpg  | viton_00002.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_14_viton_00001_to_viton_00002.png
+39 | cross_15_viton_00002_to_viton_00003 | viton_00002.jpg  | viton_00003.jpg  | short_sleeve | False        | False       | unpaired_cross/cross_15_viton_00002_to_viton_00003.png
+40 | cross_16_viton_00003_to_viton_00004 | viton_00003.jpg  | viton_00004.jpg  | short_sleeve | False        | False       | unpaired_cross/cross_16_viton_00003_to_viton_00004.png
+41 | cross_17_viton_00004_to_viton_00005 | viton_00004.jpg  | viton_00005.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_17_viton_00004_to_viton_00005.png
+42 | cross_18_viton_00005_to_viton_00006 | viton_00005.jpg  | viton_00006.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_18_viton_00005_to_viton_00006.png
+43 | cross_19_viton_00006_to_viton_00007 | viton_00006.jpg  | viton_00007.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_19_viton_00006_to_viton_00007.png
+44 | cross_20_viton_00007_to_viton_00008 | viton_00007.jpg  | viton_00008.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_20_viton_00007_to_viton_00008.png
+45 | cross_21_viton_00008_to_viton_00009 | viton_00008.jpg  | viton_00009.jpg  | short_sleeve | True         | False       | unpaired_cross/cross_21_viton_00008_to_viton_00009.png
+46 | cross_22_viton_00009_to_viton_00010 | viton_00009.jpg  | viton_00010.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_22_viton_00009_to_viton_00010.png
+47 | cross_23_viton_00010_to_viton_00011 | viton_00010.jpg  | viton_00011.jpg  | short_sleeve | False        | False       | unpaired_cross/cross_23_viton_00010_to_viton_00011.png
+48 | cross_24_viton_00011_to_viton_00000 | viton_00011.jpg  | viton_00000.jpg  | short_sleeve | True         | True        | unpaired_cross/cross_24_viton_00011_to_viton_00000.png
+49 | fullbody_01_dam_long_dress         | fullbody.png     | dam.png          | long_dress   | True         |             | fullbody_multicat/fullbody_01_dam_long_dress.png
+50 | fullbody_02_dam_dress              | fullbody.png     | dam.png          | dress        | True         |             | fullbody_multicat/fullbody_02_dam_dress.png
+51 | fullbody_03_quan_pants             | fullbody.png     | quan.png         | pants        | True         |             | fullbody_multicat/fullbody_03_quan_pants.png
+52 | fullbody_04_vay_skirt              | fullbody.png     | vay.png          | skirt        | True         |             | fullbody_multicat/fullbody_04_vay_skirt.png
+53 | fullbody_05_00017_short_sleeve     | fullbody.png     | 00017_00.jpg     | short_sleeve | True         |             | fullbody_multicat/fullbody_05_00017_short_sleeve.png
+--------------------------------------------------------------------------------------------------------------------------------------------
+Contact sheets (3 overview PNGs): contact_sheet_paired_gt.png, contact_sheet_unpaired_cross.png, contact_sheet_fullbody.png

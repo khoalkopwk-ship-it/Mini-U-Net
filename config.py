@@ -122,7 +122,7 @@ class ProcessingConfig:
     color_strength: float = 0.45
     enable_occlusion: bool = True
     human_parsing_backend: str = "auto"  # auto | fashn_onnx | schp_atr_onnx | schp_lip_onnx | none
-    garment_type: str = "short_sleeve"  # short_sleeve | long_sleeve | dress
+    garment_type: str = "short_sleeve"  # sleeveless | short_sleeve | long_sleeve | dress
     fit_preset: str = "follow_product"  # match_old_garment | follow_product
     enable_old_garment_restore: bool = True
     restore_method: str = "opencv"  # opencv | auto | lama_onnx | none

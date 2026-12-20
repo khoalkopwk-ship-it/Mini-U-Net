@@ -1,0 +1,49 @@
+=== M01 BASELINE SUMMARY (ROUND 2 — VERIFIED FULL-SESSION & COLD/WARM) ===
+Total elapsed: 297.76 s
+Python: 3.11.18 | ORT: 1.32.0 ['AzureExecutionProvider', 'CPUExecutionProvider']
+Torch: 2.16.0+cpu (CUDA=False) | skimage=False
+
+--- Full-Session RAM & VRAM Peak Profile (Continuous 0.25s RAM / 2.0s GPU + Phase Snapshots) ---
+  Process OS Peak Working Set : 1714.62 MiB (1.6744 GiB) [first seen: unpaired_cross_24]
+  Process Sampled Peak RSS    : 1698.3 MiB [phase: paired_gt_24]
+  Process Peak Private Bytes  : 2717.5 MiB (2.6538 GiB) [phase: unpaired_cross_24]
+  14 GB RAM Budget Check      : limit=14.0 GB (14336.0 MiB) -> within_limit=True (headroom=12.326 GiB)
+  System RAM                  : total=15.857 GiB | peak_used=10.952 GiB | min_avail=4.905 GiB
+  GPU & VRAM                  : NVIDIA GeForce RTX 3060 (12288.0 MiB) | Process Peak VRAM=0.0 MiB | Device Peak VRAM=898.0 MiB
+
+--- Fixed Manifest Reconciliation (52 Inputs <-> 53 Cases <-> 56 Outputs) ---
+  Inputs : 52/52 (persons=25, garments=27, missing=0)
+  Cases  : 53 (paired_gt=24, unpaired_cross=24, fullbody_multicat=5)
+  Outputs: 56 PNGs on disk (53 strips + 3 contact sheets)
+
+--- Segmentation Test (N=90 x 3 domains, Mini U-Net ONNX + GuidedFilter + Morph) ---
+  studio                 IoU=0.9531 Dice=0.9749 BIoU=0.7785 Prec=0.9660 Rec=0.9860 | mean=40.5ms p95=50.7ms
+  synthetic_near_color   IoU=0.8951 Dice=0.9409 BIoU=0.6406 Prec=0.9052 Rec=0.9878 | mean=41.9ms p95=48.8ms
+  synthetic_cluttered    IoU=0.8192 Dice=0.8929 BIoU=0.5830 Prec=0.8396 Rec=0.9601 | mean=43.3ms p95=59.8ms
+  MACRO-3 AVG            IoU=0.8891 Dice=0.9362 BIoU=0.6674
+
+--- End-to-End Timing Matrix: Verified COLD vs WARM_RUN vs WARM_CTX_RENDER ---
+  Cold vs Warm bit-exact pixel parity: follow=48/48, match_old=48/48, fullbody=5/5
+  paired_gt_24__follow_product__cold                 n=24 | mean= 1465.7ms med= 1434.2ms p95= 1733.4ms | parse= 955.3ms seg=21.1ms 0ms_stages=0..0
+  paired_gt_24__follow_product__warm_run             n=24 | mean=  334.8ms med=  294.4ms p95=  521.7ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  paired_gt_24__follow_product__warm_ctx_render      n=24 | mean=  295.5ms med=  249.9ms p95=  476.4ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  paired_gt_24__match_old_garment__cold              n=24 | mean= 1481.5ms med= 1462.1ms p95= 1699.2ms | parse= 947.3ms seg=18.5ms 0ms_stages=0..0
+  paired_gt_24__match_old_garment__warm_run          n=24 | mean=  374.7ms med=  329.9ms p95=  559.2ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  paired_gt_24__match_old_garment__warm_ctx_render   n=24 | mean=  345.8ms med=  297.9ms p95=  517.5ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  unpaired_cross_24__follow_product__cold            n=24 | mean= 1446.0ms med= 1422.3ms p95= 1688.5ms | parse= 949.8ms seg=19.4ms 0ms_stages=0..0
+  unpaired_cross_24__follow_product__warm_run        n=24 | mean=  336.0ms med=  285.1ms p95=  512.7ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  unpaired_cross_24__follow_product__warm_ctx_render n=24 | mean=  293.2ms med=  247.3ms p95=  461.5ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  unpaired_cross_24__match_old_garment__cold         n=24 | mean= 1473.2ms med= 1435.3ms p95= 1749.2ms | parse= 942.5ms seg=19.7ms 0ms_stages=0..0
+  unpaired_cross_24__match_old_garment__warm_run     n=24 | mean=  372.7ms med=  304.7ms p95=  570.4ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  unpaired_cross_24__match_old_garment__warm_ctx_render n=24 | mean=  338.5ms med=  275.2ms p95=  524.2ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  fullbody_multicat_5__follow_product__cold          n= 5 | mean= 1600.8ms med= 1612.4ms p95= 1664.5ms | parse= 973.3ms seg=20.9ms 0ms_stages=0..0
+  fullbody_multicat_5__follow_product__warm_run      n= 5 | mean=  415.4ms med=  431.1ms p95=  466.3ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+  fullbody_multicat_5__follow_product__warm_ctx_render n= 5 | mean=  343.4ms med=  339.9ms p95=  401.4ms | parse=   0.0ms seg= 0.0ms 0ms_stages=5..5
+
+--- Quality & Grouped Defects (Cold Canonical Runs; Warp Validity vs Visual Quality) ---
+  all_53_default_follow_product        n=53 | valid=41 rej=12 | valid_w_defects=41/41 (G1=21 G2=28 G3=32 G4=14 G5=17)
+  paired_gt_24_follow_product          n=24 | valid=18 rej= 6 | valid_w_defects=18/18 (G1=8 G2=9 G3=15 G4=6 G5=15)
+  paired_gt_24_match_old_garment       n=24 | valid=18 rej= 6 | valid_w_defects=17/18 (G1=17 G2=2 G3=12 G4=3 G5=14)
+  unpaired_cross_24_follow_product     n=24 | valid=18 rej= 6 | valid_w_defects=18/18 (G1=9 G2=14 G3=15 G4=5 G5=1)
+  unpaired_cross_24_match_old_garment  n=24 | valid=17 rej= 7 | valid_w_defects=14/17 (G1=14 G2=2 G3=8 G4=3 G5=1)
+  fullbody_multicat_5_follow_product   n= 5 | valid= 5 rej= 0 | valid_w_defects= 5/ 5 (G1=4 G2=5 G3=2 G4=3 G5=1)

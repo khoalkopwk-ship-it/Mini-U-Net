@@ -1,0 +1,105 @@
+M01 BASELINE DEFECT DIAGNOSIS & PIPELINE AUDIT
+==============================================
+Workspace: D:\Mini-U-Net-V4
+Evidence Dir: D:\Mini-U-Net-V4\.pha-artifacts\20261220-134703-2d6ce9\m01-r01-5c1283
+
+1. ENVIRONMENT & INFRASTRUCTURE BLOCKERS (IMMEDIATE REPORT)
+-----------------------------------------------------------
+- GPU Hardware: NVIDIA GeForce RTX 3060 (12,288 MiB total, ~10,890 MiB free, driver 610.88).
+- GPU Utilization: 0.0 MiB process VRAM (100% CPU execution).
+  * .venv has torch==2.16.0+cpu (CUDA=False) and onnxruntime==1.32.0 CPU-only
+    (providers: ['AzureExecutionProvider', 'CPUExecutionProvider'], no CUDAExecutionProvider).
+  * processing/human_parsing.py defaults HumanParser(use_gpu=False) and
+    processing/segmentation.py hardcodes CPUExecutionProvider.
+- Broken .venv Launcher: .venv/pyvenv.cfg references missing path
+  C:\Users\Hp\AppData\Local\Programs\Python\Python311\python.exe.
+  Workaround used: C:\Users\Pha\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\python.exe
+  with PYTHONPATH=D:\Mini-U-Net-V4\.venv\Lib\site-packages;D:\Mini-U-Net-V4.
+- Missing Training/Eval Dependencies: scikit-image and onnx are absent from .venv,
+  preventing evaluation/stage6_ablation.py and evaluation/upgrade_v3_benchmark.py from importing.
+- Existing Unit Test Failure (unmodified repo):
+  pytest -v tests/ -> 41 passed, 1 FAILED:
+  tests/test_processing.py::test_landmarks_and_all_four_warp_methods_synchronized
+  (All warp candidates rejected including affine due to 1 flipped triangle on right sleeve).
+
+2. CURRENT PIPELINE STAGES & MEASURED LATENCY (COLD UNCACHED, 768x576 / 512x384)
+---------------------------------------------------------------------------------
+Garment Branch:
+  1. Preprocessing (load RGB/alpha, resize max_dim=768)             :   8.3 - 53.2 ms
+  2. Garment Segmentation (Auto-Alpha -> Mini U-Net ONNX 256x256)   :  18.2 - 21.8 ms
+  3. Edge-Preserving Color Guided Filter (r=8, eps=1e-3)            :  54.8 - 94.8 ms
+  4. Morphology (thresh=0.55, open3, close5, LCC, bounded holefill) :   7.8 - 11.5 ms
+  5. Front Neckline Refinement (CIELAB chest-diff heuristic)        :  (included in prepare)
+Person Branch:
+  6. MediaPipe BlazePose (complexity=1, enable_segmentation=True)   :  38.6 - 39.9 ms
+  7. FASHN Human Parsing (SegFormer-B4 INT8 ONNX, 384x576 CPU)      : 938.5 - 1042.6 ms (~67% of total!)
+Fusion Branch:
+  8. Semantic Landmark Matching (11-26 pts, follow_product / match) :  12.3 - 15.8 ms (32 ms w/ adaptive_fit)
+  9. Geometry Safety Regularization (similarity-blend binary search):  13.4 - 25.8 ms
+ 10. Semantic Occlusion Masks (face, hair, bare neck, hands/arms)   :  27.2 - 45.8 ms
+ 11. Geometric Warping (TPS -> Mesh -> Piecewise -> Persp -> Aff)   :  16.0 - 31.5 ms
+ 12. Coverage Refinement (distanceTransform seam fill, match_old)   :   0.0 -  6.6 ms
+ 13. Color Correction (CIELAB L* + controlled histogram, str=0.45)  :  16.7 - 36.0 ms
+ 14. Exposed Old-Garment Restore (OpenCV Telea + arm skin capsule)  :  74.6 - 95.3 ms
+ 15. Alpha Compositing (opaque core, feather r=5, shadow, unsharp)  :  40.6 - 72.2 ms
+Total Cold Wall Time / Image:
+  - Paired GT (N=24): mean 1440.1 ms, median 1363.9 ms, p95 1755.8 ms
+  - Cross-Garment (N=24): mean 1401.2 ms, median 1373.0 ms, p95 1639.5 ms
+  - Fullbody Multi-Cat (N=5): mean 1676.1 ms, median 1688.0 ms, p95 1740.3 ms
+Warm Re-Render (match_old_garment cached ctx): mean 347.2 - 361.1 ms
+Peak Process RAM (RSS): 1573.57 MB (~1.54 GB, well under 14 GB budget)
+Peak Process VRAM: 0.0 MiB (CPU-only execution)
+
+3. PRIORITIZED DEFECTS & IMPROVEMENT DIRECTIONS (FOR M02+)
+----------------------------------------------------------
+[P0 - CRITICAL] 25% Complete Warp Rejection (6/24 paired, 6/24 cross follow, 7/24 cross match)
+  - Failing garments: 00034_00, 00057_00, viton_00001, viton_00003, viton_00004, viton_00011.
+  - Root causes:
+    (1) No auto garment silhouette/sleeve classification -> sleeveless & boxy garments forced
+        into 22-pt short_sleeve schema, creating flipped/self-crossing SOURCE landmarks.
+    (2) warp_affine / warp_perspective call validate_warp_mesh() on the triangle mesh and reject
+        globally valid affine/perspective warps when any single sleeve triangle flips.
+    (3) warp_tps computes tps_fold_ratio over rectangular bbox (including empty exterior pixels)
+        and rejects TPS if > 0.0, forcing 9-15/24 fallbacks to coarser mesh.
+  - Direction: Auto-classify garment topology (sleeveless/short/long) from mask contour;
+    validate source landmarks cleanly & decouple global warp validation from local sleeve mesh;
+    compute TPS Jacobian strictly inside warped garment mask with safe smoothing regularization.
+
+[P0 - CRITICAL] Severe Distortion in match_old_garment & Long-Sleeve/Multi-Category Geometry
+  - Long-sleeve -> short-sleeve under match_old_garment tears/stretches sleeves and warps logos
+    (cross_02, cross_06, paired_02).
+  - Lower-body pants (quan.png: 71.6% exposed old garment, collapsed narrow legs), skirt
+    (vay.png: 29.3% exposed, narrow float), dress (dam.png: sleeveless forced into sleeved
+    26-pt dress schema, damped=0.66, hem too short; long_dress identical to dress).
+  - Direction: Category-aware garment contour detection & parsing-guided target fitting for
+    sleeveless, long_sleeve, pants, skirt, dress; protect logo/torso aspect ratio in warp.
+
+[P1 - HIGH] Unnatural Arm Skin Restoration & Collar Cutout Artifacts
+  - _synthesize_arm_skin_in_restore paints flat blurry cylindrical skin tubes with visible halos
+    on exposed forearms (cross_02, cross_06, cross_11; exposed_old_ratio 20.5% mean, up to 52%).
+  - refine_front_neckline misses dark inner back-collars (00017_00) and creates sharp V/boxy
+    collar notches (cross_02, cross_03, cross_06).
+  - Direction: Improve background/skin boundary inpainting (patch-based / Exemplar / multi-scale
+    DIP blending with texture noise + edge-aware feathering) and contour-smoothed inner-collar
+    removal using LAB distance + concave neckline spline.
+
+[P1 - HIGH] Flat Shading ("Sticker Look") & Moderate Paired GT Fidelity
+  - Valid-only paired GT (N=18):
+      follow_product:    full PSNR=18.17 dB, SSIM=0.8558 | ROI PSNR=12.63 dB, SSIM=0.4965, L1=39.53
+      match_old_garment: full PSNR=20.32 dB, SSIM=0.8905 | ROI PSNR=14.09 dB, SSIM=0.5606, L1=34.43
+  - Direction: Add lightweight DIP shading transfer (extract low-frequency luminance shading map
+    from person's old garment / torso illumination field via guided/bilateral filter and modulate
+    new garment L* softly while preserving dye hue & logos), plus multi-band (Laplacian pyramid)
+    edge blending at garment seams.
+
+[P2 - MEDIUM] Segmentation Robustness on Near-Color & Cluttered Backgrounds (N=90 test)
+  - Studio: IoU=0.9531, BIoU=0.7785
+  - Near-color: IoU=0.8951, BIoU=0.6406 (worst 0.506)
+  - Cluttered: IoU=0.8192, BIoU=0.5830 (worst 0.348)
+  - Direction: Fine-tune Mini U-Net (if GPU/torch-cuda enabled) or add lightweight post-refinement
+    for light-on-light & cluttered edges while staying < 1M params and fast on CPU/GPU.
+
+[P2 - MEDIUM] Inference Latency Bottleneck (FASHN Parsing ~970ms CPU)
+  - FASHN SegFormer-B4 INT8 ONNX on CPU consumes ~67% of total cold latency.
+  - Direction: Enable CUDAExecutionProvider on RTX 3060 (if onnxruntime-gpu allowed in env) or
+    optimize preprocessing/downsampled parsing resolution & vectorized Guided Filter/restore.

@@ -1,0 +1,86 @@
+=== M01 BASELINE — ROUND 5 CONCISE PIPELINE, PER-STEP TIMING, BACKEND & VRAM SUMMARY ===
+Source: Existing verified raw CSVs/JSONs/56 PNGs (pipeline unmodified; 5-min benchmark not re-run).
+Dataset/Outputs: 52 inputs (25 persons, 27 garments) -> 53 cases (24 paired_gt, 24 cross, 5 fullbody) -> 56 PNGs verified intact.
+
+1. TIMING MEASUREMENT BASIS (HOW COLD / WARM / PER-STEP TIMES WERE MEASURED)
+   - Per-step timings: `time.perf_counter()` around each stage inside `processing/pipeline.py` (`TryOnOutput.timings_ms`, 14 keys).
+   - Wall-clock time: `time.perf_counter()` around `pipe.run()` (`cold` & `warm_run`) and `pipe.render_from_context()` (`warm_ctx_render`).
+   - Cold run (`_run_cold_pair`): clears `_person_cache`, `_garment_cache`, and `human_parser._cache` before EVERY case; verified 0/5 cached stages = 0 ms.
+   - Warm run (`_run_warm_run_pair`): immediate cache-hit `pipe.run()`; verified 5/5 heavy prepare_context stages = 0.0 ms & bit-exact pixel parity (101/101).
+   - Warm ctx render (`_run_warm_ctx_render`): pure `render_from_context()` (interactive drag/slider path; preprocessing also 0.0 ms).
+   - Instrumentation caveats verified in code:
+     (a) `refine_front_neckline` (pipeline.py:323-336) runs outside `timings_ms` AND outside `_garment_cache`.
+     (b) Rejected warps call `_identity_fallback(..., elapsed_ms=0.0)` (geometric_transform.py:1039), so rejected trial time shifts from `t_warping_ms` (0.0 ms) into uninstrumented wall residual (`wall_ms - sum(14 stages)` = 121.3 ms cold / 83.2 ms warm_run / 63.2 ms warm_ctx, which also includes `compute_restore_regions` and debug overlay rendering).
+
+2. SEQUENTIAL PIPELINE STEPS, INPUT/OUTPUT, COLD/WARM TIMINGS (N=53 follow_product) & DEFECT LINKS
+Step  | Stage                 | Cold(ms) | Cold% | WarmRun | WarmCtx | ValidC |   RejC | Primary Defect Link
+------------------------------------------------------------------------------------------------------------
+1     | preprocessing         |    13.70 |  0.9% |   13.50 |    0.00 |  15.90 |   6.22 | Minimal; preserves alpha channel when present; non-alpha garments proceed to segmentation.
+2     | segmentation          |    20.29 |  1.4% |    0.00 |    0.00 |  20.16 |  20.73 | Test90 IoU degrades on complex backgrounds: studio 0.9531 -> near_color 0.8951 -> cluttered 0.8192 (BIoU 0.7785 -> 0.5830).
+3     | guided_filter         |    61.15 |  4.2% |    0.00 |    0.00 |  66.06 |  44.36 | Improves boundary IoU on clean edges; #3 slowest cold step (61.2 ms, 4.2%).
+4     | morphology            |     9.54 |  0.6% |    0.00 |    0.00 |  10.09 |   7.69 | Fallback to GrabCut if foreground <0.2% area; preserves interior cutouts >5%.
+5     | pose_detection        |    39.48 |  2.7% |    0.00 |    0.00 |  39.80 |  38.37 | Arm/elbow/hip keypoint jitter propagates directly into landmark matching (G2) and arm-skin tube synthesis (G3).
+6     | human_parsing         |   954.52 | 65.0% |    0.00 |    0.00 | 954.12 | 955.89 | DOMINANT COLD BOTTLENECK: 954.5 ms/img (65.0% of cold wall time) because ORT runs on CPUExecutionProvider (no CUDA EP).
+6b    | front_neckline_refine |  (in OH) |    -- | (in OH) |      -- |     -- |     -- | G4 Collar notch defect (Img 3): over-cuts valid front collar (e.g. paired_03: 1713 px, paired_09: 3049 px removed).
+7     | landmark_matching     |    17.63 |  1.2% |   16.87 |   15.45 |  17.00 |  19.79 | G2 Placement/silhouette mismatch (28/41 valid): sleeve misalignment (Img 3), narrow pants width_ratio=0.647, short skirt bottom_y=-6 px, high dress collar top_y=-40 px (Img 2).
+8     | geometry_safety       |    17.68 |  1.2% |   17.03 |   15.73 |  10.45 |  42.36 | G1/G0: spikes 4x on rejected cases (42.36 ms vs 10.45 ms valid) when damping cannot resolve sleeve triangle flips/self-intersections/stretch>4x; damps valid multi-cat fits (dress alpha=0.66, pants alpha=0.86).
+9     | occlusion             |    32.07 |  2.2% |   30.16 |   29.99 |  34.10 |  25.16 | G4 Occlusion leakage (14/41 valid): residual garment pixels leak onto arms/neck/collar boundaries (e.g. fullbody_01/02 1.25%, fullbody_05 1.87%).
+10    | warping               |    18.87 |  1.3% |   19.68 |   18.71 |  24.39 |   0.00 | G0 Warp rejection (12/53 = 22.6% follow; 13/48 = 27.1% match_old; also failing pytest test): rejects all 5 candidates -> empty mask (Img 1). Note: _identity_fallback hardcodes elapsed_ms=0.0 so rejected trial time shifts to uninstrumented wall residual.
+11    | coverage_refine       |     0.00 |  0.0% |    0.00 |    0.00 |   0.00 |   0.00 | 0.0 ms in default follow_product; 7.07 ms cold / 6.41 ms warm in match_old_garment (reduces exposed_old from 20.5% to 15.8% but increases solver damping G1 from 8/18 to 17/18).
+12    | color_correction      |    21.12 |  1.4% |   21.57 |   19.09 |  27.07 |   0.81 | G5 Color drift/low fidelity (17/41 valid; e.g. paired_21 deltaE=4.48, valid paired ROI SSIM=0.4965).
+13    | old_garment_restore   |    97.84 |  6.7% |   94.84 |   93.67 | 126.48 |   0.00 | #1 WARM BOTTLENECK (94.8 ms = 27.7% warm_run; 126.5 ms on valid). Primary cause of G3 (32/41 = 78.0% valid): Telea blur (r_max up to 38 px) + synthetic arm-skin tube smearing (up to 18,077 px, Img 3; pants/skirt smear Img 2).
+14    | blending              |    44.36 |  3.0% |   46.12 |   43.14 |  50.10 |  24.78 | #2 warm bottleneck (46.1 ms). Outside-ROI diff=0 on 53/53 cases. When warp_rejected=True, overwrites result_rgb=person_rgb.copy() -> returns unchanged GT (Img 1, inflating paired SSIM=1.0).
+OH    | wall_ms - sum(14 time |   121.29 |  8.3% |   83.20 |   63.16 | 112.92 | 149.91 | Accounts for 121.3 ms cold / 83.2 ms warm_run / 63.2 ms warm_ctx_render (incl. rejected warp loops whose elapsed_ms is zeroed in _identity_fallback).
+TOTAL | wall_ms (VirtualTryOn |  1469.55 | 100.0% |  342.97 |  298.94 | 1508.62 | 1336.07 | 53 cases: 12/53 (22.6%) warp rejected -> GT/person unchanged; 41/41 valid warps carry >=1 visual defect flag.
+
+   Note on match_old_garment preset (N=48: 24 paired + 24 cross):
+   - Cold mean=1477.34 ms (p95=1734.93) | WarmRun mean=373.69 ms | WarmCtx mean=342.16 ms; `coverage_refine` activates at 7.07 ms cold / 6.41 ms warm_run, `landmark_matching` rises 17.63->34.16 ms, `geometry_safety` rises 17.68->29.43 ms (damping increases 8/18 -> 17/18 on paired_gt).
+
+3. VERBATIM RAW TIMING EXCERPTS (VALID vs REJECTED CASES, COLD / WARM_RUN / WARM_CTX)
+   (Full verbatim rows exported to m01_r05_raw_timing_excerpts.csv)
+   - paired_03_00013_00 [cold] | VALID (Img3 pattern: neckline cut 1713px + arm-skin synth 1966px + Telea smear)
+     wall=1682.81ms (sum14=1548.36, OH=134.45) | pre=14.05 seg=36.79 gf=88.5 morph=10.51 pose=39.0 parse=957.58 | lm=17.95 geo=3.25 occ=46.35 warp=31.38 cov=0.0 col=47.69 rest=177.53 blend=77.78
+     status: valid=True rej=False damp=1.0 flip=0 xsect=0 max_stretch=3.059 neck_rm=1713px rest=5879px arm_skin=1966px w_ratio=0.965 top_dy=3px ssim=0.922
+   - paired_03_00013_00 [warm_run] | VALID (Img3 pattern: neckline cut 1713px + arm-skin synth 1966px + Telea smear)
+     wall=451.27ms (sum14=373.59, OH=77.68) | pre=14.06 seg=0.0 gf=0.0 morph=0.0 pose=0.0 parse=0.0 | lm=12.64 geo=2.42 occ=37.1 warp=31.11 cov=0.0 col=31.17 rest=183.88 blend=61.21
+     status: valid=True rej=False damp=1.0 flip=0 xsect=0 max_stretch=3.059 neck_rm=1713px rest=5879px arm_skin=1966px w_ratio=0.965 top_dy=3px ssim=0.922
+   - paired_09_00064_00 [cold] | VALID (Img3 severe: neckline cut 3049px + arm-skin synth 10113px + low ROI SSIM 0.404)
+     wall=1687.32ms (sum14=1520.68, OH=166.64) | pre=12.97 seg=16.99 gf=88.89 morph=12.73 pose=38.96 parse=935.96 | lm=24.82 geo=3.75 occ=41.48 warp=30.66 cov=0.0 col=40.25 rest=198.15 blend=75.07
+     status: valid=True rej=False damp=1.0 flip=0 xsect=0 max_stretch=1.878 neck_rm=3049px rest=18553px arm_skin=10113px w_ratio=1.118 top_dy=-3px ssim=0.7153
+   - paired_09_00064_00 [warm_run] | VALID (Img3 severe: neckline cut 3049px + arm-skin synth 10113px + low ROI SSIM 0.404)
+     wall=478.61ms (sum14=395.04, OH=83.57) | pre=14.1 seg=0.0 gf=0.0 morph=0.0 pose=0.0 parse=0.0 | lm=18.75 geo=2.61 occ=38.57 warp=30.65 cov=0.0 col=48.03 rest=164.8 blend=77.53
+     status: valid=True rej=False damp=1.0 flip=0 xsect=0 max_stretch=1.878 neck_rm=3049px rest=18553px arm_skin=10113px w_ratio=1.118 top_dy=-3px ssim=0.7153
+   - fullbody_03_quan_pants [cold] | VALID (Img2 pattern: pants narrowed width_ratio=0.647, damped alpha=0.86, Telea 15604px)
+     wall=1589.6ms (sum14=1485.80, OH=103.80) | pre=68.31 seg=18.61 gf=95.1 morph=28.84 pose=38.29 parse=950.26 | lm=3.08 geo=15.53 occ=40.87 warp=23.87 cov=0.0 col=30.63 rest=106.63 blend=65.78
+     status: valid=True rej=False damp=0.86 flip=0 xsect=0 max_stretch=2.178 neck_rm=0px rest=15604px arm_skin=0px w_ratio=0.647 top_dy=3px ssim=N/A
+   - fullbody_03_quan_pants [warm_run] | VALID (Img2 pattern: pants narrowed width_ratio=0.647, damped alpha=0.86, Telea 15604px)
+     wall=431.05ms (sum14=366.73, OH=64.32) | pre=69.35 seg=0.0 gf=0.0 morph=0.0 pose=0.0 parse=0.0 | lm=3.36 geo=13.38 occ=39.75 warp=41.99 cov=0.0 col=32.4 rest=84.63 blend=81.87
+     status: valid=True rej=False damp=0.86 flip=0 xsect=0 max_stretch=2.178 neck_rm=0px rest=15604px arm_skin=0px w_ratio=0.647 top_dy=3px ssim=N/A
+   - fullbody_01_dam_long_dress [cold] | VALID (Img2 pattern: long_dress top_y_shift=-40px, damped alpha=0.66, occ_leak=1.25%)
+     wall=1612.4ms (sum14=1491.47, OH=120.93) | pre=47.05 seg=30.6 gf=88.86 morph=11.25 pose=39.35 parse=930.82 | lm=16.65 geo=64.26 occ=41.68 warp=37.26 cov=0.0 col=32.59 rest=83.73 blend=67.37
+     status: valid=True rej=False damp=0.66 flip=0 xsect=0 max_stretch=1.819 neck_rm=0px rest=2390px arm_skin=0px w_ratio=1.767 top_dy=-40px ssim=N/A
+   - fullbody_01_dam_long_dress [warm_run] | VALID (Img2 pattern: long_dress top_y_shift=-40px, damped alpha=0.66, occ_leak=1.25%)
+     wall=469.85ms (sum14=400.71, OH=69.14) | pre=44.17 seg=0.0 gf=0.0 morph=0.0 pose=0.0 parse=0.0 | lm=16.3 geo=46.31 occ=40.45 warp=55.13 cov=0.0 col=33.52 rest=78.99 blend=85.84
+     status: valid=True rej=False damp=0.66 flip=0 xsect=0 max_stretch=1.819 neck_rm=0px rest=2390px arm_skin=0px w_ratio=1.767 top_dy=-40px ssim=N/A
+   - paired_05_00034_00 [cold] | REJECTED (Img1 pattern: stretch 12.1x + TPS fold 4.849% -> GT copied, SSIM=1.0)
+     wall=1495.04ms (sum14=1289.91, OH=205.13) | pre=12.22 seg=36.87 gf=87.18 morph=11.55 pose=37.93 parse=938.83 | lm=49.67 geo=33.89 occ=38.57 warp=0.0 cov=0.0 col=1.7 rest=0.0 blend=41.5
+     status: valid=False rej=True damp=1.0 flip=0 xsect=0 max_stretch=12.135 neck_rm=0px rest=78103px arm_skin=0px w_ratio=0.0 top_dy=0px ssim=1.0
+   - paired_05_00034_00 [warm_run] | REJECTED (Img1 pattern: stretch 12.1x + TPS fold 4.849% -> GT copied, SSIM=1.0)
+     wall=340.33ms (sum14=186.24, OH=154.09) | pre=32.13 seg=0.0 gf=0.0 morph=0.0 pose=0.0 parse=0.0 | lm=20.06 geo=32.69 occ=38.07 warp=0.0 cov=0.0 col=1.32 rest=0.0 blend=61.97
+     status: valid=False rej=True damp=1.0 flip=0 xsect=0 max_stretch=12.135 neck_rm=0px rest=78103px arm_skin=0px w_ratio=0.0 top_dy=0px ssim=1.0
+   - paired_14_viton_00001 [cold] | REJECTED (Img1 pattern: 13 flipped tris + 10 self-intersections -> GT copied, SSIM=1.0)
+     wall=1373.37ms (sum14=1260.34, OH=113.03) | pre=2.64 seg=19.67 gf=26.76 morph=3.08 pose=38.23 parse=1083.49 | lm=13.53 geo=37.17 occ=20.19 warp=0.0 cov=0.0 col=0.32 rest=0.0 blend=15.26
+     status: valid=False rej=True damp=1.0 flip=13 xsect=10 max_stretch=4.713 neck_rm=0px rest=29097px arm_skin=0px w_ratio=0.0 top_dy=0px ssim=1.0
+   - paired_14_viton_00001 [warm_run] | REJECTED (Img1 pattern: 13 flipped tris + 10 self-intersections -> GT copied, SSIM=1.0)
+     wall=272.59ms (sum14=142.81, OH=129.78) | pre=3.94 seg=0.0 gf=0.0 morph=0.0 pose=0.0 parse=0.0 | lm=11.77 geo=78.12 occ=30.6 warp=0.0 cov=0.0 col=0.6 rest=0.0 blend=17.78
+     status: valid=False rej=True damp=1.0 flip=13 xsect=10 max_stretch=4.713 neck_rm=0px rest=29097px arm_skin=0px w_ratio=0.0 top_dy=0px ssim=1.0
+
+4. BACKEND, HARDWARE & RAM/VRAM MEASUREMENT METHODOLOGY
+   - Runtime Backend : Python 3.11.18 | PyTorch 2.16.0+cpu (CUDA=False) | ONNX Runtime 1.32.0 providers=['AzureExecutionProvider', 'CPUExecutionProvider']
+   - Vision Stack    : OpenCV 4.11.0 | NumPy 1.26.4 | MediaPipe 0.10.21 | CPU logical cores=12 | Host RAM=15.86 GiB
+   - GPU Hardware    : NVIDIA GeForce RTX 3060 (Driver 610.88, 12288 MiB total)
+   - Active Models   : mini_unet.onnx (1.81 MB, 450,593 params, 256x256, ORT CPU) + fashn SegFormer model_quantized.onnx (66.8 MB, 576x384, ORT CPU) + MediaPipe Pose (complexity=1, CPU)
+   - RAM Method      : psutil.Process(pid).memory_info() + memory_full_info() on Windows; OS kernel PeakWorkingSetSize (`peak_wset`) + `private` bytes, polled every 0.25s + 7 phase snapshots (999 total samples across 295.46s).
+   - RAM Peaks       : Process OS Peak Working Set = 1714.62 MiB (1.6744 GiB, phase=unpaired_cross_24) | Sampled RSS Peak = 1698.3 MiB | Peak Private = 2717.5 MiB (2.6538 GiB) -> well within 14 GB (14,336 MiB) budget.
+   - VRAM Method     : nvidia-smi --query-gpu=memory.total,memory.used,memory.free AND nvidia-smi --query-compute-apps=pid,used_gpu_memory matched to current PID, cross-checked against torch.cuda.is_available() and onnxruntime.get_available_providers(). Polled every 2.0s + phase boundaries (145 queries).
+   - VRAM Peaks      : Process Peak VRAM = 0.0 MiB across all 145 queries (CPU-only torch + CPU-only ORT -> zero GPU allocations by pipeline); Device VRAM used = 898.0 / 12288 MiB (desktop/OS baseline only).
